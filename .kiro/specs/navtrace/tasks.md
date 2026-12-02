@@ -215,7 +215,7 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 9. Batch 4: import, validation and managed storage (adds defusedxml)
-  - [ ] 9.1 Implement the file-type allowlist in `navtrace/importer/filetypes.py`
+  - [x] 9.1 Implement the file-type allowlist in `navtrace/importer/filetypes.py`
     - `.xml` is MJCF, `.urdf` is URDF; mesh formats: binary STL and OBJ only, ASCII STL rejected with a NAVTRACE message, every `package://`, `file://` and `http://` URI rejected (D2, P1), plus NAVTRACE mesh preflight (path confinement, extension against content, size and mesh count); reject MJZ, scripts (extension and shebang), executables and shared libraries (extension and magic bytes), unsupported asset formats, each with a reason; read bytes only
     - _Requirements: 7.2, 7.3, 7.5, 7.6, 7.8, 7.9, 7.10_
 
