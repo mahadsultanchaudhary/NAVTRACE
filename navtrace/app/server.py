@@ -1,4 +1,9 @@
-"""FastAPI app shell. Serves the static UI on 127.0.0.1 only, no auth."""
+"""FastAPI app shell. Serves the static UI on 127.0.0.1 only, no auth.
+
+Known gap for the route batches: there is no Host allow-list or Origin check.
+That is acceptable for GET-only static content. Add both (or a per-process
+token) in create_app() before any state-changing route is added.
+"""
 
 from __future__ import annotations
 
@@ -8,8 +13,10 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-HOST = "127.0.0.1"
-DEFAULT_PORT = 8000
+from navtrace.storage.settings import DEFAULT_PORT, HOST
+
+__all__ = ["DEFAULT_PORT", "HOST", "STATIC_DIR", "create_app", "run"]
+
 STATIC_DIR = Path(__file__).parent / "static"
 
 

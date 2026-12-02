@@ -48,5 +48,17 @@ def test_dataclasses_construct_and_are_frozen():
 
 
 def test_core_has_no_mujoco_import():
-    for path in pathlib.Path("navtrace/core").glob("*.py"):
+    core_dir = pathlib.Path(__file__).resolve().parents[2] / "navtrace" / "core"
+    files = list(core_dir.glob("*.py"))
+    assert files
+    for path in files:
         assert "mujoco" not in path.read_text().replace("MuJoCo", "")
+
+
+def test_trigger_threshold_is_read_only_copy():
+    src = {"command": 0.05}
+    trig = TriggerRecord("A", src, 2.0, Severity.CRITICAL, 12.34, 6170)
+    src["command"] = 9.0
+    assert trig.threshold["command"] == 0.05
+    with pytest.raises(TypeError):
+        trig.threshold["command"] = 1.0  # type: ignore[index]

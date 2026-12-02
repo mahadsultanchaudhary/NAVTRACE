@@ -38,6 +38,8 @@ def test_non_object_and_bad_fields(tmp_path: Path) -> None:
         ('{"port": true}', "port"),
         ('{"data_root": 5}', "data_root"),
         ('{"exports_dir": ""}', "exports_dir"),
+        ('{"data_root": "rel/dir"}', "data_root"),
+        ('{"exports_dir": "rel"}', "exports_dir"),
     ]:
         f.write_text(body, encoding="utf-8")
         r = load_settings(tmp_path)
@@ -47,3 +49,14 @@ def test_non_object_and_bad_fields(tmp_path: Path) -> None:
 def test_host_not_configurable(tmp_path: Path) -> None:
     (tmp_path / "settings.json").write_text('{"host": "0.0.0.0"}', encoding="utf-8")
     assert load_settings(tmp_path).settings.host == "127.0.0.1"
+
+
+def test_save_is_atomic_and_leaves_no_temp(tmp_path: Path) -> None:
+    save_settings(tmp_path, Settings(port=9001))
+    assert [p.name for p in tmp_path.iterdir()] == ["settings.json"]
+
+
+def test_default_port_single_source() -> None:
+    from navtrace.app import server
+
+    assert server.DEFAULT_PORT == DEFAULT_PORT

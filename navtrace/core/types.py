@@ -6,8 +6,10 @@ at state k and produces state k+1; measurement row k is state k.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import Enum
+from types import MappingProxyType
 
 
 class SimulationStatus(str, Enum):
@@ -98,8 +100,12 @@ class TriggerRecord:
     """One detector trigger or error event inside an incident."""
 
     detector_id: str
-    threshold: dict[str, float]
+    threshold: Mapping[str, float]
     duration_s: float
     severity: Severity
     sim_time: float
     step_index: int
+
+    def __post_init__(self) -> None:
+        # Store a read-only copy so the record stays immutable.
+        object.__setattr__(self, "threshold", MappingProxyType(dict(self.threshold)))
