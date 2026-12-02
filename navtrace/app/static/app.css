@@ -1,0 +1,9 @@
+body { font-family: sans-serif; margin: 0; color: #222; }
+header { padding: 0.5rem 1rem; background: #1f2d3d; color: #fff; }
+header h1 { margin: 0; font-size: 1.2rem; }
+nav { display: flex; gap: 0.25rem; padding: 0.5rem 1rem; border-bottom: 1px solid #ccc; }
+nav button { padding: 0.4rem 0.8rem; border: 1px solid #aaa; background: #f4f4f4; cursor: pointer; }
+nav button.active { background: #1f2d3d; color: #fff; }
+main { padding: 1rem; }
+.area { display: none; }
+.area.active { display: block; }

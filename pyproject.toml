@@ -1,16 +1,18 @@
 [project]
 name = "navtrace"
 version = "0.0.0"
-description = "Local-first MuJoCo monitoring, recording and replay tool (Batch 1A skeleton)"
+description = "Local-first MuJoCo monitoring, recording and replay tool"
 requires-python = ">=3.10"
 # Pinned versions approved by the user for Batch 1A.
 dependencies = [
     "mujoco==3.17.0",
     "numpy==2.5.5",
+    "fastapi==0.165.0",
+    "uvicorn==0.55.0",
 ]
 
 [project.optional-dependencies]
-test = ["pytest==9.2.0"]
+test = ["pytest==9.2.0", "httpx==0.29.0"]
 
 [tool.navtrace]
 pinned_mujoco_version = "3.17.0"
