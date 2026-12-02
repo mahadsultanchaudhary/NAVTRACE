@@ -210,7 +210,7 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
     - Each example compiles; exactly three are listed; every robot and obstacle geom pair can collide; configs declare a seed or no randomness; the robust config has hand-placed waypoints and no obstacle-sensing or planning setting
     - _Requirements: 2.1, 3.1, 3.2, 3.6, 3.7, 4.1, 5.1_
 
-- [ ] 8. Checkpoint: models and examples
+- [x] 8. Checkpoint: models and examples
   - Run `pytest -q`; report changed files and limitations; do not proceed if core tests fail.
   - Ensure all tests pass, ask the user if questions arise.
 

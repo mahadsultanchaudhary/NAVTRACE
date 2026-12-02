@@ -74,3 +74,11 @@ Rootless Podman, strict container or security hardening, pip-audit, Trivy, GitHu
 - No test for a failed settings write or for load_settings returning ok=False.
 - Default port 8765 is a placeholder.
 - Data and export paths are still pending (OQ-11).
+
+## Batch 3 known limitations
+
+- The three examples are first placements. Waypoints, obstacle layout, speed limits, `max_duration_s` and the Detector A, B and C thresholds are untuned and no run has verified them. The Detector_B threshold of 10 N is a placeholder with no measured basis. Tuning happens in task 11.7.
+- The incident example has `final_status` set to null until 11.x. The goal is behind the barrier, so the run may end Timed Out.
+- Include and asset path resolution (relative to the main model file's directory) is unverified for nested directories.
+- The ElementTree pre-check (DOCTYPE and ENTITY rejection) is basic only until Batch 4 adds `defusedxml` and the full import checks.
+- The example registry checks required keys and the example id and model file match. It does not validate value ranges.
