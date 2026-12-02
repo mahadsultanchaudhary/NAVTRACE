@@ -34,7 +34,7 @@ Watch a running MuJoCo simulation, detect configured abnormal behaviour, automat
 ## Behaviour rules
 
 - Control profiles only: differential drive, actuator test, passive. No external controllers.
-- Ten statuses: Ready, Validating, Compiling, Running, Paused, Capturing incident, Completed, Timed Out, Failed, Terminated. Timed Out is a tenth status, pending confirmation (OQ-24).
+- Ten statuses: Ready, Validating, Compiling, Running, Paused, Capturing incident, Completed, Timed Out, Failed, Terminated. Timed Out is a tenth status, confirmed at Checkpoint 4 (OQ-24).
 - Completion: differential drive completes at the final waypoint within Goal_Tolerance (0.15 m) held for Dwell_Period (1.0 s). If its time or step limit comes first, a Timeout_Event (Warning) is raised and the run ends Timed Out, which is neither Completed nor Failed. Actuator test and passive finish at the configured duration or steps, never raise Timeout_Event, never end Timed Out and are never navigation failures.
 - Severity: Info and Warning go to the event log (capture optional per detector); Critical captures an incident. Timeout is Warning; runtime error is Critical. Critical incidents captured during a Timed Out run are kept unchanged.
 - Grouping: during an active capture window, every capture-enabled trigger joins the one incident as ordered trigger records. After the window, a Genuinely_Different_Detector (identity differs from every contributor) opens a new incident even while a contributor is still recovering. A contributor needs Recovery (cleared for Recovery_Hold, default 2.0 s, no window active) before it can open a new incident; a re-trigger earlier writes a log entry only.

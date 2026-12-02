@@ -40,7 +40,7 @@ Source of truth: `NAVTRACE_Product_Brief.txt` (version 1.0, 1 December 2026), am
 - **Run_Configuration**: The settings for one run: Project, maximum duration or step count, execution mode (real-time or as-fast-as-possible), initial robot position where supported, enabled detector profile, Pre_Event_Window, Post_Event_Window, and whether a Critical incident stops the simulation.
 - **Simulation_Worker**: The process that executes MuJoCo stepping for a run, separate from the user interface.
 - **Run**: One execution of a Project under a Run_Configuration.
-- **Simulation_Status**: One of ten values: Ready, Validating, Compiling, Running, Paused, Capturing incident, Completed, Timed Out, Failed, Terminated. DEVIATION FROM THE PRODUCT BRIEF: the brief lists nine statuses; "Timed Out" is a tenth, introduced by the user's wording on 1 December 2026 and pending confirmation in OQ-24.
+- **Simulation_Status**: One of ten values: Ready, Validating, Compiling, Running, Paused, Capturing incident, Completed, Timed Out, Failed, Terminated. DEVIATION FROM THE PRODUCT BRIEF: the brief lists nine statuses; "Timed Out" is a tenth, introduced by the user's wording on 1 December 2026 and confirmed at Checkpoint 4 (OQ-24, resolved).
 - **Timed_Out**: The Simulation_Status of a Differential_Drive_Profile Run that reached its configured maximum duration or step count before the goal completion condition of Requirement 34 was met. Timed_Out is neither Completed nor Failed.
 - **Live_Monitor**: The NAVTRACE area that shows telemetry, visualisation, detector status and run controls during a Run.
 - **Telemetry_Signal**: One of the bounded set of recorded signals: robot position, linear velocity, angular velocity, control commands, joint positions, joint velocities, selected contact measurements, simulation time and simulation step.
@@ -208,6 +208,10 @@ The following are excluded from this release and SHALL NOT be reintroduced witho
 8. IF the selected main model file is an MJZ archive, THEN THE Importer SHALL reject the file and state that MJZ archives are not supported in this version.
 9. IF a referenced asset has a format outside the supported set, THEN THE Importer SHALL reject the asset and record the format and reason in the Preflight_Report.
 10. THE Importer SHALL execute no imported script, binary, shared library or plugin at any stage of import, validation, simulation, replay or export.
+11. THE Importer SHALL accept as Supported_Mesh_File only binary STL files and OBJ files (Checkpoint 4 decision D2, OQ-2).
+12. IF a referenced mesh is an ASCII STL file, THEN THE Importer SHALL reject it with a NAVTRACE message stating that only binary STL is supported, and SHALL NOT show only the raw MuJoCo error.
+13. THE Importer SHALL run its own mesh preflight before compilation, because MuJoCo does not: path confinement for absolute paths, parent traversal, `meshdir` escapes, escaping symlinks and `<include>` outside the Project_Directory; extension against content (a binary STL file size equals 84 plus 50 times the face count, and an OBJ file is text); and file size and mesh count against the Import_Limits.
+14. THE Importer SHALL reject every `package://` mesh URI in the MVP (option P1), and SHALL reject `file://` and `http://` URIs, recording the reason in the Preflight_Report. Rewriting `package://` paths into the Project_Directory (options P2 and P3) is not part of the MVP.
 
 ### Requirement 8: Path Confinement and XML Safety Checks
 
@@ -280,7 +284,7 @@ The following are excluded from this release and SHALL NOT be reintroduced witho
 
 1. THE Simulation_Lab SHALL let the developer set every field of the Run_Configuration before starting a Run.
 2. THE Simulation_Lab SHALL pre-fill the Run_Configuration with documented defaults, using the Built_In_Example configuration for Built_In_Example Projects.
-3. WHILE execution mode is real-time, THE Simulation_Worker SHALL advance simulation time at the wall-clock rate within a tolerance of 10 percent averaged over each 5-second interval, when the Reference_Machine can sustain that rate.
+3. WHILE execution mode is real-time and the Reference_Machine can sustain real-time stepping for the loaded model, THE Simulation_Worker SHALL advance simulation time at the wall-clock rate within a tolerance of 10 percent averaged over each 5-second interval. THE Simulation_Lab SHALL display the achieved real-time factor during every real-time Run. THE NAVTRACE SHALL make no real-time promise for a model the machine cannot sustain, and SHALL show the achieved factor instead (Batch 1B: the 500-body model reached at most 0.93 without recording).
 4. WHILE execution mode is as-fast-as-possible, THE Simulation_Worker SHALL step the simulation without wall-clock pacing.
 5. WHEN the developer presses Start on a Project with Simulation_Status Ready, THE Simulation_Lab SHALL begin a Run.
 6. WHEN the developer presses Pause while Simulation_Status is Running, THE Simulation_Worker SHALL stop stepping and THE Simulation_Lab SHALL set Simulation_Status to Paused.
@@ -357,6 +361,7 @@ The following are excluded from this release and SHALL NOT be reintroduced witho
 7. WHEN an Incident is saved and the Run continues, THE Flight_Recorder SHALL continue monitoring with all enabled Detectors.
 8. IF the Run ends before the Post_Event_Window ends, THEN THE Flight_Recorder SHALL save only the post-event evidence actually recorded, record the recorded post-event duration, and set Capture_Status to Partial.
 9. IF the Run has been active for less than the Pre_Event_Window at trigger time, THEN THE Flight_Recorder SHALL save the available pre-event evidence and record the actual pre-event duration.
+10. IF the Rolling_Buffer memory bound is reached before the full retained window can be held, THEN THE Flight_Recorder SHALL shorten the retained window to start at a later Checkpoint, SHALL set Capture_Status to Partial, SHALL record the shortened pre-event duration and the reason, and SHALL set Replay_Availability to Available from that later Checkpoint when the Control_History from it to the end of the evidence is gap-free, labelling the replay "partial replay" (Checkpoint 4 decision D4).
 
 ### Requirement 18: Incident Contents and Capture Status
 
@@ -496,7 +501,7 @@ The following are excluded from this release and SHALL NOT be reintroduced witho
 
 1. THE NAVTRACE SHALL run on the Reference_Machine with all project data and Incidents stored on the local disk and with no network connection required.
 2. WHILE a Built_In_Example runs on the Reference_Machine, THE NAVTRACE SHALL respond to Pause, Resume and Stop controls within 500 milliseconds.
-3. WHILE a Built_In_Example runs on the Reference_Machine in real-time mode, THE Simulation_Worker SHALL sustain real-time simulation rate as defined in Requirement 13.
+3. WHILE a Built_In_Example runs on the Reference_Machine in real-time mode, THE Simulation_Worker SHALL sustain the real-time rate defined in Requirement 13.3 for that example, and THE NAVTRACE SHALL display the achieved real-time factor. This criterion applies to the Built_In_Examples only, and makes no promise for imported models.
 4. WHILE a Built_In_Example runs on the Reference_Machine, THE NAVTRACE SHALL keep combined resident memory of all NAVTRACE processes below 1.5 GB.
 5. THE NAVTRACE SHALL execute at most one Simulation_Worker Run and at most one replay at a time.
 6. IF the Simulation_Worker stops responding or exits, THEN THE NAVTRACE user interface SHALL remain operable and display the Runtime_Error_Event.
@@ -529,9 +534,9 @@ The following are excluded from this release and SHALL NOT be reintroduced witho
 
 1. THE Simulation_Worker SHALL send each Worker_Message with a message type, a Sequence_Number and the Step_Index of the simulation step it describes.
 2. THE NAVTRACE SHALL define the Worker_Message types Telemetry_Message, Checkpoint_Message, Control_Input_Message, Run_Status_Message and Worker_Exit_Message.
-3. THE NAVTRACE SHALL limit each queue between the Simulation_Worker and the Main_Process to a documented Message_Queue_Bound.
+3. THE NAVTRACE SHALL limit each queue between the Simulation_Worker and the Main_Process to a documented Message_Queue_Bound. The bound counts messages, not rows: when a message carries K control rows (control batching), the worst-case backlog is K times the bound in rows.
 4. WHEN a queue holding Checkpoint_Messages or Control_Input_Messages reaches its Message_Queue_Bound, THE Simulation_Worker SHALL pause stepping until queue space is available and SHALL NOT discard those messages.
-5. WHEN a queue holding Telemetry_Messages reaches its Message_Queue_Bound, THE Simulation_Worker SHALL discard the oldest Telemetry_Message and THE Main_Process SHALL record a Gap for the discarded Step_Index range.
+5. WHEN a queue holding Telemetry_Messages is at its Message_Queue_Bound, THE Simulation_Worker SHALL discard the newest Telemetry_Message, which is the message it was about to enqueue, and THE Main_Process SHALL record a Gap for the discarded Step_Index range, derived from the Sequence_Number jump between the neighbouring received messages (Checkpoint 4 decision D6: drop-newest with `multiprocessing.Queue`).
 6. THE Simulation_Worker SHALL send one Control_Input_Message for every simulation step, with the Step_Index k of the Control_Input_Message equal to the Step_Index of the state to which the control is applied.
 7. WHEN the Main_Process receives a Worker_Message whose Sequence_Number is not exactly 1 greater than the previous Sequence_Number of the same message type, THE Main_Process SHALL record a Gap with the message type and the missing Sequence_Number range.
 8. WHEN the Main_Process receives a Control_Input_Message whose Step_Index is not exactly 1 greater than the previous Control_Input_Message Step_Index, THE Main_Process SHALL record a Gap with the missing Step_Index range.
@@ -539,6 +544,7 @@ The following are excluded from this release and SHALL NOT be reintroduced witho
 10. WHEN the Simulation_Worker ends a Run normally, THE Simulation_Worker SHALL send a Worker_Exit_Message containing the exit reason and the last Step_Index sent.
 11. WHEN the Simulation_Worker process exits, THE Main_Process SHALL record the exit status (exit code or terminating signal) and whether a Worker_Exit_Message was received.
 12. THE NAVTRACE SHALL document the Worker_Message layout, the Message_Queue_Bound values and the Gap-handling rules.
+13. THE NAVTRACE SHALL carry Worker_Messages over `multiprocessing.Queue` (Checkpoint 4 decision D7). Control rows the worker produced but had not yet delivered when it ended are lost without a Sequence_Number or Step_Index trace, so the Main_Process SHALL treat the last received Step_Index (`last_step_received`) as the boundary of known evidence and SHALL NOT infer, record or claim any step beyond it.
 
 ### Requirement 30: Evidence Preservation on Worker Failure
 
@@ -554,6 +560,8 @@ The following are excluded from this release and SHALL NOT be reintroduced witho
 6. WHEN the Incident for a Runtime_Error_Event contains the Replay_Start_Checkpoint and a gap-free Control_History to the last received Step_Index, THE NAVTRACE SHALL set Replay_Availability to Available for the range up to that Step_Index.
 7. THE Flight_Recorder SHALL record no post-event evidence for a Runtime_Error_Event in which the Simulation_Worker has exited.
 8. WHILE the Simulation_Worker is not running, THE Local_Service SHALL remain responsive and keep all saved Incidents accessible.
+9. THE Main_Process SHALL detect a Simulation_Worker that is alive but silent through a heartbeat (any Worker_Message, with a RUN_STATUS heartbeat while paused) and SHALL treat a heartbeat timeout of 2 seconds (configurable, pending verification with the real worker, decision D9) as an unexpected exit after terminating the worker.
+10. WHEN the Incident for a Runtime_Error_Event is saved, THE Flight_Recorder SHALL record `last_step_received` as the boundary of the evidence, and THE NAVTRACE SHALL NOT report a tail Gap or any step after that boundary.
 
 ### Requirement 31: Event Severity Handling, Incident Grouping and Recovery
 
@@ -611,7 +619,9 @@ The following are excluded from this release and SHALL NOT be reintroduced witho
 8. WHEN actuators have been added, THE NAVTRACE SHALL record the added actuators, the confirmed joints and the limits in the Project and in each Incident.
 9. WHILE the modified model has not compiled and validated successfully, THE NAVTRACE SHALL offer only the Passive_Profile and withhold the Differential_Drive_Profile.
 10. THE NAVTRACE SHALL describe wheel-joint identification as a suggestion that needs developer confirmation and SHALL make no claim that every robot wheel configuration is identified automatically.
-11. IF Batch_1B does not demonstrate in-memory actuator addition for URDF, THEN THE NAVTRACE SHALL document the limitation and the user SHALL decide the narrower supported URDF workflow before URDF requirements are finalised.
+11. Batch_1B demonstrated in-memory actuator addition for one fixture and its variants only (two driven wheels about the base y axis). THE NAVTRACE SHALL build Requirement 33 as written (decision D1, option U1), SHALL offer the Differential_Drive_Profile for a URDF model only when the compatibility gate passes, and SHALL otherwise offer the Passive_Profile only with the reasons shown. THE NAVTRACE SHALL state the supported subset plainly ("two driven wheels about the base y axis") and SHALL NOT claim that arbitrary URDF files are supported.
+12. WHEN NAVTRACE adds URDF wheel actuators, THE NAVTRACE SHALL keep the Euler integrator, use a default velocity gain `kv` of 0.2, and SHALL reject any configuration where `kv * dt / wheel_inertia` is 1 or more (decision D5, option A).
+13. THE NAVTRACE SHALL store the mesh files that the derived model uses with the derived model, and SHALL record the URDF-specific fields (added actuators, confirmed joints, limits, derived MJCF) in the incident metadata.
 
 ### Requirement 34: Goal Completion by Control Profile
 
@@ -666,11 +676,11 @@ The following are excluded from this release and SHALL NOT be reintroduced witho
 
 Status key: **RESOLVED** entries record a user decision made on 1 December 2026. **OPEN** entries keep a proposal that is not approved. Numbering is unchanged.
 
-**OQ-1. URDF imports and actuators. DIRECTION DECIDED 1 December 2026; contingent on Batch_1B.** MuJoCo's URDF parser ignores URDF transmissions, so a URDF import compiles with zero actuators.
-*Decision:* Investigate adding wheel actuators to an in-memory model through MjSpec, with developer-confirmed wheel joints and required wheel radius, wheel separation and actuator limits (Requirement 33). Original URDF files are never modified. If Batch_1B does not demonstrate this, the limitation is documented and the user decides a narrower URDF workflow. OPEN residual: the fallback workflow.
+**OQ-1. URDF imports and actuators. RESOLVED at Checkpoint 4 (decision D1, option U1).** MuJoCo's URDF parser ignores URDF transmissions, so a URDF import compiles with zero actuators.
+*Decision:* Investigate adding wheel actuators to an in-memory model through MjSpec, with developer-confirmed wheel joints and required wheel radius, wheel separation and actuator limits (Requirement 33). Original URDF files are never modified. Batch_1B demonstrated this for one fixture and its variants. *Checkpoint 4 decision (D1, U1):* build Requirement 33 as designed. Differential drive is offered only when the compatibility gate passes; otherwise the model is Passive only, with reasons shown. The supported subset is stated plainly and no general URDF compatibility is claimed. Fallbacks F1 to F3 are not adopted; F3 (showing an MJCF actuator snippet) may be added later without redesign. Integrator and gain: Euler, `kv` 0.2, unstable values rejected (D5, option A).
 
-**OQ-2. URDF/OBJ mesh support depends on MuJoCo version and paths. OPEN.** OBJ and STL loading, and how URDF `package://` mesh URIs resolve, depend on the MuJoCo version.
-*Proposal:* Pin one MuJoCo version in Batch_1A, validate STL and OBJ in Batch_1B, and support only what passes. Reject `package://` URIs unless they resolve within the Project_Directory under a documented rule. Affects Req 7.5, 8.
+**OQ-2. URDF/OBJ mesh support depends on MuJoCo version and paths. RESOLVED at Checkpoint 4 (decision D2).** OBJ and STL loading, and how URDF `package://` mesh URIs resolve, depend on the MuJoCo version.
+*Decision:* Binary STL and OBJ only. ASCII STL is rejected with a clear NAVTRACE message. `package://` option P1: always rejected in the MVP (P2 and P3 not adopted). `file://` and `http://` always rejected. NAVTRACE runs its own preflight (path confinement, extension against content, size and mesh count) because MuJoCo does none. Affects Req 7.5, 7.11 to 7.14, 8.
 
 **OQ-3. Definition of Measured_Movement for imported models. OPEN.**
 *Proposal:* Measured_Movement is the planar linear speed of a developer-selected base body (default: the first free-joint body), taken from MuJoCo body velocity data. Detector_A is unavailable until a base body is selected. Affects Req 16.2.
@@ -684,13 +694,12 @@ Status key: **RESOLVED** entries record a user decision made on 1 December 2026.
 **OQ-6. Where replay starts. RESOLVED 1 December 2026.**
 *Decision:* Replay starts from the Replay_Start_Checkpoint, the latest full integration-state Checkpoint at or before the start of the nominal Pre_Event_Window. Replay never starts from only the trigger-time state (Requirements 21 and 32). "Replay from start" returns to that Checkpoint.
 
-**OQ-7. Checkpoint interval and Rolling_Buffer memory bound. PARTIALLY RESOLVED 1 December 2026.**
+**OQ-7. Checkpoint interval and Rolling_Buffer memory bound. RESOLVED as configurable placeholders at Checkpoint 4 (decisions D3, D4).**
 *Decided:* Control_History is recorded at every simulation step (Requirements 29.6 and 32.2).
-*OPEN:* Checkpoint_Interval, Telemetry_Signal sample rate and Rolling_Buffer memory bound.
-*Proposal:* Full Checkpoint every 1.0 s of simulation time plus Step_Index 0; Telemetry_Signals at 50 Hz; Rolling_Buffer bound 100 MB, to be measured in Batch_1B. Affects Req 15.6, 17.1, 17.2, 32.
+*Checkpoint 4 decision (D3):* accept as configurable placeholders, marked pending: full Checkpoint every 1.0 s of simulation time plus Step_Index 0; Telemetry_Signals at 50 Hz; Rolling_Buffer safety bound 100 MB (Batch_1B measured 0.33 MB for the tiny model and 26.3 MB for the 500-body model at defaults). Queue bounds in messages: telemetry 500 (droppable), checkpoint 64, control 4096, status 64, command 16. Heartbeat timeout 2 s (D9, verify with the real worker). Command polling every 10 steps. Control batching K=1 in real-time mode, optional K=10 in as-fast mode. Buffer-limit behaviour (D4): shortened window, Partial, replay Available from the later Checkpoint, labelled partial replay (Requirement 17.10). Affects Req 15.6, 17.1, 17.2, 17.10, 29, 32.
 
-**OQ-8. Numeric meaning of "responsive". OPEN.**
-*Proposal:* Control response within 500 ms; Live_Monitor refresh of at least 5 Hz; real-time rate within 10 percent; combined memory below 1.5 GB; incident list opens within 2 s with 100 stored incidents. Affects Req 13.3, 15.2, 27.2 to 27.4.
+**OQ-8. Numeric meaning of "responsive". OPEN, with Requirement 13.3 and 27.3 reworded at Checkpoint 4 (decision D8).**
+*Proposal:* Control response within 500 ms; Live_Monitor refresh of at least 5 Hz; real-time rate within 10 percent only for models the machine can sustain, with the achieved factor always displayed; combined memory below 1.5 GB; incident list opens within 2 s with 100 stored incidents. Affects Req 13.3, 15.2, 27.2 to 27.4.
 
 **OQ-9. 3D viewer in MVP. OPEN.**
 *Decided part:* The 2D top-down trajectory is the MVP visual and the recorder does not depend on a 3D viewer (Requirement 28.5 and 28.6).
@@ -738,5 +747,5 @@ Status key: **RESOLVED** entries record a user decision made on 1 December 2026.
 **OQ-23. Initial robot position for imported models. OPEN.**
 *Proposal:* Supported only when the selected base body has a free joint; NAVTRACE sets planar x, y and yaw. Otherwise the field is disabled with an explanation.
 
-**OQ-24. Tenth Simulation_Status "Timed Out". OPEN.** DEVIATION FROM THE PRODUCT BRIEF: the brief lists nine statuses. The user's wording that a Differential_Drive Run reaching its limit ends as "Timed Out", not automatically Failed, adds a tenth (Requirements 14, 16.6 and 34).
-*Proposal:* Keep the tenth status. Timeout_Event stays Warning. Critical incidents are captured independently and are not suppressed, downgraded or marked Failed by Timed Out. Please confirm that a tenth status is intended, rather than reporting Terminated or Completed with a timeout reason.
+**OQ-24. Tenth Simulation_Status "Timed Out". RESOLVED at Checkpoint 4 (decision D10).** DEVIATION FROM THE PRODUCT BRIEF: the brief lists nine statuses. The user's wording that a Differential_Drive Run reaching its limit ends as "Timed Out", not automatically Failed, adds a tenth (Requirements 14, 16.6 and 34).
+*Decision (D10):* The tenth status is confirmed. Timeout_Event stays Warning. Critical incidents are captured independently and are not suppressed, downgraded or marked Failed by Timed Out. A timeout during an open capture finalises that capture as Partial with the actual post-event duration (Requirement 17.8).

@@ -23,7 +23,7 @@ Full design: #[[file:.kiro/specs/navtrace/design.md]]
 
 - Main_Process: FastAPI service, flight recorder, rolling buffer, detectors, incident store.
 - Simulation_Worker: separate `spawn` process, steps MuJoCo, never writes to disk.
-- Worker messages: TELEMETRY, STATE_CHECKPOINT, CONTROL_INPUT (one per step), RUN_STATUS, WORKER_EXIT. Each has run id, per-type Sequence_Number (from 0) and Step_Index. Queues are bounded: telemetry drops oldest and records a Gap; checkpoint and control queues never drop, the worker stalls. Gaps in control or checkpoints inside a retained window make the incident Partial and replay Unavailable.
+- Worker messages: TELEMETRY, STATE_CHECKPOINT, CONTROL_INPUT (one per step), RUN_STATUS, WORKER_EXIT. Each has run id, per-type Sequence_Number (from 0) and Step_Index. Queues are `multiprocessing.Queue`, bounded in messages (not rows): telemetry drops the newest message and records a Gap; checkpoint and control queues never drop, the worker stalls. Gaps in control or checkpoints inside a retained window make the incident Partial and replay Unavailable. `last_step_received` is the boundary of known evidence after a crash; there is no "tail Gap".
 - Worker death without WORKER_EXIT: Critical Runtime_Error_Event, Partial incident from evidence already in the main process.
 - Restart: finalise any open capture as Partial ("Restart"), close the old run Terminated, new run id, empty buffer.
 - One run and one replay at a time. The optional 3D viewer is never on the recording path.

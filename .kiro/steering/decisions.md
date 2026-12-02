@@ -49,8 +49,21 @@ Rootless Podman, strict container or security hardening, pip-audit, Trivy, GitHu
 - Tests write only inside the project: pytest basetemp `.tmp/pytest`, `.tmp/.gitkeep` tracked, rest of `.tmp/` ignored. No Git repo exists yet.
 - Batch 1A is ACCEPTED (tiny model, this machine only; no cross-platform or general-model claim). Only Batch 1B is approved next, using only mujoco, numpy and pytest. No recorder, capture or replay work until the user approves it after the Batch 1B report.
 
+## Checkpoint 4 decisions (user, after the Batch 1B review)
+
+- D1 (OQ-1): URDF option U1. Build Requirement 33 as designed. Differential drive only when the compatibility gate passes, otherwise Passive only with reasons. State the supported subset ("two driven wheels about the base y axis"); never claim arbitrary URDF support. Batch 1B proved this for one fixture and its variants only.
+- D2 (OQ-2): Binary STL and OBJ only. ASCII STL rejected with a clear NAVTRACE message. `package://` option P1: always rejected in the MVP. `file://` and `http://` always rejected.
+- D3 (OQ-7, OQ-8): Numeric placeholders accepted as listed under Open questions, configurable and marked pending.
+- D4: Buffer-limit shorter window gives Partial, with replay Available from the later checkpoint, labelled "partial replay".
+- D5: URDF-derived models keep Euler, default `kv` 0.2, and reject unstable values (`kv * dt / wheel_inertia` of 1 or more). `implicitfast` is not adopted.
+- D6: Telemetry uses `multiprocessing.Queue` and drops the newest message when full (not the oldest). Telemetry gaps do not affect replay.
+- D7: Control transport stays `multiprocessing.Queue`. `last_step_received` is the boundary of known evidence. There is no "tail Gap", and loss after the boundary is unknown and never claimed.
+- D8: Design wording corrected: "tail Gap" removed, "drop oldest" replaced, queue bounds stated in messages (not rows; K rows per message multiplies the backlog by K), Requirements 13.3 and 27.3 reworded so the real-time promise applies only when the machine can sustain it and the achieved factor is always shown.
+- D9: Heartbeat timeout 2 s; verify when the real worker is built.
+- D10 (OQ-24): Timed Out is confirmed as the tenth status. A timeout during an open capture finalises that capture as Partial with the actual post-event duration.
+
 ## Open questions
 
-- OQ-24: tenth status "Timed Out" (deviation from the brief's nine). Kept pending confirmation.
 - Exact MuJoCo version: awaiting user approval; do not write a version number into any file before then.
-- Also open: URDF fallback, mesh and `package://` rules, Measured_Movement, detector defaults, checkpoint interval, telemetry rate, buffer and queue bounds, responsiveness numbers, 3D viewer, package import in the MVP, import limits, project removal default, imported initial position, storage paths. See "Open Questions" in `.kiro/specs/navtrace/requirements.md`. Use proposed defaults, keep them configurable and mark them pending.
+- Also open: Measured_Movement, detector defaults, responsiveness numbers (OQ-8), 3D viewer, package import in the MVP, import limits, project removal default, imported initial position, storage paths. See "Open Questions" in `.kiro/specs/navtrace/requirements.md`. Use proposed defaults, keep them configurable and mark them pending.
+- Accepted at Checkpoint 4 as configurable placeholders, still marked pending: telemetry 50 Hz, checkpoint interval 1.0 s, rolling buffer safety bound 100 MB, queue bounds in messages (telemetry 500, checkpoint 64, control 4096, status 64, command 16), heartbeat 2 s (verify when the real worker is built), command polling every 10 steps, control batching K=1 in real-time mode with optional K=10 in as-fast mode.

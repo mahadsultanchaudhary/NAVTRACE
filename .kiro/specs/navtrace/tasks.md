@@ -14,7 +14,7 @@ Nothing is installed until the user approves the first implementation batch (Req
 
 ### Confirmed decisions reflected in these tasks (1 December 2026)
 
-- Ten Simulation_Statuses, including Timed Out (OQ-24 pending confirmation). Timed Out is reached only by a Differential_Drive Run that hits its limit before the goal, is not Failed, and never alters Incidents captured independently.
+- Ten Simulation_Statuses, including Timed Out (OQ-24 confirmed at Checkpoint 4). Timed Out is reached only by a Differential_Drive Run that hits its limit before the goal, is not Failed, and never alters Incidents captured independently.
 - Restart saves any in-progress capture as Partial with reason "Restart", closes the old Run as Terminated and starts a new run id.
 - Grouping: during an active window all capture-enabled triggers join the active Incident. After the window a Genuinely_Different_Detector may open a new Incident even while a contributor is Recovering. A contributor still needs the Recovery_Hold.
 - Robust example: hand-placed waypoints, genuine obstacle navigation, collision detection on, no obstacle sensing or planning.
@@ -156,6 +156,7 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
     - _Requirements: 36.7_
 
 - [ ] 4. Checkpoint: Batch 1B review and user decisions
+  - Checkpoint 4 decisions D1 to D10 are recorded in the specification files (requirements.md, design.md, this file) and in `.kiro/steering/decisions.md`. The text below is kept as the original checkpoint scope; Batch 2 is not approved or started.
   - Run `pytest -q` and `pytest -q -m slow`; report changed files, results and limitations
   - STOP for user review of the Batch 1B results (`spikes/batch1b/BATCH1B_NOTES.md`). Do not start Batch 2 or any recorder, capture or replay work until the user approves it (Requirement 36.11). Install nothing.
   - Stop and ask the user to decide: the URDF fallback if actuator addition was not demonstrated (Requirement 33.11, options F1 to F3), supported mesh formats and `package://` rule (OQ-2), and the placeholders for queue bounds, telemetry rate, checkpoint interval, buffer bound and heartbeat timeout (OQ-7, OQ-8). Update affected tasks before continuing.
@@ -215,7 +216,7 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
 
 - [ ] 9. Batch 4: import, validation and managed storage (adds defusedxml)
   - [ ] 9.1 Implement the file-type allowlist in `navtrace/importer/filetypes.py`
-    - `.xml` is MJCF, `.urdf` is URDF; mesh formats per Batch 1B results; reject MJZ, scripts (extension and shebang), executables and shared libraries (extension and magic bytes), unsupported asset formats, each with a reason; read bytes only
+    - `.xml` is MJCF, `.urdf` is URDF; mesh formats: binary STL and OBJ only, ASCII STL rejected with a NAVTRACE message, every `package://`, `file://` and `http://` URI rejected (D2, P1), plus NAVTRACE mesh preflight (path confinement, extension against content, size and mesh count); reject MJZ, scripts (extension and shebang), executables and shared libraries (extension and magic bytes), unsupported asset formats, each with a reason; read bytes only
     - _Requirements: 7.2, 7.3, 7.5, 7.6, 7.8, 7.9, 7.10_
 
   - [ ] 9.2 Implement path confinement in `navtrace/importer/paths.py`
@@ -257,9 +258,9 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 33.10_
 
   - [ ] 9.11 Implement the URDF wheel-actuator workflow in `navtrace/importer/urdf_actuators.py`
-    - Contingent on Batch 1B and the user's decision at checkpoint 4; if the user chooses a fallback, implement that instead
+    - Checkpoint 4 decision D1 (option U1): build as designed. Offer Differential_Drive only when the compatibility gate passes, otherwise Passive only with reasons; state the supported subset ("two driven wheels about the base y axis"); Euler integrator, default `kv` 0.2, reject `kv * dt / wheel_inertia` of 1 or more (D5); store mesh files with the derived model and add the URDF fields to the incident metadata
     - Require confirmed left and right wheel joints, wheel radius, wheel separation and actuator limits; add actuators to the in-memory MjSpec; recompile and validate; store the derived MJCF; record added actuators, joints and limits in the Project; leave the original URDF and the managed copy unmodified; offer only Passive_Profile until validation succeeds
-    - _Requirements: 33.1, 33.2, 33.3, 33.4, 33.5, 33.6, 33.7, 33.8, 33.9, 33.11_
+    - _Requirements: 33.1, 33.2, 33.3, 33.4, 33.5, 33.6, 33.7, 33.8, 33.9, 33.11, 33.12, 33.13_
 
   - [ ] 9.12 Implement the preflight orchestrator in `navtrace/importer/preflight.py`
     - Stages: allowlist, paths, XML safety, forbidden scan, limits, compile, inspect; build the report with counts, lists, limit status, `ready_to_simulate` and the trust warning; never use "sandboxed", "isolated" or "secure" for import
@@ -332,7 +333,7 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
     - _Requirements: 9.2, 12.6, 13.1, 13.2_
 
   - [ ] 13.3 Implement the worker-to-main protocol in `navtrace/sim/protocol.py`
-    - Message types TELEMETRY, STATE_CHECKPOINT, CONTROL_INPUT, RUN_STATUS, WORKER_EXIT; envelope with type, run id, Sequence_Number (starting at 0 per type per Run) and Step_Index; bounded queues with the values decided at checkpoint 4; telemetry queue drops the oldest and records a Gap; checkpoint and control queues never drop and stall the producer; one CONTROL_INPUT per step; document layout, bounds and gap rules
+    - Message types TELEMETRY, STATE_CHECKPOINT, CONTROL_INPUT, RUN_STATUS, WORKER_EXIT; envelope with type, run id, Sequence_Number (starting at 0 per type per Run) and Step_Index; `multiprocessing.Queue` transport; bounded queues in messages (telemetry 500, checkpoint 64, control 4096, status 64, command 16, configurable, pending); telemetry queue drops the newest message and records a Gap; checkpoint and control queues never drop and stall the producer; one CONTROL_INPUT per step with K=1 in real-time mode and optional K=10 in as-fast mode; worker polls commands every 10 steps; `last_step_received` is the evidence boundary and no tail Gap is recorded; document layout, bounds and gap rules
     - _Requirements: 29.1, 29.2, 29.3, 29.4, 29.5, 29.6, 29.10, 29.12_
 
   - [ ]* 13.4 Write property test for queue policy in `tests/sim/test_prop_queue_policy.py`
@@ -356,7 +357,7 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
     - _Requirements: 13.3, 13.4, 13.6, 13.7, 28.3, 32.1_
 
   - [ ] 13.9 Implement the WorkerSupervisor and status machine in `navtrace/sim/supervisor.py` and `status.py`
-    - Start, pause, resume, stop, restart; Restart resets to the original initial conditions and the controller state and begins a new Run with a new run id, and never restores an Incident checkpoint; one Run at a time; liveness and heartbeat monitoring; exactly one displayed status from the ten values; a Differential_Drive Run reporting its limit before goal completion ends Timed Out (Warning Timeout_Event, not Failed or Completed), never for actuator-test or passive Runs; Restart from Paused, Running, Capturing incident, Completed or Timed Out saves any in-progress capture as Partial with reason "Restart" before reset, closes the old Run as Terminated and starts a new run id; Timed Out status never changes the status of already captured Incidents (OQ-24 pending confirmation)
+    - Start, pause, resume, stop, restart; Restart resets to the original initial conditions and the controller state and begins a new Run with a new run id, and never restores an Incident checkpoint; one Run at a time; liveness and heartbeat monitoring (2 s timeout, configurable, verify with the real worker); exactly one displayed status from the ten values; a Differential_Drive Run reporting its limit before goal completion ends Timed Out (Warning Timeout_Event, not Failed or Completed), never for actuator-test or passive Runs; Restart from Paused, Running, Capturing incident, Completed or Timed Out saves any in-progress capture as Partial with reason "Restart" before reset, closes the old Run as Terminated and starts a new run id; Timed Out status never changes the status of already captured Incidents (OQ-24 confirmed at Checkpoint 4)
     - _Requirements: 13.5, 13.6, 13.7, 13.8, 13.9, 13.10, 13.11, 13.12, 14.1, 14.2, 14.3, 14.5, 14.6, 14.7, 14.8, 14.9, 14.10, 14.11, 27.5, 27.6_
 
   - [ ] 13.10 Add Simulation Lab and Live Monitor API and UI
@@ -374,8 +375,8 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
 
 - [ ] 15. Batch 7: rolling recorder
   - [ ] 15.1 Implement the Rolling_Buffer in `navtrace/recorder/rolling_buffer.py`
-    - Main process only; holds telemetry, every control input and checkpoints; discards only entries with Step_Index earlier than the latest checkpoint at or before (now minus Pre_Event_Window); selects the Replay_Start_Checkpoint at or before (trigger minus window) or step 0; records nominal and actual pre-event duration; tracks memory against the documented bound
-    - _Requirements: 17.1, 17.2, 17.3, 17.9, 30.1, 32.2, 32.3, 32.4, 32.5, 32.6, 32.7_
+    - Main process only; holds telemetry, every control input and checkpoints; discards only entries with Step_Index earlier than the latest checkpoint at or before (now minus Pre_Event_Window); selects the Replay_Start_Checkpoint at or before (trigger minus window) or step 0; records nominal and actual pre-event duration; tracks memory against the documented bound (100 MB, configurable); at the bound, shortens the window to start at a later checkpoint, marks the incident Partial with the reason, and keeps replay Available from that checkpoint labelled "partial replay" (D4, Requirement 17.10)
+    - _Requirements: 17.1, 17.2, 17.3, 17.9, 30.1, 32.2, 32.3, 32.4, 17.10, 32.5, 32.6, 32.7_
 
   - [ ]* 15.2 Write property test for retention in `tests/recorder/test_prop_rolling_buffer.py`
     - **Property 8: Rolling buffer retention and replay start selection**
@@ -598,9 +599,10 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
 - Run pytest in single-run mode only; never use watch mode. Tests use `tmp_path` and never touch the real data directory or user files.
 - Property tests are pytest-based. Hypothesis is optional (task 5.5) and no required test depends on it.
 - No dependency is installed before the user approves the first implementation batch; every install is preceded by a stated reason.
-- The tenth status "Timed Out" is a deviation from the product brief, pending user confirmation (OQ-24).
+- The tenth status "Timed Out" is a deviation from the product brief, confirmed by the user at Checkpoint 4 (OQ-24, D10).
 - Nothing outside the project directory is written by tests or tooling, except the user-approved virtual environment `.venv/` inside it.
-- OQ-based defaults stay configurable. If the user decides differently at checkpoint 2 or 4, update affected tasks first.
+- OQ-based defaults stay configurable and marked pending. If the user decides differently at checkpoint 2 or 4, update affected tasks first.
+- Checkpoint 4 decisions D1 to D10 are recorded in requirements.md (7.11 to 7.14, 13.3, 17.10, 27.3, 29.3, 29.5, 29.13, 30.9, 30.10, 33.11 to 33.13, OQ-1, OQ-2, OQ-7, OQ-8, OQ-24), design.md and `.kiro/steering/decisions.md`. Batch 2 has not been approved or started.
 - Each task references requirement numbers for traceability.
 
 ## Task Dependency Graph

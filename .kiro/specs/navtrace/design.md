@@ -4,7 +4,7 @@
 
 NAVTRACE is a local-first MuJoCo monitoring, recording and replay tool. It runs a MuJoCo simulation in a separate worker process, keeps a bounded rolling history of telemetry, physics state and control inputs in the main process, preserves pre-event and post-event evidence when a configured detector triggers, and lets the developer reopen a saved incident after the original process has ended. Replay restores the saved physics state in a fresh process, applies the recorded controls in order, compares the result with the original record within documented tolerances, and can be exported as a portable incident package.
 
-This design covers Requirements 1 to 36 in requirements.md. The user approved a set of decisions on 1 December 2026 that are recorded in Requirements 3, 13, 14, 16, 17, 18, 21, 26, 31 and 34, and in Requirements 28 to 36 generally. This revision incorporates them, including the confirmed decisions on Restart (OQ-14), incident grouping (OQ-15) and Waypoint_Follower obstacle handling (OQ-22). It also incorporates the Checkpoint 2 decisions of 1 December 2026: Batch 1A accepted, the final Replay_Tolerances (OQ-19, resolved), the four Comparison_Result outcomes, the Step_Index convention, and the test-directory rules of Requirement 35. Items that requirements.md still lists as OPEN (OQ-2, OQ-3, OQ-4, OQ-5, OQ-7 residual, OQ-8, OQ-9, OQ-12, OQ-13, OQ-20, OQ-23, OQ-24, and the OQ-1 fallback) are shown in this document as proposals and marked *(pending user approval)*. The section "Unresolved Technical Questions" at the end collects them in one list.
+This design covers Requirements 1 to 36 in requirements.md. The user approved a set of decisions on 1 December 2026 that are recorded in Requirements 3, 13, 14, 16, 17, 18, 21, 26, 31 and 34, and in Requirements 28 to 36 generally. This revision incorporates them, including the confirmed decisions on Restart (OQ-14), incident grouping (OQ-15) and Waypoint_Follower obstacle handling (OQ-22). It also incorporates the Checkpoint 2 decisions of 1 December 2026: Batch 1A accepted, the final Replay_Tolerances (OQ-19, resolved), the four Comparison_Result outcomes, the Step_Index convention, and the test-directory rules of Requirement 35. It also incorporates the Checkpoint 4 decisions D1 to D10 after the Batch 1B review (OQ-1, OQ-2, OQ-24 resolved; the numeric placeholders of OQ-7 accepted as configurable and pending; the wording corrections of D8). Items that requirements.md still lists as OPEN (OQ-3, OQ-4, OQ-5, OQ-8 residual, OQ-9, OQ-12, OQ-13, OQ-20, OQ-23) are shown in this document as proposals and marked *(pending user approval)*. The section "Unresolved Technical Questions" at the end collects them in one list.
 
 ### Scope boundaries honoured by this design
 
@@ -121,14 +121,14 @@ Every Worker_Message has the same envelope, followed by a type-specific payload:
 
 | Type (Requirement name) | Direction | Payload | Rate | Queue policy when the bound is reached | Initial bound *(pending user approval, measured in Batch 1B)* |
 | --- | --- | --- | --- | --- | --- |
-| TELEMETRY (Telemetry_Message) | Worker to main | simulation time, base pose, linear and angular velocity, joint positions and velocities, selected contact measurements | 50 Hz (OQ-7 proposal) | Droppable. The oldest queued message is discarded. The Main_Process records a Gap from the `seq` and `step` jump. | 500 messages |
+| TELEMETRY (Telemetry_Message) | Worker to main | simulation time, base pose, linear and angular velocity, joint positions and velocities, selected contact measurements | 50 Hz (OQ-7 proposal) | Droppable. When the queue is full the newest message (the one being offered) is discarded, because `multiprocessing.Queue` cannot remove its oldest entry (D6). The Main_Process records a Gap from the `seq` and `step` jump. | 500 messages |
 | STATE_CHECKPOINT (Checkpoint_Message) | Worker to main | `mj_getState` vector with `mjSTATE_INTEGRATION`, simulation time | Step 0 and every Checkpoint_Interval (1.0 s sim time proposed) | Never dropped. The worker stalls stepping until space is free. | 64 messages |
 | CONTROL_INPUT (Control_Input_Message) | Worker to main | the `ctrl` vector applied at state `step` (control row k, which produces state k+1) | Every simulation step | Never dropped. The worker stalls stepping until space is free. | 4096 messages |
 | RUN_STATUS (Run_Status_Message) | Worker to main | profile progress (waypoint index, goal state), paused or running, limit reached | On change | Never dropped. Small, low rate. | 64 messages |
 | WORKER_EXIT (Worker_Exit_Message) | Worker to main | exit reason, last Step_Index sent | Once | Never dropped. | 1 message |
 | COMMAND | Main to worker | START, PAUSE, RESUME, STOP, RESTART, with an acknowledgement in RUN_STATUS | On user action | Not applicable. The worker polls commands every step and while stalled. | 16 messages |
 
-The proposed bounds are placeholders. The documented values must come from the Batch 1B measurements of message rate, memory and overhead (Requirement 29.12).
+The bounds are accepted at Checkpoint 4 (D3) as configurable placeholders, still marked pending. They count messages, not rows. With control batching of K rows per message, the worst-case backlog and the worst-case loss on a crash while the consumer is stalled are K times larger (Batch 1B: 79 s of simulated time at K=10 against 7.5 s at K=1 for the 4096 bound). Default batching is K=1 in real-time mode, with optional K=10 in as-fast mode. The worker polls the COMMAND queue every 10 steps (20 ms of simulation time at the example timestep) and while stalled. Transport is `multiprocessing.Queue` for every type (D6, D7). The values in this table are documented in Requirement 29.12.
 
 #### Sequence diagram
 
@@ -141,7 +141,7 @@ sequenceDiagram
   W->>Q: STATE_CHECKPOINT seq 0, step 0
   loop each physics step n
     W->>Q: CONTROL_INPUT seq n, step n = ctrl applied at state n (blocks if full)
-    W->>Q: TELEMETRY at 50 Hz (drops oldest if full)
+    W->>Q: TELEMETRY at 50 Hz (drops newest if full)
     opt every Checkpoint_Interval
       W->>Q: STATE_CHECKPOINT (blocks if full)
     end
@@ -173,7 +173,7 @@ The Main_Process keeps, per message type, the last `seq` and, for CONTROL_INPUT,
 4. For TELEMETRY, a `seq` jump is expected under load. The Gap is mapped to the Step_Index range between the neighbouring received messages (Requirement 29.5). A telemetry Gap does not affect replay.
 5. If a Gap in CONTROL_INPUT or STATE_CHECKPOINT lies inside the Retained_Window of an Incident, that Incident gets Capture_Status Partial and Replay_Availability Unavailable, and the Gap is named in the incident (Requirement 29.9).
 
-Because CONTROL_INPUT and STATE_CHECKPOINT are never dropped by the queues, a Gap in those types means a real fault, such as a lost process tail or a bug. It is never a normal load effect.
+Because CONTROL_INPUT and STATE_CHECKPOINT are never dropped by the queues, a Gap in those types means a real fault, such as a bug. It is never a normal load effect. Rows lost at the end of a crashed worker leave no Gap, because no later message exists to reveal them (see `last_step_received` below).
 
 #### Worker exit and failure handling
 
@@ -181,8 +181,8 @@ Because CONTROL_INPUT and STATE_CHECKPOINT are never dropped by the queues, a Ga
 - Unexpected end: the Main_Process drains all queues and pipes to end of stream, because bytes the worker already wrote remain readable. It then records the exit code, or the terminating signal when the code is negative, the last received Step_Index per message type, and that no WORKER_EXIT arrived. It raises a Runtime_Error_Event at Critical Severity (Requirement 30.2).
 - The Flight_Recorder saves an Incident from the evidence already received, from the Replay_Start_Checkpoint to the last received Step_Index. Capture_Status is Partial, the last received Step_Index and the exit status are stored, and no post-event evidence is recorded (Requirements 30.3, 30.4, 30.7). If the metadata cannot be saved, Capture_Status is Failed and the developer is notified (Requirement 30.5).
 - If that incident holds the Replay_Start_Checkpoint and a gap-free Control_History up to the last received Step_Index, Replay_Availability is Available for the range up to that step (Requirement 30.6).
-- A worker that stops responding but has not exited is detected by a heartbeat (RUN_STATUS or any message within a timeout). The supervisor terminates it and treats the case as an unexpected exit. The timeout value is open *(pending user approval)*.
-- Messages the worker had produced but not yet written when it died are lost. This appears as a tail Gap: the last received Step_Index is lower than the last step the worker actually reached. Batch 1B measures how large that tail is.
+- A worker that stops responding but has not exited is detected by a heartbeat (RUN_STATUS or any message within a timeout). The supervisor terminates it and treats the case as an unexpected exit. The timeout is 2 s, configurable (D9). Batch 1B measured 1.0 s on the tiny model only, so the value is verified again when the real worker is built *(pending verification)*. A paused but healthy worker keeps sending heartbeats, and a worker inside one long MuJoCo call looks hung. The receiver also guards against a large message cut off by a crash, which can block a reader on a pipe-based queue (end-of-stream or read timeout).
+- Messages the worker had produced but not yet written when it died are lost, and nothing in the stream shows them. There is no "tail Gap": the Main_Process cannot know how far the worker got. `last_step_received` (the highest Step_Index received for CONTROL_INPUT) is the boundary of known evidence. Loss after it is unknown, is never recorded as a Gap, and is never claimed. Batch 1B measured tens of milliseconds of tail loss with `multiprocessing.Queue` and replay was still Matched up to the last received step in every measured case (D7). A synchronous Pipe or a shared-memory ring is not adopted.
 
 ## Components and Interfaces
 
@@ -245,7 +245,7 @@ class PreflightReport:
     trust_warning: str                 # Requirement 10.6; never "sandboxed", "isolated" or "secure"
 ```
 
-STL and OBJ are supported only if Batch 1B shows the pinned MuJoCo version loads them. `package://` URIs are rejected unless they resolve inside the Project_Directory under a documented rule *(OQ-2, pending user approval)*. Numeric Import_Limits are proposals *(OQ-13, pending user approval)*.
+Mesh rules (OQ-2, decision D2): binary STL and OBJ only. ASCII STL is rejected with a NAVTRACE message, not only MuJoCo's. All other mesh extensions are rejected. Because MuJoCo performs none of these checks, the Importer preflights before compiling: path confinement (absolute paths, `../`, `meshdir` escapes, symlinks escaping the project, `<include>` outside the project), extension against content (binary STL size equals 84 + 50 x face count; OBJ is text), and file size and mesh count against the Import_Limits. `package://` is always rejected in the MVP (option P1), as are `file://` and `http://`. Numeric Import_Limits are proposals *(OQ-13, pending user approval)*.
 
 ### Model Inspector and URDF actuator workflow (Requirements 11 and 33)
 
@@ -255,7 +255,7 @@ class ModelInspector:
     def candidate_wheel_joints(self, model) -> list[JointRef]: ...   # hinge joints; suggestions only
 ```
 
-The URDF workflow is **conditional on Batch 1B** demonstrating in-memory actuator addition (Requirements 33.1, 33.2, 33.11). If it is demonstrated, the steps are:
+Batch 1B demonstrated in-memory actuator addition for one fixture and its variants (two driven wheels about the base y axis). The user chose option U1 at Checkpoint 4 (D1): build Requirement 33 as designed (Requirements 33.1, 33.2, 33.11). The steps are:
 
 1. The Importer compiles the URDF. It has zero actuators, so the Differential_Drive_Profile is withheld and only the Passive_Profile is offered (Requirement 33.9).
 2. The Model_Inspector proposes candidate wheel joints. These are suggestions only. The developer must confirm the left and right wheel joint (Requirements 11.4, 33.4, 33.10).
@@ -266,13 +266,17 @@ The URDF workflow is **conditional on Batch 1B** demonstrating in-memory actuato
 
 **Compatibility gate for the Differential_Drive_Profile.** The profile is offered for a model only when all of the following hold: a compiled model with a left and a right wheel actuator exists (native, or added through the flow above and revalidated); both wheel joints are developer-confirmed; radius and separation are positive; the base body for Measured_Movement is selected. Otherwise the profile is withheld and the Inspector says why.
 
-**Fallback if Batch 1B does not demonstrate actuator addition *(awaiting user decision, Requirement 33.11)*.** NAVTRACE would document the limitation and the user would choose one of these narrower workflows:
+**Integrator and gain (D5, option A).** URDF-derived models keep the Euler integrator. The default `kv` is 0.2, and NAVTRACE rejects any value where `kv * dt / wheel_inertia` is 1 or more, because `kv=2` blew up under Euler in Batch 1B. Switching to `implicitfast` was verified once by hand only and is not adopted. The derived model needs its mesh files stored with it, and the incident metadata gains the URDF fields (added actuators, confirmed joints, limits, derived MJCF).
+
+**Unsupported layouts.** When the compatibility gate fails, only the Passive_Profile is offered, with the reasons shown, and the UI states the supported subset ("two driven wheels about the base y axis"). It never claims arbitrary URDF support.
+
+**Fallback options considered and not adopted (Requirement 33.11).** For the record, the narrower workflows were:
 
 - Option F1: URDF is accepted for the Passive_Profile only. Differential-drive control requires MJCF with actuators.
 - Option F2: URDF is rejected with a message asking for an MJCF model, possibly produced by the developer outside NAVTRACE.
 - Option F3: URDF is accepted and the developer is shown the exact MJCF actuator snippet to add themselves, then re-imports the MJCF.
 
-No fallback is chosen in this design.
+None of these is part of the MVP. Option F3 can be added later without redesign.
 
 ### Control profiles and goal completion (Requirements 12 and 34)
 
@@ -316,7 +320,7 @@ class WorkerSupervisor:
     def is_alive(self) -> bool: ...
 ```
 
-Real-time pacing keeps simulated time within 10 percent of wall-clock averaged over 5 s when the Reference_Machine can sustain it. As-fast-as-possible runs without pacing (Requirements 13.3, 13.4). When a never-dropped queue is full, the worker stalls stepping. Stall time is wall-clock delay only and does not change simulated results.
+Real-time pacing keeps simulated time within 10 percent of wall-clock averaged over 5 s only when the machine can sustain real-time stepping for the loaded model. The UI always shows the achieved real-time factor and makes no real-time promise otherwise (Batch 1B: the tiny model paced within 0.05 percent, while the 500-body model reached at most 0.93 even without recording). Recording overhead is large for tiny models (one message per step cost the tiny model 83 percent of its as-fast speed), so as-fast runs may use optional control batching of K=10. As-fast-as-possible runs without pacing (Requirements 13.3, 13.4). When a never-dropped queue is full, the worker stalls stepping. Stall time is wall-clock delay only and does not change simulated results.
 
 When the profile reports that the configured maximum duration or step count was reached, the worker sends a RUN_STATUS with the limit-reached flag and whether the goal was complete, then ends the Run normally with WORKER_EXIT. The Main_Process decides the final Simulation_Status from that report: Completed if the goal condition was met (or the Actuator_Test or Passive limit was reached), and Timed Out only for a Differential_Drive Run whose limit came first. The worker never reports a Timeout_Event for the other two profiles.
 
@@ -359,7 +363,7 @@ stateDiagram-v2
 
 The displayed statuses are the ten values of Requirement 14.1: Ready, Validating, Compiling, Running, Paused, Capturing incident, Completed, Timed Out, Failed and Terminated. Exactly one is displayed at any time. "Capturing" is displayed as "Capturing incident". "Restarting" is a transient internal step and not a displayed status.
 
-**Timed Out (tenth status).** Timed Out is a terminal status reached only by a Differential_Drive Run that hits its configured maximum duration or step count before the goal completion condition of Requirement 34.1. It is not Failed and not Completed (Requirement 14.8). Actuator_Test and Passive Runs never reach it (Requirement 14.9). A Timed Out Run raises a Timeout_Event at Warning, which follows the Warning rule of Requirement 31. A Critical incident captured during the Run is captured independently, is not suppressed or downgraded, and keeps the Capture_Status and Replay_Availability of its own capture (Requirements 14.11 and 34.8). If the limit arrives while a capture window is open, that capture is finalised under Requirement 17.8 as Partial with the actual post-event duration. **Deviation from the product brief:** the brief lists nine statuses, and "Timed Out" is a tenth, pending the user's confirmation in OQ-24.
+**Timed Out (tenth status).** Timed Out is a terminal status reached only by a Differential_Drive Run that hits its configured maximum duration or step count before the goal completion condition of Requirement 34.1. It is not Failed and not Completed (Requirement 14.8). Actuator_Test and Passive Runs never reach it (Requirement 14.9). A Timed Out Run raises a Timeout_Event at Warning, which follows the Warning rule of Requirement 31. A Critical incident captured during the Run is captured independently, is not suppressed or downgraded, and keeps the Capture_Status and Replay_Availability of its own capture (Requirements 14.11 and 34.8). If the limit arrives while a capture window is open, that capture is finalised under Requirement 17.8 as Partial with the actual post-event duration. **Deviation from the product brief:** the brief lists nine statuses, and "Timed Out" is a tenth, confirmed by the user at Checkpoint 4 (OQ-24, D10).
 
 **Restart (OQ-14, resolved).** Restart saves any in-progress capture as Partial with the reason "Restart", closes the old Run record as Terminated and starts a new Run with a new run id (Requirements 13.10 and 13.11). No part of this is open.
 
@@ -608,7 +612,9 @@ An Incident holds an ordered list of Trigger_Records (Requirement 31.13). The de
 - `ctrl_per_step`: 2-D float64 array, one row per physics step from the Replay_Start_Checkpoint step to the end of the evidence, `[sim_step, ctrl_0 ... ctrl_n-1]`. The row with `sim_step` = k is the control applied at state k, which produces state k+1 (Requirement 18.2).
 - `checkpoint_<k>`: 1-D float64 state vectors from `mj_getState` with `mjSTATE_INTEGRATION`, one per Checkpoint in the Retained_Window. A Checkpoint with `sim_step` = k is state k, the state after k steps.
 
-Rolling_Buffer memory bound proposal: 100 MB, to be measured in Batch 1B *(OQ-7, pending user approval)*.
+Rolling_Buffer memory bound: 100 MB as a configurable safety limit, marked pending (D3). Batch 1B measured 0.33 MB (tiny model) and 26.3 MB (500-body model) at the default rates, so the bound is not normally reached.
+
+**Buffer-limit behaviour (D4, Requirement 17.10).** If the bound is reached, the recorder shortens the retained window to start at a later Checkpoint. The incident is Partial, records the shortened pre-event duration and the reason, and Replay_Availability stays Available from that later Checkpoint, labelled "partial replay", because the Control_History from that Checkpoint is gap-free. The Replay_Start_Checkpoint stored is then the later one, not the one required by Requirement 32.3.
 
 ### Hashes and package format
 
@@ -674,7 +680,7 @@ Variants to include in the same prototype: a checkpoint-restore with the warm-st
 | STL and OBJ meshes | Load each format with the pinned version, with relative paths inside the Project_Directory | Both load and compile; unsupported cases give clear errors | Support only the passing format and update Requirement 7 |
 | `mjSpec` actuator addition | Add two velocity actuators to an in-memory URDF spec, recompile, drive it, write the derived MJCF, recompile that | Derived model drives identically to the in-memory model; originals untouched | Requirement 33.11 applies: user chooses fallback F1, F2 or F3 |
 | Rolling_Buffer memory | Memory for 20 s of 50 Hz telemetry, every-step controls and 1 s checkpoints, for the built-in models and one larger model | Within the 100 MB proposal and the 1.5 GB total (Requirement 27.4) | Shrink telemetry rate, window or checkpoint size; revise OQ-7 |
-| Recording overhead and pacing | Message rate, queue stalls and real-time factor on the Reference_Machine at real-time pacing | Within 10 percent of real time (Requirement 13.3) with no stall from control or checkpoint queues | Raise queue bounds, batch the framing of CONTROL_INPUT, or lower rates |
+| Recording overhead and pacing | Message rate, queue stalls and real-time factor on the Reference_Machine at real-time pacing | Within 10 percent of real time for models the machine can sustain (Requirement 13.3), with no stall from control or checkpoint queues | Raise queue bounds, batch the framing of CONTROL_INPUT, or lower rates |
 | Worker-crash evidence | Kill the worker (signal and abnormal exit) mid-Run and measure tail loss, exit code or signal capture, and the Partial incident | Received messages preserved; exit status recorded; Partial incident saved and replayable up to the last received step | Evidence loss larger than acceptable would require smaller write batches or a different IPC mechanism |
 
 Each investigation reports its result, measured values and unresolved limitations to the user (Requirement 36.7).
@@ -737,7 +743,7 @@ How these properties are verified is described in the Testing Strategy. Each is 
 
 ### Property 9: Queue policy per message type
 
-*For any* stream of Worker_Messages offered to bounded queues of any size, CONTROL_INPUT and STATE_CHECKPOINT messages SHALL never be discarded (the producer stalls instead), and TELEMETRY messages SHALL be discarded oldest first only when their queue is full, with the discarded Step_Index range recorded as a Gap.
+*For any* stream of Worker_Messages offered to bounded queues of any size, CONTROL_INPUT and STATE_CHECKPOINT messages SHALL never be discarded (the producer stalls instead), and TELEMETRY messages SHALL be discarded (the newest, being offered) only when their queue is full, with the discarded Step_Index range recorded as a Gap.
 
 **Validates: Requirements 29.3, 29.4, 29.5**
 
@@ -830,7 +836,7 @@ How these properties are verified is described in the Testing Strategy. Each is 
 - **Import rejections** are data, not exceptions. Each stage returns structured reasons to the Preflight_Report, which always states `ready_to_simulate` (Requirement 10.5). The trust warning never uses "sandboxed", "isolated" or "secure".
 - **MuJoCo compile failure** shows a human-readable message naming the file, element or line, and a suggested next step, with the raw MuJoCo text as secondary detail (Requirement 9.3). Internal errors show a summary with the stack trace as secondary detail (Requirement 9.4).
 - **Worker exit or stall** raises a Critical Runtime_Error_Event. The Main_Process drains received messages, records exit code or signal, last Step_Index and whether WORKER_EXIT arrived, saves a Partial or Failed Incident, sets Simulation_Status Failed and keeps the UI operable (Requirements 14.6, 27.6, 30).
-- **Queue pressure.** Full TELEMETRY queues drop the oldest message and record a Gap. Full CONTROL_INPUT or STATE_CHECKPOINT queues stall the worker. They never drop messages (Requirement 29).
+- **Queue pressure.** Full TELEMETRY queues drop the newest message and record a Gap (D6). Full CONTROL_INPUT or STATE_CHECKPOINT queues stall the worker. They never drop messages (Requirement 29).
 - **Gaps in control or checkpoint streams** inside a Retained_Window make the Incident Partial and Replay_Availability Unavailable, with the Gap named (Requirement 29.9).
 - **Capture failures** degrade to Partial or Failed with missing items listed (Requirement 18.4, 18.5).
 - **Run limit reached.** A Differential_Drive Run that reaches its limit before the goal ends Timed Out, with a Warning Timeout_Event, the limit reached and the distance from the final waypoint. This is not an error state, and it does not alter any captured Incident (Requirements 14.7 to 14.11).
@@ -883,7 +889,7 @@ Detector, buffer, receiver and recorder tests use synthetic records and a fake w
 - **Protocol smoke tests.** The documented message layout, queue bounds and gap rules exist (Requirement 29.12). The Local_Service binds only to 127.0.0.1 (Requirement 28.1).
 - **Importer integration.** Real MJCF and URDF fixtures, STL and OBJ meshes, original files unmodified (content, permissions, modification time), managed copy used for Runs (Requirements 28.9 to 28.11).
 - **Lifecycle.** Start, Pause, Resume, Stop and Restart through the API, including Restart during a capture.
-- **Responsiveness (Requirement 27, OQ-8).** Control response under 500 ms, live refresh at least 5 Hz, real-time rate within 10 percent, combined memory under 1.5 GB, measured on the Reference_Machine. These are measurements, not properties.
+- **Responsiveness (Requirement 27, OQ-8).** Control response under 500 ms, live refresh at least 5 Hz, real-time rate within 10 percent for models the machine can sustain (the achieved factor is always shown), combined memory under 1.5 GB, measured on the Reference_Machine. These are measurements, not properties.
 - **Dependency and scope smoke test.** The project declares only the Approved_Dependencies and contains no Podman, pip-audit, Trivy or GitHub Actions files (Requirements 35.1, 35.7).
 - **UI checks.** Welcome_Screen content, the "observed condition, cause not determined" wording and the absence of "sandboxed", "isolated" and "secure" wording use DOM or text assertions.
 
@@ -891,23 +897,25 @@ Detector, buffer, receiver and recorder tests use synthetic records and a fake w
 
 Resolved by the user and incorporated: Replay_Tolerances and cross-environment comparison (OQ-19, Checkpoint 2), replay start (OQ-6), web architecture (OQ-10), storage and managed copies (OQ-11 apart from paths), Restart behaviour (OQ-14), incident grouping and recovery including Genuinely_Different_Detector handling (OQ-15), Info and Warning handling (OQ-16), error-event capture (OQ-17), goal completion and Timeout_Event wording (OQ-18), Robust_Example contact semantics (OQ-21), Waypoint_Follower obstacle handling (OQ-22), per-step Control_History (OQ-7 part).
 
+Resolved at Checkpoint 4 and incorporated: URDF workflow U1 (OQ-1, D1), mesh formats and `package://` P1 (OQ-2, D2), numeric placeholders accepted as configurable and pending (OQ-7, D3), buffer-limit behaviour (D4), URDF integrator (D5), telemetry drop-newest (D6), control transport and `last_step_received` (D7), wording corrections (D8), heartbeat 2 s pending real-worker verification (D9), tenth status Timed Out (OQ-24, D10).
+
 Still open, with the design's current proposal:
 
-1. **URDF fallback workflow (OQ-1).** Options F1, F2 and F3 await the Batch 1B outcome and a user decision.
-2. **Mesh formats and `package://` URIs (OQ-2).** Depends on the pinned MuJoCo version and Batch 1B.
+1. *(Resolved at Checkpoint 4: URDF workflow U1, OQ-1.)*
+2. *(Resolved at Checkpoint 4: binary STL, OBJ and `package://` P1, OQ-2.)*
 3. **Measured_Movement for imported models (OQ-3).** Proposed: planar speed of a selected base body.
 4. **Detector_C definitions and defaults (OQ-4) and Detector_A and B defaults (OQ-5).**
-5. **Checkpoint_Interval, telemetry rate, Rolling_Buffer bound (OQ-7).** Proposed 1.0 s, 50 Hz, 100 MB, to be measured.
-6. **Message_Queue_Bound values and the worker heartbeat timeout.** Proposed values in the message table are placeholders for Batch 1B.
-7. **Responsiveness numbers (OQ-8).**
+5. **Checkpoint_Interval, telemetry rate, Rolling_Buffer bound (OQ-7).** Accepted at Checkpoint 4 as configurable placeholders: 1.0 s, 50 Hz, 100 MB. Still marked pending.
+6. **Message_Queue_Bound values and the worker heartbeat timeout.** Accepted at Checkpoint 4 as configurable placeholders (heartbeat 2 s). The heartbeat is verified when the real worker is built.
+7. **Responsiveness numbers (OQ-8).** Wording of Requirements 13.3 and 27.3 corrected (D8); the numbers remain proposals.
 8. **3D viewer in the MVP (OQ-9).**
 9. **Package export and import in the MVP (OQ-12).**
 10. **Numeric Import_Limits (OQ-13).**
 12. **Project removal default (OQ-20).**
 13. **Initial robot position for imported models (OQ-23).**
 14. **Storage directory paths (OQ-11 residual).**
-15. **Tenth Simulation_Status "Timed Out" (OQ-24).** A deviation from the nine statuses in the product brief. The design keeps it, with Timeout_Event at Warning and Critical incidents unaffected. The user must confirm that a tenth status is intended instead of reporting Terminated or Completed with a timeout reason.
+15. *(Resolved at Checkpoint 4, D10.)* **Tenth Simulation_Status "Timed Out" (OQ-24)** is confirmed as a deviation from the nine statuses in the product brief, with Timeout_Event at Warning and Critical incidents unaffected. A timeout during an open capture finalises that capture as Partial with the actual post-event duration.
 16. **Applied inputs beyond `ctrl`.** Whether any built-in example uses `mocap` or `xfrc_applied`, which would need recording in Control_History. Checked in Batch 1A.
 17. **Replay determinism limits.** Effect of multithreading, integrator choice and contact-heavy scenes on drift. Measured in Batch 1A.
-18. **Tail loss on worker crash.** How many steps of data written by the worker are lost when it is killed. Measured in Batch 1B.
+18. **Tail loss on worker crash.** Measured in Batch 1B as tens of milliseconds with `multiprocessing.Queue`; accepted (D7). The size of any loss beyond `last_step_received` is unknown by design.
 19. **Pinned MuJoCo version.** Chosen when Batch 1A starts and then fixed.
