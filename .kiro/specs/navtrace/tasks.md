@@ -203,7 +203,7 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
     - `nominal.json`, `robust.json`, `incident.json`: waypoints, wheel radius and separation, speed limits, default Run_Configuration, detector profile (Detector_A Critical for the incident example), fixed seed or declared no randomness, documented expected outcome
     - _Requirements: 2.1, 3.1, 3.2, 3.5, 3.6, 3.7, 4.1, 5.1_
 
-  - [ ] 7.3 Implement the example registry in `navtrace/examples/registry.py`
+  - [x] 7.3 Implement the example registry in `navtrace/examples/registry.py`
     - _Requirements: 1.2, 6.1_
 
   - [ ] 7.4 Write example model tests in `tests/examples/test_example_models.py`
