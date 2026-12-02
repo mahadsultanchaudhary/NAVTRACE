@@ -1,0 +1,118 @@
+"""App shell tests: host binding, static UI, test-run hygiene, dependency list."""
+
+from __future__ import annotations
+
+import re
+import tomllib
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from navtrace.app import server
+from navtrace.app.server import HOST, STATIC_DIR, create_app, run
+
+ROOT = Path(__file__).resolve().parents[2]
+AREAS = ["Projects", "Simulation Lab", "Live Monitor", "Incidents", "Settings"]
+APPROVED = {"mujoco", "numpy", "fastapi", "uvicorn", "defusedxml", "pytest", "httpx"}
+EXCLUDED_DIRS = {".venv", ".git", ".tmp", ".kiro", ".agents", "spikes", "tests", "__pycache__", ".pytest_cache"}
+
+
+def _pyproject() -> dict:
+    return tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+
+
+def _names(requirements: list[str]) -> set[str]:
+    return {re.split(r"[<>=!~\[; ]", r, maxsplit=1)[0].lower() for r in requirements}
+
+
+def test_pytest_basetemp_is_project_tmp(tmp_path: Path) -> None:
+    addopts = _pyproject()["tool"]["pytest"]["ini_options"]["addopts"]
+    assert "--basetemp=.tmp/pytest" in addopts
+    assert (ROOT / ".tmp" / "pytest").resolve() in tmp_path.resolve().parents
+
+
+def test_tmp_gitkeep_and_gitignore() -> None:
+    assert (ROOT / ".tmp" / ".gitkeep").is_file()
+    lines = (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
+    assert ".tmp/*" in lines
+    assert "!.tmp/.gitkeep" in lines
+
+
+def test_host_constant_is_loopback() -> None:
+    assert HOST == "127.0.0.1"
+
+
+@pytest.mark.parametrize("host", ["0.0.0.0", "::", "localhost", "192.168.1.5", ""])
+def test_run_refuses_other_hosts(host: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    # If the guard were removed, uvicorn must not actually start.
+    import uvicorn
+
+    monkeypatch.setattr(uvicorn, "run", lambda *a, **k: pytest.fail("uvicorn started"))
+    with pytest.raises(ValueError):
+        run(host, 1)
+
+
+def test_run_binds_loopback_only(monkeypatch: pytest.MonkeyPatch) -> None:
+    import uvicorn
+
+    calls: list[dict] = []
+    monkeypatch.setattr(uvicorn, "run", lambda app, **kw: calls.append(kw))
+    run(HOST, 1234)
+    assert calls == [{"host": "127.0.0.1", "port": 1234}]
+
+
+def test_index_lists_five_areas() -> None:
+    response = TestClient(create_app()).get("/")
+    assert response.status_code == 200
+    for name in AREAS:
+        assert name in response.text
+
+
+def test_static_files_served() -> None:
+    client = TestClient(create_app())
+    for name in ["app.css", "app.js"]:
+        assert client.get(f"/static/{name}").status_code == 200
+
+
+def test_static_files_have_no_external_urls() -> None:
+    files = [p for p in STATIC_DIR.rglob("*") if p.suffix in {".html", ".css", ".js"}]
+    assert {p.suffix for p in files} == {".html", ".css", ".js"}
+    for path in files:
+        text = path.read_text(encoding="utf-8")
+        for url in re.findall(r"https?://[^\s\"'()<>]+", text):
+            # Only XML namespace URLs are allowed.
+            assert url.startswith("http://www.w3.org/"), f"{path.name}: {url}"
+        assert "//cdn" not in text
+
+
+def test_server_module_is_loopback_only_by_default() -> None:
+    assert server.HOST == "127.0.0.1"
+
+
+def _project_files() -> list[Path]:
+    found = []
+    for path in ROOT.rglob("*"):
+        rel = path.relative_to(ROOT)
+        if rel.parts[0] in EXCLUDED_DIRS or not path.is_file():
+            continue
+        found.append(rel)
+    return found
+
+
+def test_no_forbidden_tooling_files() -> None:
+    forbidden = re.compile(r"podman|containerfile|dockerfile|pip-audit|trivy|\.github", re.I)
+    for rel in _project_files():
+        assert not forbidden.search(str(rel)), f"forbidden file: {rel}"
+    assert not (ROOT / ".github" / "workflows").exists()
+
+
+def test_dependencies_within_approved_list() -> None:
+    project = _pyproject()["project"]
+    runtime = _names(project["dependencies"])
+    test_extra = _names(project["optional-dependencies"]["test"])
+    assert runtime <= APPROVED
+    assert test_extra <= APPROVED
+    assert "httpx" not in runtime
+    assert "httpx" in test_extra
+    assert set(project["optional-dependencies"]) == {"test"}
