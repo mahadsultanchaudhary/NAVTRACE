@@ -162,7 +162,7 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
   - Stop and ask the user to decide: the URDF fallback if actuator addition was not demonstrated (Requirement 33.11, options F1 to F3), supported mesh formats and `package://` rule (OQ-2), and the placeholders for queue bounds, telemetry rate, checkpoint interval, buffer bound and heartbeat timeout (OQ-7, OQ-8). Update affected tasks before continuing.
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 5. Batch 2: repository foundation and app shell (adds fastapi, uvicorn, httpx test-only)
+- [x] 5. Batch 2: repository foundation and app shell (adds fastapi, uvicorn, httpx test-only)
   - [x] 5.1 Define core types and hashing in `navtrace/core/`
     - `types.py`: enums SimulationStatus (ten values: Ready, Validating, Compiling, Running, Paused, Capturing incident, Completed, Timed Out, Failed, Terminated), Severity, CaptureStatus, ReplayAvailability, ComparisonResult; dataclasses RunConfiguration, TelemetryRecord, StateSnapshot, TriggerRecord
     - `hashing.py`: SHA-256 returning `sha256:`-prefixed strings
@@ -187,12 +187,12 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
     - Only if the user explicitly approves: explain what it is and why it is optional, install it, and make no required test depend on it
     - _Requirements: 35.4_
 
-- [ ] 6. Checkpoint: foundation
+- [x] 6. Checkpoint: foundation
   - Run `pytest -q`; report changed files and limitations; do not proceed if core tests fail.
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 7. Batch 3: model loading and three built-in examples
-  - [ ] 7.1 Implement model loading in `navtrace/sim/model_loader.py`
+  - [x] 7.1 Implement model loading in `navtrace/sim/model_loader.py`
     - Compile from a path or MJCF string; return model identity (name, Model_Hash, Asset_Hashes, MuJoCo version)
     - _Requirements: 6.4, 18.1, 28.8_
 
