@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "example_id": "robust",
+  "title": "Robust navigation",
+  "description": "Narrow passage, two tight turns, a pillar and a gate. Hand-placed waypoints route the robot around the significant obstacles. Collision detection stays enabled for every robot-obstacle pair; minor contact below the Detector_B threshold is allowed.",
+  "model_file": "robust.xml",
+  "shared_model_files": [
+    "diffdrive_robot.xml"
+  ],
+  "placement_status": "First placement. Waypoints, limits and thresholds are tuned in task 11.7 and are not yet verified by a run.",
+  "randomness": {
+    "mode": "none",
+    "note": "No random inputs. The seed below is fixed and unused."
+  },
+  "robot": {
+    "base_body": "base",
+    "left_wheel_joint": "left_wheel_joint",
+    "right_wheel_joint": "right_wheel_joint",
+    "left_actuator": "left_wheel_motor",
+    "right_actuator": "right_wheel_motor",
+    "wheel_radius_m": 0.05,
+    "wheel_separation_m": 0.24,
+    "initial_position_m": [
+      0.0,
+      0.0
+    ],
+    "initial_heading_rad": 0.0
+  },
+  "control_profile": {
+    "kind": "differential_drive",
+    "config": {
+      "waypoints_m": [
+        [
+          0.6,
+          0.0
+        ],
+        [
+          2.0,
+          0.0
+        ],
+        [
+          3.4,
+          0.0
+        ],
+        [
+          3.4,
+          1.4
+        ],
+        [
+          2.4,
+          1.4
+        ],
+        [
+          0.8,
+          1.4
+        ]
+      ],
+      "waypoints_hand_placed": true,
+      "max_linear_speed_m_s": 0.3,
+      "max_angular_speed_rad_s": 1.0,
+      "max_wheel_speed_rad_s": 20.0,
+      "goal_tolerance_m": 0.15,
+      "dwell_period_s": 1.0
+    }
+  },
+  "run_configuration": {
+    "execution_mode": "real-time",
+    "max_duration_s": 90.0,
+    "max_steps": null,
+    "pre_event_window_s": 20.0,
+    "post_event_window_s": 10.0,
+    "stop_on_critical": false,
+    "seed": 0,
+    "detector_profile": "robust"
+  },
+  "detector_profile": {
+    "pending_values": true,
+    "note": "Thresholds are configurable placeholders (OQ-4, OQ-5) and are tuned in task 11.7.",
+    "detector_a": {
+      "enabled": true,
+      "severity": "Critical",
+      "capture_enabled": true,
+      "command_speed_threshold_m_s": 0.05,
+      "movement_threshold_m_s": 0.02,
+      "duration_s": 2.0,
+      "measured_movement_body": "base"
+    },
+    "detector_b": {
+      "enabled": true,
+      "severity": "Warning",
+      "capture_enabled": false,
+      "measurement": "peak_normal_contact_force_robot_obstacle_n",
+      "threshold_n": 10.0,
+      "duration_s": 0.1
+    },
+    "detector_c": {
+      "enabled": true,
+      "severity": "Warning",
+      "capture_enabled": false,
+      "yaw_rate_threshold_rad_s": 3.0,
+      "yaw_rate_duration_s": 1.0,
+      "direction_change_count": 6,
+      "direction_change_window_s": 5.0
+    }
+  },
+  "expected_outcome": {
+    "summary": "Reaches the final waypoint and holds it for the dwell period. Peak robot-obstacle contact force stays below the Detector_B threshold. No incident is created.",
+    "final_status": "Completed",
+    "incident_count": 0,
+    "detectors_triggered": []
+  }
+}

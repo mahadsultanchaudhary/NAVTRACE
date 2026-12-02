@@ -1,0 +1,12 @@
+<mujoco model="nominal_example">
+  <!-- Clear indoor space with three ordinary obstacles well away from the route.
+       Route (see nominal.json): (1.5,0) -> (3.0,0) -> (3.0,1.5) -> (4.0,1.5). -->
+  <include file="diffdrive_robot.xml"/>
+
+  <worldbody>
+    <geom name="floor" type="plane" size="6 6 0.1" friction="1 0.005 0.0001" rgba="0.85 0.85 0.85 1"/>
+    <geom name="obstacle_box_a" type="box" pos="1.5 -1.0 0.25" size="0.25 0.25 0.25" rgba="0.8 0.5 0.2 1"/>
+    <geom name="obstacle_cylinder_b" type="cylinder" pos="2.0 1.2 0.25" size="0.3 0.25" rgba="0.8 0.5 0.2 1"/>
+    <geom name="obstacle_box_c" type="box" pos="4.2 0.3 0.25" size="0.3 0.3 0.25" rgba="0.8 0.5 0.2 1"/>
+  </worldbody>
+</mujoco>

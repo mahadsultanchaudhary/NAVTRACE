@@ -1,0 +1,18 @@
+<mujoco model="robust_example">
+  <!-- Narrow passage (0.8 m wide, robot about 0.26 m wide), two tight 90 degree turns,
+       a pillar and a gate (0.7 m wide). Collision stays enabled for every robot-obstacle pair.
+       Route (see robust.json): (0.6,0) -> (2.0,0) -> (3.4,0) -> (3.4,1.4) -> (2.4,1.4) -> (0.8,1.4). -->
+  <include file="diffdrive_robot.xml"/>
+
+  <worldbody>
+    <geom name="floor" type="plane" size="6 6 0.1" friction="1 0.005 0.0001" rgba="0.85 0.85 0.85 1"/>
+    <!-- Passage walls, inner faces at y = +/-0.40, x from 1.0 to 3.0 -->
+    <geom name="obstacle_passage_wall_left" type="box" pos="2.0 0.45 0.25" size="1.0 0.05 0.25" rgba="0.5 0.5 0.55 1"/>
+    <geom name="obstacle_passage_wall_right" type="box" pos="2.0 -0.45 0.25" size="1.0 0.05 0.25" rgba="0.5 0.5 0.55 1"/>
+    <!-- Pillar next to the first tight turn -->
+    <geom name="obstacle_pillar" type="box" pos="4.2 0.6 0.25" size="0.15 0.15 0.25" rgba="0.8 0.5 0.2 1"/>
+    <!-- Gate centred on y = 1.4, opening 0.7 m -->
+    <geom name="obstacle_gate_lower" type="box" pos="2.4 0.85 0.25" size="0.2 0.2 0.25" rgba="0.8 0.5 0.2 1"/>
+    <geom name="obstacle_gate_upper" type="box" pos="2.4 1.95 0.25" size="0.2 0.2 0.25" rgba="0.8 0.5 0.2 1"/>
+  </worldbody>
+</mujoco>

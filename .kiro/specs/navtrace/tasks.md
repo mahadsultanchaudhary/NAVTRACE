@@ -196,7 +196,7 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
     - Compile from a path or MJCF string; return model identity (name, Model_Hash, Asset_Hashes, MuJoCo version)
     - _Requirements: 6.4, 18.1, 28.8_
 
-  - [ ] 7.2 Author built-in example models and configurations in `navtrace/examples/`
+  - [x] 7.2 Author built-in example models and configurations in `navtrace/examples/`
     - Shared `diffdrive_robot.xml`; `nominal.xml`, `robust.xml` (narrow passages, tight turns), `incident.xml` (blocked corridor)
     - Collision enabled between the robot and every obstacle geom, including in the robust example
     - Robust example: significant obstacles are avoided through hand-placed waypoints only; minor contact below the Detector_B threshold is allowed; no obstacle sensing or planning is configured
