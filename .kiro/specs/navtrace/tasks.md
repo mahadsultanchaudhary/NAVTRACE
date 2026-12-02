@@ -232,7 +232,7 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
     - OQ-13 defaults, configurable; report limit value, measured value and result
     - _Requirements: 8.6_
 
-  - [ ] 9.5 Write import safety example tests in `tests/importer/test_import_safety.py` (required)
+  - [x] 9.5 Write import safety example tests in `tests/importer/test_import_safety.py` (required)
     - Cases: `.py`, `.sh`, ELF, `.so`, `.dll`, `.dylib`, MJZ main file, plugin declaration, DTD, external entity, entity-expansion payload, absolute path, `../` traversal, escaping symlink, unsupported mesh format; each rejected with a reason
     - Monkeypatch `subprocess`, `os.system`, `ctypes.CDLL` and dynamic import to assert nothing executes
     - _Requirements: 7.6, 7.7, 7.8, 7.9, 7.10, 8.1, 8.2, 8.3, 8.4, 8.5_
