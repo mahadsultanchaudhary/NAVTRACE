@@ -228,7 +228,7 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
     - Reject DTD and external entities before MuJoCo compiles; detect plugin declarations; discover assets and includes with depth tracking
     - _Requirements: 7.4, 7.7, 8.5_
 
-  - [ ] 9.4 Implement Import_Limits in `navtrace/importer/limits.py`
+  - [x] 9.4 Implement Import_Limits in `navtrace/importer/limits.py`
     - OQ-13 defaults, configurable; report limit value, measured value and result
     - _Requirements: 8.6_
 

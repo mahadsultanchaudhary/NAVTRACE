@@ -20,9 +20,10 @@ from defusedxml.ElementTree import ParseError
 from defusedxml.ElementTree import fromstring as _safe_fromstring
 
 from navtrace.importer.issues import ImportIssue
+from navtrace.importer.limits import DEFAULT_LIMITS, ImportLimits
 from navtrace.importer.paths import confine
 
-DEFAULT_MAX_INCLUDE_DEPTH = 5
+DEFAULT_MAX_INCLUDE_DEPTH = DEFAULT_LIMITS.max_include_depth
 _ASSET_TAGS = {"mesh": "mesh", "skin": "skin", "hfield": "hfield", "texture": "texture", "model": "model"}
 _MESH_DIR_TAGS = {"mesh", "skin", "hfield"}
 
@@ -108,12 +109,15 @@ def discover(
     main_file: Path | str,
     project_dir: Path | str,
     max_include_depth: int = DEFAULT_MAX_INCLUDE_DEPTH,
+    limits: ImportLimits | None = None,
 ) -> DiscoveryResult:
     """List the main file, its includes and its assets, with include depth.
 
     References resolve against the main file's directory, with meshdir, texturedir and
     assetdir applied to assets. Every reference is confined to project_dir.
     """
+    if limits is not None:
+        max_include_depth = limits.max_include_depth
     main = Path(main_file)
     root_real = os.path.realpath(project_dir)
     main_dir = main.parent
