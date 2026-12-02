@@ -154,3 +154,78 @@ def test_urdf_mesh_discovery_and_package_rejected(tmp_path):
     result = discover(tmp_path / "r.urdf", tmp_path)
     assert [(a.path, a.kind) for a in result.assets] == [("a.stl", "mesh")]
     assert [i.code for i in result.issues] == ["uri_rejected"]
+
+
+# Review fixes (basic validation; results are data).
+
+
+@pytest.mark.parametrize("encoding", ["foo", "x-unknown-9", ""])
+def test_unknown_encoding_is_an_issue_not_an_exception(encoding):
+    data = f'<?xml version="1.0" encoding="{encoding}"?><mujoco/>'.encode()
+    root, issue = safe_parse(data, "e.xml")
+    assert root is None and issue is not None and issue.code == "xml_parse_error"
+
+
+def test_discover_unknown_encoding_is_an_issue(tmp_path):
+    (tmp_path / "a.xml").write_bytes(b'<?xml version="1.0" encoding="foo"?><mujoco/>')
+    result = discover(tmp_path / "a.xml", tmp_path)
+    assert not result.ok and result.issues[0].code == "xml_parse_error"
+
+
+def test_main_file_outside_project_is_rejected(tmp_path):
+    project = tmp_path / "project"
+    project.mkdir()
+    outside = tmp_path / "outside.xml"
+    outside.write_text(OK)
+    result = discover(outside, project)
+    assert not result.ok and not result.files
+    assert result.issues[0].code == "path_escapes" and result.issues[0].field == "main_file"
+
+
+def test_main_file_symlink_to_outside_is_rejected(tmp_path):
+    project = tmp_path / "project"
+    project.mkdir()
+    outside = tmp_path / "outside.xml"
+    outside.write_text(OK)
+    (project / "link.xml").symlink_to(outside)
+    result = discover(project / "link.xml", project)
+    assert not result.ok and result.issues[0].code == "symlink_escapes"
+
+
+def test_main_file_in_subfolder_is_accepted(tmp_path):
+    (tmp_path / "sub").mkdir()
+    (tmp_path / "sub" / "a.xml").write_text(OK)
+    assert discover(tmp_path / "sub" / "a.xml", tmp_path).ok
+
+
+def test_non_int_limits_are_issues_not_exceptions(tmp_path):
+    from navtrace.importer.limits import ImportLimits
+
+    (tmp_path / "a.xml").write_text(OK)
+    result = discover(tmp_path / "a.xml", tmp_path, limits=ImportLimits(max_include_depth="3"))  # type: ignore[arg-type]
+    assert not result.ok and result.issues[0].code == "limit_invalid"
+    result = discover(tmp_path / "a.xml", tmp_path, max_include_depth=0)
+    assert not result.ok and result.issues[0].code == "limit_invalid"
+
+
+def test_file_over_size_limit_is_not_read(tmp_path):
+    from navtrace.importer.limits import ImportLimits
+
+    (tmp_path / "a.xml").write_text(OK)
+    result = discover(tmp_path / "a.xml", tmp_path, limits=ImportLimits(max_file_bytes=10))
+    assert not result.ok and result.issues[0].code == "file_too_large" and not result.files
+
+
+# M9c: plugin detection by element name alone.
+
+
+@pytest.mark.parametrize(
+    "body",
+    ["<plugin/>", "<extension><plugin plugin_id='x'/></extension>".replace(" plugin_id='x'", ""), "<Plugin/>"],
+)
+def test_plugin_element_name_only_is_rejected(tmp_path, body):
+    (tmp_path / "a.xml").write_text(f"<mujoco>{body}</mujoco>")
+    result = discover(tmp_path / "a.xml", tmp_path)
+    assert not result.ok
+    assert {i.code for i in result.issues} == {"plugin_not_supported"}
+    assert any("<" in (i.detail or "") for i in result.issues)

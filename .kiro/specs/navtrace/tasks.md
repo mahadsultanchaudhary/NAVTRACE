@@ -219,7 +219,7 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
     - `.xml` is MJCF, `.urdf` is URDF; mesh formats: binary STL and OBJ only, ASCII STL rejected with a NAVTRACE message, every `package://`, `file://` and `http://` URI rejected (D2, P1), plus NAVTRACE mesh preflight (path confinement, extension against content, size and mesh count); reject MJZ, scripts (extension and shebang), executables and shared libraries (extension and magic bytes), unsupported asset formats, each with a reason; read bytes only
     - _Requirements: 7.2, 7.3, 7.5, 7.6, 7.8, 7.9, 7.10_
 
-  - [ ] 9.2 Implement path confinement in `navtrace/importer/paths.py`
+  - [x] 9.2 Implement path confinement in `navtrace/importer/paths.py`
     - `os.path.realpath` within the Project_Directory; reject absolute paths, parent traversal and escaping symlinks recording link and target; `package://` rule per the user's decision on OQ-2
     - _Requirements: 8.1, 8.2, 8.3, 8.4_
 

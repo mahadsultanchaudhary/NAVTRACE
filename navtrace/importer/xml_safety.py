@@ -56,7 +56,8 @@ def safe_parse(data: bytes, label: str) -> tuple[ET.Element | None, ImportIssue 
             label,
             str(exc),
         )
-    except ParseError as exc:
+    except (ParseError, LookupError, ValueError) as exc:
+        # LookupError: unknown encoding declaration. ValueError: other decoder rejections.
         return None, ImportIssue("xml_parse_error", f"{label}: the XML could not be read.", "xml", label, str(exc))
 
 
@@ -113,12 +114,55 @@ def discover(
 ) -> DiscoveryResult:
     """List the main file, its includes and its assets, with include depth.
 
+    When limits is given it replaces max_include_depth. Invalid limits are returned as issues.
+    The main file must resolve inside project_dir. A file over limits.max_file_bytes is not read.
+
     References resolve against the main file's directory, with meshdir, texturedir and
     assetdir applied to assets. Every reference is confined to project_dir.
     """
-    if limits is not None:
-        max_include_depth = limits.max_include_depth
     main = Path(main_file)
+    max_file_bytes: int | None = None
+    if limits is not None:
+        bad_limits = limits.problems()
+        if bad_limits:
+            return DiscoveryResult((), (), tuple(bad_limits))
+        max_include_depth = limits.max_include_depth
+        max_file_bytes = limits.max_file_bytes
+    if isinstance(max_include_depth, bool) or not isinstance(max_include_depth, int) or max_include_depth <= 0:
+        return DiscoveryResult(
+            (),
+            (),
+            (
+                ImportIssue(
+                    "limit_invalid",
+                    f"The import limit max_include_depth must be a whole number above zero (got {max_include_depth!r}).",
+                    "max_include_depth",
+                    "",
+                    f"value={max_include_depth!r}",
+                ),
+            ),
+        )
+    real_root = os.path.realpath(project_dir)
+    real_main = os.path.realpath(main)
+    try:
+        inside = os.path.commonpath([real_root, real_main]) == real_root
+    except ValueError:
+        inside = False
+    if not inside:
+        is_link = os.path.islink(main)
+        return DiscoveryResult(
+            (),
+            (),
+            (
+                ImportIssue(
+                    "symlink_escapes" if is_link else "path_escapes",
+                    "The main file is outside the model folder (or is a symbolic link that points outside it).",
+                    "main_file",
+                    str(main),
+                    f"link={main}, target={real_main}",
+                ),
+            ),
+        )
     root_real = os.path.realpath(project_dir)
     main_dir = main.parent
     files: list[DiscoveredFile] = []
@@ -158,6 +202,17 @@ def discover(
 
     def visit(path: Path, label: str, depth: int, chain: tuple[str, ...]) -> None:
         try:
+            if max_file_bytes is not None and path.stat().st_size > max_file_bytes:
+                issues.append(
+                    ImportIssue(
+                        "file_too_large",
+                        f"The file '{label}' is over the limit of {max_file_bytes} bytes.",
+                        "file",
+                        label,
+                        f"limit={max_file_bytes}",
+                    )
+                )
+                return
             data = path.read_bytes()
         except OSError as exc:
             issues.append(

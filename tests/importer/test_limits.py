@@ -77,3 +77,17 @@ def test_discover_uses_limits_depth(tmp_path) -> None:
     # depth limit is read from limits, overriding the explicit argument
     r = discover(tmp_path / "a.xml", tmp_path, max_include_depth=0, limits=tight)
     assert r.ok
+
+
+# M14d: limits that are not whole numbers above zero are reported as data.
+
+
+@pytest.mark.parametrize("bad", [True, False, "5", 5.0, None, 2.5])
+def test_non_int_and_bool_limits_are_invalid(bad) -> None:
+    problems = ImportLimits(max_files=bad).problems()  # type: ignore[arg-type]
+    assert [p.code for p in problems] == ["limit_invalid"]
+    assert problems[0].field == "max_files"
+
+
+def test_valid_limits_have_no_problems() -> None:
+    assert ImportLimits().problems() == []

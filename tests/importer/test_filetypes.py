@@ -120,3 +120,16 @@ def test_uris_rejected(uri):
 @pytest.mark.parametrize("uri", ["meshes/a.stl", "a.obj", "../a.stl", "C:/a.stl"])
 def test_relative_paths_not_uri_rejected(uri):
     assert check_uri(uri) is None
+
+
+# A17: extension matching ignores case, so the specific code is reported.
+
+
+@pytest.mark.parametrize(
+    ("name", "code"),
+    [("lib.SO", "executable_rejected"), ("a.DLL", "executable_rejected"), ("run.PY", "script_rejected"), ("m.MJZ", "mjz_not_supported")],
+)
+def test_uppercase_extensions_get_specific_codes(tmp_path, name, code):
+    path = _w(tmp_path / name, b"plain text, no magic bytes")
+    assert classify_asset(path).issue.code == code
+    assert classify_main_file(path).issue.code == code
