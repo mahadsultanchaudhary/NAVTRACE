@@ -1,0 +1,22 @@
+[project]
+name = "navtrace"
+version = "0.0.0"
+description = "Local-first MuJoCo monitoring, recording and replay tool (Batch 1A skeleton)"
+requires-python = ">=3.10"
+# Pinned versions approved by the user for Batch 1A.
+dependencies = [
+    "mujoco==3.17.0",
+    "numpy==2.5.5",
+]
+
+[project.optional-dependencies]
+test = ["pytest==9.2.0"]
+
+[tool.navtrace]
+pinned_mujoco_version = "3.17.0"
+
+[tool.pytest.ini_options]
+addopts = "--basetemp=.tmp/pytest"
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = ["slow: slow tests, run with -m slow"]

@@ -1,0 +1,1511 @@
+{
+  "mujoco": "3.17.0",
+  "mujoco_py": "3.17.0",
+  "numpy": "2.5.5",
+  "python": "3.12.3",
+  "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "release": "7.0.0-44-generic",
+  "machine": "x86_64",
+  "n_other_inputs": "asserted none in record()",
+  "mjSTATE_PHYSICS_includes_time": false,
+  "mjSTATE_FULLPHYSICS_includes_time": true,
+  "state_sizes": {
+    "INTEGRATION": 60,
+    "FULLPHYSICS": 18
+  },
+  "scenarios": {
+    "A_forward_30s": {
+      "n_steps": 15000,
+      "n_checkpoints": 31,
+      "contact": {
+        "steps_with_any_contact": 14406,
+        "steps_with_wall_contact": 11976,
+        "max_ncon": 9,
+        "max_wall_normal_force_N": 88.79515831924114,
+        "wall_contact_steps_with_friction_force": 26360,
+        "wall_contact_s": 23.952
+      },
+      "base_final_xy": [
+        1.8000385675678872,
+        0.09186813268638785
+      ],
+      "base_x_max": 1.8011783845941913,
+      "variants": {
+        "from_step_0": {
+          "status": "Matched",
+          "compared_steps": [
+            0,
+            15000
+          ],
+          "worst_max_abs": 0.0,
+          "worst_rms": 0.0,
+          "exceeding": [],
+          "signals": {
+            "sim_time": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-09
+            },
+            "base_x": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_y": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_z": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_yaw": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "lin_vel_x": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "lin_vel_y": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "lin_vel_z": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "left_wheel_qpos": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "right_wheel_qpos": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "left_wheel_qvel": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "right_wheel_qvel": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            }
+          },
+          "rows": 15001,
+          "rows_bitwise_equal": 15001,
+          "start_step": 0
+        },
+        "from_mid_checkpoint": {
+          "status": "Matched",
+          "compared_steps": [
+            7500,
+            15000
+          ],
+          "worst_max_abs": 0.0,
+          "worst_rms": 0.0,
+          "exceeding": [],
+          "signals": {
+            "sim_time": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-09
+            },
+            "base_x": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_y": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_z": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_yaw": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "lin_vel_x": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "lin_vel_y": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "lin_vel_z": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "left_wheel_qpos": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "right_wheel_qpos": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "left_wheel_qvel": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "right_wheel_qvel": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            }
+          },
+          "rows": 7501,
+          "rows_bitwise_equal": 7501,
+          "start_step": 7500
+        },
+        "from_last_checkpoint": {
+          "status": "Matched",
+          "compared_steps": [
+            15000,
+            15000
+          ],
+          "worst_max_abs": 0.0,
+          "worst_rms": 0.0,
+          "exceeding": [],
+          "signals": {
+            "sim_time": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-09
+            },
+            "base_x": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_y": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_z": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_yaw": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "lin_vel_x": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "lin_vel_y": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "lin_vel_z": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "left_wheel_qpos": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "right_wheel_qpos": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "left_wheel_qvel": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "right_wheel_qvel": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            }
+          },
+          "rows": 1,
+          "rows_bitwise_equal": 1,
+          "start_step": 15000
+        },
+        "nowarm_FULLPHYSICS_from_step_0": {
+          "status": "Matched",
+          "compared_steps": [
+            0,
+            15000
+          ],
+          "worst_max_abs": 0.0,
+          "worst_rms": 0.0,
+          "exceeding": [],
+          "signals": {
+            "sim_time": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-09
+            },
+            "base_x": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_y": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_z": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_yaw": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "lin_vel_x": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "lin_vel_y": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "lin_vel_z": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "left_wheel_qpos": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "right_wheel_qpos": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "left_wheel_qvel": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "right_wheel_qvel": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            }
+          },
+          "start_step": 0
+        },
+        "nowarm_FULLPHYSICS_from_mid": {
+          "status": "Matched",
+          "compared_steps": [
+            7500,
+            15000
+          ],
+          "worst_max_abs": 4.263256414560601e-14,
+          "worst_rms": 3.075988214486055e-15,
+          "exceeding": [],
+          "signals": {
+            "sim_time": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-09
+            },
+            "base_x": {
+              "max_abs": 6.661338147750939e-16,
+              "rms": 1.7990352166449627e-16,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_y": {
+              "max_abs": 1.5681900222830336e-15,
+              "rms": 8.567990541556928e-16,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_z": {
+              "max_abs": 1.8735013540549517e-16,
+              "rms": 5.628580507723829e-17,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_yaw": {
+              "max_abs": 1.3322676295501878e-15,
+              "rms": 2.435995142435267e-16,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "lin_vel_x": {
+              "max_abs": 1.4387362828882644e-14,
+              "rms": 2.605249752802409e-15,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "lin_vel_y": {
+              "max_abs": 5.729791641151394e-15,
+              "rms": 9.829528257695855e-16,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "lin_vel_z": {
+              "max_abs": 8.347489366400396e-15,
+              "rms": 1.3159681050310025e-15,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "left_wheel_qpos": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "right_wheel_qpos": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "left_wheel_qvel": {
+              "max_abs": 4.263256414560601e-14,
+              "rms": 3.075988214486055e-15,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "right_wheel_qvel": {
+              "max_abs": 3.197442310920451e-14,
+              "rms": 2.4299218682210843e-15,
+              "first_beyond": null,
+              "tol": 1e-05
+            }
+          },
+          "start_step": 7500
+        },
+        "PHYSICS_only_in_process_from_mid": {
+          "time_after_restore": 0.0,
+          "recorded_time_at_checkpoint": 15.000000000001679,
+          "max_abs_by_column": {
+            "sim_time": 15.00000000000201,
+            "base_x": 6.661338147750939e-16,
+            "base_y": 1.5681900222830336e-15,
+            "base_z": 1.8735013540549517e-16,
+            "base_yaw": 1.3252948543283904e-15,
+            "lin_vel_x": 1.4387362828882644e-14,
+            "lin_vel_y": 5.729791641151394e-15,
+            "lin_vel_z": 8.347489366400396e-15,
+            "left_wheel_qpos": 0.0,
+            "right_wheel_qpos": 0.0,
+            "left_wheel_qvel": 4.263256414560601e-14,
+            "right_wheel_qvel": 3.197442310920451e-14
+          }
+        }
+      },
+      "rule_selected_step": 0,
+      "trigger_step": 10000,
+      "seconds": 11.1174493970002
+    },
+    "B_contact_heavy_30s": {
+      "n_steps": 15000,
+      "n_checkpoints": 31,
+      "contact": {
+        "steps_with_any_contact": 10411,
+        "steps_with_wall_contact": 1868,
+        "max_ncon": 9,
+        "max_wall_normal_force_N": 88.79515831924114,
+        "wall_contact_steps_with_friction_force": 3704,
+        "wall_contact_s": 3.736
+      },
+      "base_final_xy": [
+        -0.6802262634069821,
+        0.8306855756147777
+      ],
+      "base_x_max": 1.8011783845941913,
+      "variants": {
+        "from_step_0": {
+          "status": "Matched",
+          "compared_steps": [
+            0,
+            15000
+          ],
+          "worst_max_abs": 0.0,
+          "worst_rms": 0.0,
+          "exceeding": [],
+          "signals": {
+            "sim_time": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-09
+            },
+            "base_x": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_y": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_z": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_yaw": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "lin_vel_x": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "lin_vel_y": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "lin_vel_z": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "left_wheel_qpos": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "right_wheel_qpos": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "left_wheel_qvel": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "right_wheel_qvel": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            }
+          },
+          "rows": 15001,
+          "rows_bitwise_equal": 15001,
+          "start_step": 0
+        },
+        "from_mid_checkpoint": {
+          "status": "Matched",
+          "compared_steps": [
+            7500,
+            15000
+          ],
+          "worst_max_abs": 0.0,
+          "worst_rms": 0.0,
+          "exceeding": [],
+          "signals": {
+            "sim_time": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-09
+            },
+            "base_x": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_y": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_z": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_yaw": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "lin_vel_x": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "lin_vel_y": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "lin_vel_z": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "left_wheel_qpos": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "right_wheel_qpos": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "left_wheel_qvel": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "right_wheel_qvel": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            }
+          },
+          "rows": 7501,
+          "rows_bitwise_equal": 7501,
+          "start_step": 7500
+        },
+        "from_last_checkpoint": {
+          "status": "Matched",
+          "compared_steps": [
+            15000,
+            15000
+          ],
+          "worst_max_abs": 0.0,
+          "worst_rms": 0.0,
+          "exceeding": [],
+          "signals": {
+            "sim_time": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-09
+            },
+            "base_x": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_y": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_z": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_yaw": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "lin_vel_x": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "lin_vel_y": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "lin_vel_z": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "left_wheel_qpos": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "right_wheel_qpos": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "left_wheel_qvel": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "right_wheel_qvel": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            }
+          },
+          "rows": 1,
+          "rows_bitwise_equal": 1,
+          "start_step": 15000
+        },
+        "nowarm_FULLPHYSICS_from_step_0": {
+          "status": "Matched",
+          "compared_steps": [
+            0,
+            15000
+          ],
+          "worst_max_abs": 0.0,
+          "worst_rms": 0.0,
+          "exceeding": [],
+          "signals": {
+            "sim_time": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-09
+            },
+            "base_x": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_y": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_z": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_yaw": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "lin_vel_x": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "lin_vel_y": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "lin_vel_z": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "left_wheel_qpos": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "right_wheel_qpos": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "left_wheel_qvel": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "right_wheel_qvel": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            }
+          },
+          "start_step": 0
+        },
+        "nowarm_FULLPHYSICS_from_mid": {
+          "status": "Matched",
+          "compared_steps": [
+            7500,
+            15000
+          ],
+          "worst_max_abs": 3.242275337100864e-09,
+          "worst_rms": 2.0103749794079887e-10,
+          "exceeding": [],
+          "signals": {
+            "sim_time": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-09
+            },
+            "base_x": {
+              "max_abs": 4.4672932020262124e-10,
+              "rms": 1.0101663547904792e-10,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_y": {
+              "max_abs": 3.2358227208817425e-10,
+              "rms": 6.795577129014624e-11,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_z": {
+              "max_abs": 9.608434881069883e-11,
+              "rms": 1.0090214731256408e-11,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_yaw": {
+              "max_abs": 3.242275337100864e-09,
+              "rms": 2.0103749794079887e-10,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "lin_vel_x": {
+              "max_abs": 1.4414047178057388e-09,
+              "rms": 1.6998141254097806e-10,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "lin_vel_y": {
+              "max_abs": 1.0553780072086738e-09,
+              "rms": 1.6634075650419547e-10,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "lin_vel_z": {
+              "max_abs": 2.3038431995470177e-09,
+              "rms": 1.8577073742378722e-10,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "left_wheel_qpos": {
+              "max_abs": 4.615685611497611e-11,
+              "rms": 1.1231321906375501e-11,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "right_wheel_qpos": {
+              "max_abs": 2.2424728740588762e-11,
+              "rms": 3.827288983272064e-12,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "left_wheel_qvel": {
+              "max_abs": 1.3883276750448204e-09,
+              "rms": 6.427144221041304e-11,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "right_wheel_qvel": {
+              "max_abs": 1.3546888055770978e-09,
+              "rms": 6.877842894304834e-11,
+              "first_beyond": null,
+              "tol": 1e-05
+            }
+          },
+          "start_step": 7500
+        },
+        "PHYSICS_only_in_process_from_mid": {
+          "time_after_restore": 0.0,
+          "recorded_time_at_checkpoint": 15.000000000001679,
+          "max_abs_by_column": {
+            "sim_time": 15.00000000000201,
+            "base_x": 4.4672932020262124e-10,
+            "base_y": 3.2358227208817425e-10,
+            "base_z": 9.608434881069883e-11,
+            "base_yaw": 3.242275337100864e-09,
+            "lin_vel_x": 1.4414047178057388e-09,
+            "lin_vel_y": 1.0553780072086738e-09,
+            "lin_vel_z": 2.3038431995470177e-09,
+            "left_wheel_qpos": 4.615685611497611e-11,
+            "right_wheel_qpos": 2.2424728740588762e-11,
+            "left_wheel_qvel": 1.3883276750448204e-09,
+            "right_wheel_qvel": 1.3546888055770978e-09
+          }
+        }
+      },
+      "rule_selected_step": 0,
+      "trigger_step": 10000,
+      "seconds": 8.217132199999924
+    },
+    "C_contact_heavy_60s": {
+      "n_steps": 30000,
+      "n_checkpoints": 61,
+      "contact": {
+        "steps_with_any_contact": 22420,
+        "steps_with_wall_contact": 1653,
+        "max_ncon": 9,
+        "max_wall_normal_force_N": 88.79515831924114,
+        "wall_contact_steps_with_friction_force": 3486,
+        "wall_contact_s": 3.306
+      },
+      "base_final_xy": [
+        3.4605245366964024,
+        -5.016847755848824
+      ],
+      "base_x_max": 4.486593758298927,
+      "variants": {
+        "from_step_0": {
+          "status": "Matched",
+          "compared_steps": [
+            0,
+            30000
+          ],
+          "worst_max_abs": 0.0,
+          "worst_rms": 0.0,
+          "exceeding": [],
+          "signals": {
+            "sim_time": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-09
+            },
+            "base_x": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_y": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_z": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_yaw": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "lin_vel_x": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "lin_vel_y": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "lin_vel_z": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "left_wheel_qpos": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "right_wheel_qpos": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "left_wheel_qvel": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "right_wheel_qvel": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            }
+          },
+          "rows": 30001,
+          "rows_bitwise_equal": 30001,
+          "start_step": 0
+        },
+        "from_mid_checkpoint": {
+          "status": "Matched",
+          "compared_steps": [
+            15000,
+            30000
+          ],
+          "worst_max_abs": 0.0,
+          "worst_rms": 0.0,
+          "exceeding": [],
+          "signals": {
+            "sim_time": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-09
+            },
+            "base_x": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_y": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_z": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_yaw": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "lin_vel_x": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "lin_vel_y": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "lin_vel_z": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "left_wheel_qpos": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "right_wheel_qpos": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "left_wheel_qvel": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "right_wheel_qvel": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            }
+          },
+          "rows": 15001,
+          "rows_bitwise_equal": 15001,
+          "start_step": 15000
+        },
+        "from_last_checkpoint": {
+          "status": "Matched",
+          "compared_steps": [
+            30000,
+            30000
+          ],
+          "worst_max_abs": 0.0,
+          "worst_rms": 0.0,
+          "exceeding": [],
+          "signals": {
+            "sim_time": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-09
+            },
+            "base_x": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_y": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_z": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_yaw": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "lin_vel_x": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "lin_vel_y": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "lin_vel_z": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "left_wheel_qpos": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "right_wheel_qpos": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "left_wheel_qvel": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "right_wheel_qvel": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            }
+          },
+          "rows": 1,
+          "rows_bitwise_equal": 1,
+          "start_step": 30000
+        },
+        "nowarm_FULLPHYSICS_from_step_0": {
+          "status": "Matched",
+          "compared_steps": [
+            0,
+            30000
+          ],
+          "worst_max_abs": 0.0,
+          "worst_rms": 0.0,
+          "exceeding": [],
+          "signals": {
+            "sim_time": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-09
+            },
+            "base_x": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_y": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_z": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "base_yaw": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "lin_vel_x": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "lin_vel_y": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "lin_vel_z": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "left_wheel_qpos": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "right_wheel_qpos": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-06
+            },
+            "left_wheel_qvel": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            },
+            "right_wheel_qvel": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-05
+            }
+          },
+          "start_step": 0
+        },
+        "nowarm_FULLPHYSICS_from_mid": {
+          "status": "Different",
+          "compared_steps": [
+            15000,
+            30000
+          ],
+          "worst_max_abs": 8.257836643269865,
+          "worst_rms": 0.08480120098862108,
+          "exceeding": [
+            [
+              "base_x",
+              28570
+            ],
+            [
+              "base_y",
+              28399
+            ],
+            [
+              "base_z",
+              29014
+            ],
+            [
+              "base_yaw",
+              28332
+            ],
+            [
+              "lin_vel_x",
+              28441
+            ],
+            [
+              "lin_vel_y",
+              28315
+            ],
+            [
+              "lin_vel_z",
+              28323
+            ],
+            [
+              "left_wheel_qpos",
+              29014
+            ],
+            [
+              "right_wheel_qpos",
+              29014
+            ],
+            [
+              "left_wheel_qvel",
+              28319
+            ],
+            [
+              "right_wheel_qvel",
+              28434
+            ]
+          ],
+          "signals": {
+            "sim_time": {
+              "max_abs": 0.0,
+              "rms": 0.0,
+              "first_beyond": null,
+              "tol": 1e-09
+            },
+            "base_x": {
+              "max_abs": 0.1305969147181716,
+              "rms": 0.01781415253430696,
+              "first_beyond": 28570,
+              "tol": 1e-06
+            },
+            "base_y": {
+              "max_abs": 0.2890771446481297,
+              "rms": 0.040953709209700144,
+              "first_beyond": 28399,
+              "tol": 1e-06
+            },
+            "base_z": {
+              "max_abs": 0.052846837260323354,
+              "rms": 0.004032960841488173,
+              "first_beyond": 29014,
+              "tol": 1e-06
+            },
+            "base_yaw": {
+              "max_abs": 1.4693547391138804,
+              "rms": 0.07376649439240182,
+              "first_beyond": 28332,
+              "tol": 1e-06
+            },
+            "lin_vel_x": {
+              "max_abs": 0.8694271415299747,
+              "rms": 0.044580679063310355,
+              "first_beyond": 28441,
+              "tol": 1e-05
+            },
+            "lin_vel_y": {
+              "max_abs": 1.1029417038451086,
+              "rms": 0.08480120098862108,
+              "first_beyond": 28315,
+              "tol": 1e-05
+            },
+            "lin_vel_z": {
+              "max_abs": 0.9679931390650289,
+              "rms": 0.048761882469667395,
+              "first_beyond": 28323,
+              "tol": 1e-05
+            },
+            "left_wheel_qpos": {
+              "max_abs": 0.006179266623036028,
+              "rms": 0.0006927942698002584,
+              "first_beyond": 29014,
+              "tol": 1e-06
+            },
+            "right_wheel_qpos": {
+              "max_abs": 0.013529351484436347,
+              "rms": 0.001311322495248371,
+              "first_beyond": 29014,
+              "tol": 1e-06
+            },
+            "left_wheel_qvel": {
+              "max_abs": 0.3814447013610165,
+              "rms": 0.015607186990999675,
+              "first_beyond": 28319,
+              "tol": 1e-05
+            },
+            "right_wheel_qvel": {
+              "max_abs": 8.257836643269865,
+              "rms": 0.07067445458642631,
+              "first_beyond": 28434,
+              "tol": 1e-05
+            }
+          },
+          "start_step": 15000
+        },
+        "PHYSICS_only_in_process_from_mid": {
+          "time_after_restore": 0.0,
+          "recorded_time_at_checkpoint": 29.99999999999425,
+          "max_abs_by_column": {
+            "sim_time": 30.00000000003311,
+            "base_x": 0.1305969147181716,
+            "base_y": 0.2890771446481297,
+            "base_z": 0.052846837260323354,
+            "base_yaw": 6.274849683387079,
+            "lin_vel_x": 0.8694271415299747,
+            "lin_vel_y": 1.1029417038451086,
+            "lin_vel_z": 0.9679931390650289,
+            "left_wheel_qpos": 0.006179266623036028,
+            "right_wheel_qpos": 0.013529351484436347,
+            "left_wheel_qvel": 0.3814447013610165,
+            "right_wheel_qvel": 8.257836643269865
+          }
+        }
+      },
+      "rule_selected_step": 15000,
+      "trigger_step": 25000,
+      "seconds": 12.92572687999973
+    }
+  },
+  "env_variation_B": [
+    {
+      "OMP_NUM_THREADS": "1",
+      "PYTHONHASHSEED": "0",
+      "status": "Matched",
+      "worst_max_abs": 0.0,
+      "rows": 15001,
+      "rows_bitwise_equal": 15001
+    },
+    {
+      "OMP_NUM_THREADS": "4",
+      "PYTHONHASHSEED": "0",
+      "status": "Matched",
+      "worst_max_abs": 0.0,
+      "rows": 15001,
+      "rows_bitwise_equal": 15001
+    },
+    {
+      "OMP_NUM_THREADS": "1",
+      "PYTHONHASHSEED": "12345",
+      "status": "Matched",
+      "worst_max_abs": 0.0,
+      "rows": 15001,
+      "rows_bitwise_equal": 15001
+    },
+    {
+      "OMP_NUM_THREADS": "8",
+      "PYTHONHASHSEED": "random",
+      "status": "Matched",
+      "worst_max_abs": 0.0,
+      "rows": 15001,
+      "rows_bitwise_equal": 15001
+    }
+  ],
+  "cpu_model": "Intel(R) Core(TM) i5-7300U CPU @ 2.60GHz"
+}

@@ -1,0 +1,7288 @@
+{
+ "started_load": "3.70 3.31 2.88 3/1026 62780",
+ "machine_before": {
+  "MemTotal_MB": 8233.5,
+  "MemFree_MB": 718.8,
+  "MemAvailable_MB": 3603.6,
+  "SwapFree_MB": 1362.5,
+  "loadavg_1_5_15": [
+   3.701171875,
+   3.310546875,
+   2.87841796875
+  ]
+ },
+ "steady_sigkill": {
+  "K1": {
+   "runs": [
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 8,
+      "seconds": 0.016,
+      "batcher": 1,
+      "transport": 7
+     },
+     "last_step": 7174,
+     "last_per_type": {
+      "CONTROL_INPUT": 7174,
+      "TELEMETRY": 7170,
+      "STATE_CHECKPOINT": 7000,
+      "RUN_STATUS": 6751
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 6.935948000318604,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 6000,
+      "sim_time": 12.0
+     },
+     "trigger_step": 7174,
+     "actual_pre_s": 2.348,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1175,
+      "checkpoints": 3,
+      "telemetry_rows": 118,
+      "ctrl_first": 6000,
+      "ctrl_last": 7174
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       6000,
+       7175
+      ],
+      "compared_telemetry_rows": 118
+     }
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 17,
+      "seconds": 0.034,
+      "batcher": 0,
+      "transport": 17
+     },
+     "last_step": 3292,
+     "last_per_type": {
+      "CONTROL_INPUT": 3292,
+      "TELEMETRY": 3280,
+      "STATE_CHECKPOINT": 3000,
+      "RUN_STATUS": 2801
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 5.7466859980195295,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 2000,
+      "sim_time": 4.0
+     },
+     "trigger_step": 3292,
+     "actual_pre_s": 2.584,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1293,
+      "checkpoints": 3,
+      "telemetry_rows": 129,
+      "ctrl_first": 2000,
+      "ctrl_last": 3292
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       2000,
+       3293
+      ],
+      "compared_telemetry_rows": 129
+     }
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 38,
+      "seconds": 0.076,
+      "batcher": 0,
+      "transport": 38
+     },
+     "last_step": 5922,
+     "last_per_type": {
+      "CONTROL_INPUT": 5922,
+      "TELEMETRY": 5920,
+      "STATE_CHECKPOINT": 5500,
+      "RUN_STATUS": 4951
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 14.157794998027384,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 4500,
+      "sim_time": 9.0
+     },
+     "trigger_step": 5922,
+     "actual_pre_s": 2.844,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1423,
+      "checkpoints": 3,
+      "telemetry_rows": 143,
+      "ctrl_first": 4500,
+      "ctrl_last": 5922
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       4500,
+       5923
+      ],
+      "compared_telemetry_rows": 143
+     }
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 10,
+      "seconds": 0.02,
+      "batcher": 1,
+      "transport": 9
+     },
+     "last_step": 4416,
+     "last_per_type": {
+      "CONTROL_INPUT": 4416,
+      "TELEMETRY": 4420,
+      "STATE_CHECKPOINT": 4000,
+      "RUN_STATUS": 3951
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 5.327582002792042,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 3000,
+      "sim_time": 6.0
+     },
+     "trigger_step": 4416,
+     "actual_pre_s": 2.832,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1417,
+      "checkpoints": 3,
+      "telemetry_rows": 143,
+      "ctrl_first": 3000,
+      "ctrl_last": 4416
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       3000,
+       4417
+      ],
+      "compared_telemetry_rows": 142
+     }
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 6,
+      "seconds": 0.012,
+      "batcher": 0,
+      "transport": 6
+     },
+     "last_step": 4525,
+     "last_per_type": {
+      "CONTROL_INPUT": 4525,
+      "TELEMETRY": 4530,
+      "STATE_CHECKPOINT": 4500,
+      "RUN_STATUS": 4201
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 30.320283000037307,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 3500,
+      "sim_time": 7.0
+     },
+     "trigger_step": 4525,
+     "actual_pre_s": 2.05,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1026,
+      "checkpoints": 3,
+      "telemetry_rows": 104,
+      "ctrl_first": 3500,
+      "ctrl_last": 4525
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       3500,
+       4526
+      ],
+      "compared_telemetry_rows": 103
+     }
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 24,
+      "seconds": 0.048,
+      "batcher": 0,
+      "transport": 24
+     },
+     "last_step": 6917,
+     "last_per_type": {
+      "CONTROL_INPUT": 6917,
+      "TELEMETRY": 6930,
+      "STATE_CHECKPOINT": 6500,
+      "RUN_STATUS": 6701
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 19.685708997712936,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 5500,
+      "sim_time": 11.0
+     },
+     "trigger_step": 6917,
+     "actual_pre_s": 2.834,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1418,
+      "checkpoints": 3,
+      "telemetry_rows": 144,
+      "ctrl_first": 5500,
+      "ctrl_last": 6917
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       5500,
+       6918
+      ],
+      "compared_telemetry_rows": 142
+     }
+    }
+   ],
+   "tail_rows": {
+    "min": 6.0,
+    "median": 13.5,
+    "max": 38.0,
+    "n": 6
+   },
+   "tail_s": {
+    "min": 0.012,
+    "median": 0.027000000000000003,
+    "max": 0.076,
+    "n": 6
+   },
+   "batcher_rows": {
+    "min": 0.0,
+    "median": 0.0,
+    "max": 1.0,
+    "n": 6
+   },
+   "transport_rows": {
+    "min": 6.0,
+    "median": 13.0,
+    "max": 38.0,
+    "n": 6
+   },
+   "kill_to_exit_ms": {
+    "min": 5.327582002792042,
+    "median": 10.546871499172994,
+    "max": 30.320283000037307,
+    "n": 6
+   },
+   "replay": [
+    "Matched",
+    "Matched",
+    "Matched",
+    "Matched",
+    "Matched",
+    "Matched"
+   ]
+  },
+  "K10": {
+   "runs": [
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 8,
+      "seconds": 0.016,
+      "batcher": 8,
+      "transport": 0
+     },
+     "last_step": 5939,
+     "last_per_type": {
+      "CONTROL_INPUT": 5939,
+      "TELEMETRY": 5940,
+      "STATE_CHECKPOINT": 5500,
+      "RUN_STATUS": 5851
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 11.078499999712221,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 4500,
+      "sim_time": 9.0
+     },
+     "trigger_step": 5939,
+     "actual_pre_s": 2.878,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1440,
+      "checkpoints": 3,
+      "telemetry_rows": 145,
+      "ctrl_first": 4500,
+      "ctrl_last": 5939
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       4500,
+       5940
+      ],
+      "compared_telemetry_rows": 145
+     }
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 14,
+      "seconds": 0.028,
+      "batcher": 4,
+      "transport": 10
+     },
+     "last_step": 7969,
+     "last_per_type": {
+      "CONTROL_INPUT": 7969,
+      "TELEMETRY": 7960,
+      "STATE_CHECKPOINT": 7500,
+      "RUN_STATUS": 7701
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 6.546541997522581,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 6500,
+      "sim_time": 13.0
+     },
+     "trigger_step": 7969,
+     "actual_pre_s": 2.938,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1470,
+      "checkpoints": 3,
+      "telemetry_rows": 147,
+      "ctrl_first": 6500,
+      "ctrl_last": 7969
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       6500,
+       7970
+      ],
+      "compared_telemetry_rows": 147
+     }
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 10,
+      "seconds": 0.02,
+      "batcher": 10,
+      "transport": 0
+     },
+     "last_step": 5469,
+     "last_per_type": {
+      "CONTROL_INPUT": 5469,
+      "TELEMETRY": 5470,
+      "STATE_CHECKPOINT": 5000,
+      "RUN_STATUS": 2851
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 4.705998999270378,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 4000,
+      "sim_time": 8.0
+     },
+     "trigger_step": 5469,
+     "actual_pre_s": 2.938,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1470,
+      "checkpoints": 3,
+      "telemetry_rows": 148,
+      "ctrl_first": 4000,
+      "ctrl_last": 5469
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       4000,
+       5470
+      ],
+      "compared_telemetry_rows": 148
+     }
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 7969,
+     "last_per_type": {
+      "CONTROL_INPUT": 7969,
+      "TELEMETRY": 7960,
+      "STATE_CHECKPOINT": 7500,
+      "RUN_STATUS": 6351
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 7.908159001090098,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 6500,
+      "sim_time": 13.0
+     },
+     "trigger_step": 7969,
+     "actual_pre_s": 2.938,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1470,
+      "checkpoints": 3,
+      "telemetry_rows": 147,
+      "ctrl_first": 6500,
+      "ctrl_last": 7969
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       6500,
+       7970
+      ],
+      "compared_telemetry_rows": 147
+     }
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 3,
+      "seconds": 0.006,
+      "batcher": 3,
+      "transport": 0
+     },
+     "last_step": 6259,
+     "last_per_type": {
+      "CONTROL_INPUT": 6259,
+      "TELEMETRY": 6260,
+      "STATE_CHECKPOINT": 6000,
+      "RUN_STATUS": 6251
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 6.406545999197988,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 5000,
+      "sim_time": 10.0
+     },
+     "trigger_step": 6259,
+     "actual_pre_s": 2.5180000000000002,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1260,
+      "checkpoints": 3,
+      "telemetry_rows": 127,
+      "ctrl_first": 5000,
+      "ctrl_last": 6259
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       5000,
+       6260
+      ],
+      "compared_telemetry_rows": 127
+     }
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 8,
+      "seconds": 0.016,
+      "batcher": 8,
+      "transport": 0
+     },
+     "last_step": 5719,
+     "last_per_type": {
+      "CONTROL_INPUT": 5719,
+      "TELEMETRY": 5720,
+      "STATE_CHECKPOINT": 5500,
+      "RUN_STATUS": 5151
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 7.569164998130873,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 4500,
+      "sim_time": 9.0
+     },
+     "trigger_step": 5719,
+     "actual_pre_s": 2.438,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1220,
+      "checkpoints": 3,
+      "telemetry_rows": 123,
+      "ctrl_first": 4500,
+      "ctrl_last": 5719
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       4500,
+       5720
+      ],
+      "compared_telemetry_rows": 123
+     }
+    }
+   ],
+   "tail_rows": {
+    "min": 0.0,
+    "median": 8.0,
+    "max": 14.0,
+    "n": 6
+   },
+   "tail_s": {
+    "min": 0.0,
+    "median": 0.016,
+    "max": 0.028,
+    "n": 6
+   },
+   "batcher_rows": {
+    "min": 0.0,
+    "median": 6.0,
+    "max": 10.0,
+    "n": 6
+   },
+   "transport_rows": {
+    "min": 0.0,
+    "median": 0.0,
+    "max": 10.0,
+    "n": 6
+   },
+   "kill_to_exit_ms": {
+    "min": 4.705998999270378,
+    "median": 7.057853497826727,
+    "max": 11.078499999712221,
+    "n": 6
+   },
+   "replay": [
+    "Matched",
+    "Matched",
+    "Matched",
+    "Matched",
+    "Matched",
+    "Matched"
+   ]
+  },
+  "K50": {
+   "runs": [
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 39,
+      "seconds": 0.078,
+      "batcher": 39,
+      "transport": 0
+     },
+     "last_step": 3899,
+     "last_per_type": {
+      "CONTROL_INPUT": 3899,
+      "TELEMETRY": 3930,
+      "STATE_CHECKPOINT": 3500,
+      "RUN_STATUS": 3551
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 12.048592998326058,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 2500,
+      "sim_time": 5.0
+     },
+     "trigger_step": 3899,
+     "actual_pre_s": 2.798,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1400,
+      "checkpoints": 3,
+      "telemetry_rows": 144,
+      "ctrl_first": 2500,
+      "ctrl_last": 3899
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       2500,
+       3900
+      ],
+      "compared_telemetry_rows": 141
+     }
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 13,
+      "seconds": 0.026000000000000002,
+      "batcher": 13,
+      "transport": 0
+     },
+     "last_step": 7049,
+     "last_per_type": {
+      "CONTROL_INPUT": 7049,
+      "TELEMETRY": 7060,
+      "STATE_CHECKPOINT": 7000,
+      "RUN_STATUS": 5151
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 4.966589000105159,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 6000,
+      "sim_time": 12.0
+     },
+     "trigger_step": 7049,
+     "actual_pre_s": 2.098,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1050,
+      "checkpoints": 3,
+      "telemetry_rows": 107,
+      "ctrl_first": 6000,
+      "ctrl_last": 7049
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       6000,
+       7050
+      ],
+      "compared_telemetry_rows": 106
+     }
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 30,
+      "seconds": 0.06,
+      "batcher": 30,
+      "transport": 0
+     },
+     "last_step": 5299,
+     "last_per_type": {
+      "CONTROL_INPUT": 5299,
+      "TELEMETRY": 5320,
+      "STATE_CHECKPOINT": 5000,
+      "RUN_STATUS": 3901
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 3.4341899990977254,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 4000,
+      "sim_time": 8.0
+     },
+     "trigger_step": 5299,
+     "actual_pre_s": 2.598,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1300,
+      "checkpoints": 3,
+      "telemetry_rows": 133,
+      "ctrl_first": 4000,
+      "ctrl_last": 5299
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       4000,
+       5300
+      ],
+      "compared_telemetry_rows": 131
+     }
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 9,
+      "seconds": 0.018000000000000002,
+      "batcher": 9,
+      "transport": 0
+     },
+     "last_step": 7349,
+     "last_per_type": {
+      "CONTROL_INPUT": 7349,
+      "TELEMETRY": 7350,
+      "STATE_CHECKPOINT": 7000,
+      "RUN_STATUS": 4901
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 9.359003997815307,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 6000,
+      "sim_time": 12.0
+     },
+     "trigger_step": 7349,
+     "actual_pre_s": 2.698,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1350,
+      "checkpoints": 3,
+      "telemetry_rows": 136,
+      "ctrl_first": 6000,
+      "ctrl_last": 7349
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       6000,
+       7350
+      ],
+      "compared_telemetry_rows": 136
+     }
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 52,
+      "seconds": 0.10400000000000001,
+      "batcher": 2,
+      "transport": 50
+     },
+     "last_step": 5699,
+     "last_per_type": {
+      "CONTROL_INPUT": 5699,
+      "TELEMETRY": 5740,
+      "STATE_CHECKPOINT": 5500,
+      "RUN_STATUS": 3851
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 8.275222000520444,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 4500,
+      "sim_time": 9.0
+     },
+     "trigger_step": 5699,
+     "actual_pre_s": 2.398,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1200,
+      "checkpoints": 3,
+      "telemetry_rows": 125,
+      "ctrl_first": 4500,
+      "ctrl_last": 5699
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       4500,
+       5700
+      ],
+      "compared_telemetry_rows": 121
+     }
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 69,
+      "seconds": 0.138,
+      "batcher": 19,
+      "transport": 50
+     },
+     "last_step": 6549,
+     "last_per_type": {
+      "CONTROL_INPUT": 6549,
+      "TELEMETRY": 6600,
+      "STATE_CHECKPOINT": 6500,
+      "RUN_STATUS": 6201
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 4.863810001552338,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 5500,
+      "sim_time": 11.0
+     },
+     "trigger_step": 6549,
+     "actual_pre_s": 2.098,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1050,
+      "checkpoints": 3,
+      "telemetry_rows": 111,
+      "ctrl_first": 5500,
+      "ctrl_last": 6549
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       5500,
+       6550
+      ],
+      "compared_telemetry_rows": 106
+     }
+    }
+   ],
+   "tail_rows": {
+    "min": 9.0,
+    "median": 34.5,
+    "max": 69.0,
+    "n": 6
+   },
+   "tail_s": {
+    "min": 0.018000000000000002,
+    "median": 0.069,
+    "max": 0.138,
+    "n": 6
+   },
+   "batcher_rows": {
+    "min": 2.0,
+    "median": 16.0,
+    "max": 39.0,
+    "n": 6
+   },
+   "transport_rows": {
+    "min": 0.0,
+    "median": 0.0,
+    "max": 50.0,
+    "n": 6
+   },
+   "kill_to_exit_ms": {
+    "min": 3.4341899990977254,
+    "median": 6.6209055003128015,
+    "max": 12.048592998326058,
+    "n": 6
+   },
+   "replay": [
+    "Matched",
+    "Matched",
+    "Matched",
+    "Matched",
+    "Matched",
+    "Matched"
+   ]
+  }
+ },
+ "load_after_steady": "6.74 4.13 3.17 1/1045 63455",
+ "abnormal_modes": {
+  "sigkill_self_K1": {
+   "runs": [
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 5204,
+     "last_per_type": {
+      "CONTROL_INPUT": 5204,
+      "TELEMETRY": 5200,
+      "STATE_CHECKPOINT": 5000,
+      "RUN_STATUS": 4051
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 4000,
+      "sim_time": 8.0
+     },
+     "trigger_step": 5204,
+     "actual_pre_s": 2.408,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1205,
+      "checkpoints": 3,
+      "telemetry_rows": 121,
+      "ctrl_first": 4000,
+      "ctrl_last": 5204
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       4000,
+       5205
+      ],
+      "compared_telemetry_rows": 121
+     }
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 4944,
+     "last_per_type": {
+      "CONTROL_INPUT": 4944,
+      "TELEMETRY": 4930,
+      "STATE_CHECKPOINT": 4500,
+      "RUN_STATUS": 4501
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 3500,
+      "sim_time": 7.0
+     },
+     "trigger_step": 4944,
+     "actual_pre_s": 2.888,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1445,
+      "checkpoints": 3,
+      "telemetry_rows": 144,
+      "ctrl_first": 3500,
+      "ctrl_last": 4944
+     },
+     "tail_cps_missing": []
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 40,
+      "seconds": 0.08,
+      "batcher": 0,
+      "transport": 40
+     },
+     "last_step": 5047,
+     "last_per_type": {
+      "CONTROL_INPUT": 5047,
+      "TELEMETRY": 5040,
+      "STATE_CHECKPOINT": 5000,
+      "RUN_STATUS": 4151
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 4000,
+      "sim_time": 8.0
+     },
+     "trigger_step": 5047,
+     "actual_pre_s": 2.094,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1048,
+      "checkpoints": 3,
+      "telemetry_rows": 105,
+      "ctrl_first": 4000,
+      "ctrl_last": 5047
+     },
+     "tail_cps_missing": []
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 19,
+      "seconds": 0.038,
+      "batcher": 0,
+      "transport": 19
+     },
+     "last_step": 4842,
+     "last_per_type": {
+      "CONTROL_INPUT": 4842,
+      "TELEMETRY": 4840,
+      "STATE_CHECKPOINT": 4500,
+      "RUN_STATUS": 3851
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 3500,
+      "sim_time": 7.0
+     },
+     "trigger_step": 4842,
+     "actual_pre_s": 2.684,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1343,
+      "checkpoints": 3,
+      "telemetry_rows": 135,
+      "ctrl_first": 3500,
+      "ctrl_last": 4842
+     },
+     "tail_cps_missing": []
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 5713,
+     "last_per_type": {
+      "CONTROL_INPUT": 5713,
+      "TELEMETRY": 5660,
+      "STATE_CHECKPOINT": 5500,
+      "RUN_STATUS": 5601
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 4500,
+      "sim_time": 9.0
+     },
+     "trigger_step": 5713,
+     "actual_pre_s": 2.426,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1214,
+      "checkpoints": 3,
+      "telemetry_rows": 117,
+      "ctrl_first": 4500,
+      "ctrl_last": 5713
+     },
+     "tail_cps_missing": []
+    }
+   ],
+   "tail_rows": {
+    "min": 0.0,
+    "median": 0.0,
+    "max": 40.0,
+    "n": 5
+   },
+   "tail_s": {
+    "min": 0.0,
+    "median": 0.0,
+    "max": 0.08,
+    "n": 5
+   }
+  },
+  "os_exit_K1": {
+   "runs": [
+    {
+     "exit_code": 3,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 3261,
+     "last_per_type": {
+      "CONTROL_INPUT": 3261,
+      "TELEMETRY": 3250,
+      "STATE_CHECKPOINT": 3000,
+      "RUN_STATUS": 2051
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 2000,
+      "sim_time": 4.0
+     },
+     "trigger_step": 3261,
+     "actual_pre_s": 2.5220000000000002,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1262,
+      "checkpoints": 3,
+      "telemetry_rows": 126,
+      "ctrl_first": 2000,
+      "ctrl_last": 3261
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       2000,
+       3262
+      ],
+      "compared_telemetry_rows": 126
+     }
+    },
+    {
+     "exit_code": 3,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 8,
+      "seconds": 0.016,
+      "batcher": 0,
+      "transport": 8
+     },
+     "last_step": 5073,
+     "last_per_type": {
+      "CONTROL_INPUT": 5073,
+      "TELEMETRY": 5070,
+      "STATE_CHECKPOINT": 5000,
+      "RUN_STATUS": 4501
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 4000,
+      "sim_time": 8.0
+     },
+     "trigger_step": 5073,
+     "actual_pre_s": 2.146,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1074,
+      "checkpoints": 3,
+      "telemetry_rows": 108,
+      "ctrl_first": 4000,
+      "ctrl_last": 5073
+     },
+     "tail_cps_missing": []
+    },
+    {
+     "exit_code": 3,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 4599,
+     "last_per_type": {
+      "CONTROL_INPUT": 4599,
+      "TELEMETRY": 4590,
+      "STATE_CHECKPOINT": 4500,
+      "RUN_STATUS": 3951
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 3500,
+      "sim_time": 7.0
+     },
+     "trigger_step": 4599,
+     "actual_pre_s": 2.198,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1100,
+      "checkpoints": 3,
+      "telemetry_rows": 110,
+      "ctrl_first": 3500,
+      "ctrl_last": 4599
+     },
+     "tail_cps_missing": []
+    },
+    {
+     "exit_code": 3,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 3,
+      "seconds": 0.006,
+      "batcher": 0,
+      "transport": 3
+     },
+     "last_step": 2996,
+     "last_per_type": {
+      "CONTROL_INPUT": 2996,
+      "TELEMETRY": 2990,
+      "STATE_CHECKPOINT": 2500,
+      "RUN_STATUS": 1951
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 1500,
+      "sim_time": 3.0
+     },
+     "trigger_step": 2996,
+     "actual_pre_s": 2.992,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1497,
+      "checkpoints": 3,
+      "telemetry_rows": 150,
+      "ctrl_first": 1500,
+      "ctrl_last": 2996
+     },
+     "tail_cps_missing": []
+    },
+    {
+     "exit_code": 3,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 3263,
+     "last_per_type": {
+      "CONTROL_INPUT": 3263,
+      "TELEMETRY": 3240,
+      "STATE_CHECKPOINT": 3000,
+      "RUN_STATUS": 2051
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 2000,
+      "sim_time": 4.0
+     },
+     "trigger_step": 3263,
+     "actual_pre_s": 2.5260000000000002,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1264,
+      "checkpoints": 3,
+      "telemetry_rows": 125,
+      "ctrl_first": 2000,
+      "ctrl_last": 3263
+     },
+     "tail_cps_missing": []
+    }
+   ],
+   "tail_rows": {
+    "min": 0.0,
+    "median": 0.0,
+    "max": 8.0,
+    "n": 5
+   },
+   "tail_s": {
+    "min": 0.0,
+    "median": 0.0,
+    "max": 0.016,
+    "n": 5
+   }
+  },
+  "exception_K1": {
+   "runs": [
+    {
+     "exit_code": 1,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 4486,
+     "last_per_type": {
+      "CONTROL_INPUT": 4486,
+      "TELEMETRY": 4480,
+      "STATE_CHECKPOINT": 4000,
+      "RUN_STATUS": 3851
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 3000,
+      "sim_time": 6.0
+     },
+     "trigger_step": 4486,
+     "actual_pre_s": 2.972,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1487,
+      "checkpoints": 3,
+      "telemetry_rows": 149,
+      "ctrl_first": 3000,
+      "ctrl_last": 4486
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       3000,
+       4487
+      ],
+      "compared_telemetry_rows": 149
+     }
+    },
+    {
+     "exit_code": 1,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 5135,
+     "last_per_type": {
+      "CONTROL_INPUT": 5135,
+      "TELEMETRY": 5130,
+      "STATE_CHECKPOINT": 5000,
+      "RUN_STATUS": 3351
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 4000,
+      "sim_time": 8.0
+     },
+     "trigger_step": 5135,
+     "actual_pre_s": 2.27,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1136,
+      "checkpoints": 3,
+      "telemetry_rows": 114,
+      "ctrl_first": 4000,
+      "ctrl_last": 5135
+     },
+     "tail_cps_missing": []
+    },
+    {
+     "exit_code": 1,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 4393,
+     "last_per_type": {
+      "CONTROL_INPUT": 4393,
+      "TELEMETRY": 4390,
+      "STATE_CHECKPOINT": 4000,
+      "RUN_STATUS": 3751
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 3000,
+      "sim_time": 6.0
+     },
+     "trigger_step": 4393,
+     "actual_pre_s": 2.786,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1394,
+      "checkpoints": 3,
+      "telemetry_rows": 140,
+      "ctrl_first": 3000,
+      "ctrl_last": 4393
+     },
+     "tail_cps_missing": []
+    },
+    {
+     "exit_code": 1,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 4862,
+     "last_per_type": {
+      "CONTROL_INPUT": 4862,
+      "TELEMETRY": 4860,
+      "STATE_CHECKPOINT": 4500,
+      "RUN_STATUS": 4101
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 3500,
+      "sim_time": 7.0
+     },
+     "trigger_step": 4862,
+     "actual_pre_s": 2.724,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1363,
+      "checkpoints": 3,
+      "telemetry_rows": 137,
+      "ctrl_first": 3500,
+      "ctrl_last": 4862
+     },
+     "tail_cps_missing": []
+    },
+    {
+     "exit_code": 1,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 5704,
+     "last_per_type": {
+      "CONTROL_INPUT": 5704,
+      "TELEMETRY": 5700,
+      "STATE_CHECKPOINT": 5500,
+      "RUN_STATUS": 5251
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 4500,
+      "sim_time": 9.0
+     },
+     "trigger_step": 5704,
+     "actual_pre_s": 2.408,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1205,
+      "checkpoints": 3,
+      "telemetry_rows": 121,
+      "ctrl_first": 4500,
+      "ctrl_last": 5704
+     },
+     "tail_cps_missing": []
+    }
+   ],
+   "tail_rows": {
+    "min": 0.0,
+    "median": 0.0,
+    "max": 0.0,
+    "n": 5
+   },
+   "tail_s": {
+    "min": 0.0,
+    "median": 0.0,
+    "max": 0.0,
+    "n": 5
+   }
+  },
+  "exception_handled_K1": {
+   "runs": [
+    {
+     "exit_code": 0,
+     "signal": null,
+     "exit_msg": true,
+     "detected_by": "worker_exit_message",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 4335,
+     "last_per_type": {
+      "CONTROL_INPUT": 4335,
+      "TELEMETRY": 4330,
+      "STATE_CHECKPOINT": 4000,
+      "RUN_STATUS": 3901
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 3000,
+      "sim_time": 6.0
+     },
+     "trigger_step": 4335,
+     "actual_pre_s": 2.67,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1336,
+      "checkpoints": 3,
+      "telemetry_rows": 134,
+      "ctrl_first": 3000,
+      "ctrl_last": 4335
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       3000,
+       4336
+      ],
+      "compared_telemetry_rows": 134
+     }
+    },
+    {
+     "exit_code": 0,
+     "signal": null,
+     "exit_msg": true,
+     "detected_by": "worker_exit_message",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 4434,
+     "last_per_type": {
+      "CONTROL_INPUT": 4434,
+      "TELEMETRY": 4430,
+      "STATE_CHECKPOINT": 4000,
+      "RUN_STATUS": 4251
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 3000,
+      "sim_time": 6.0
+     },
+     "trigger_step": 4434,
+     "actual_pre_s": 2.868,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1435,
+      "checkpoints": 3,
+      "telemetry_rows": 144,
+      "ctrl_first": 3000,
+      "ctrl_last": 4434
+     },
+     "tail_cps_missing": []
+    },
+    {
+     "exit_code": 0,
+     "signal": null,
+     "exit_msg": true,
+     "detected_by": "worker_exit_message",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 5968,
+     "last_per_type": {
+      "CONTROL_INPUT": 5968,
+      "TELEMETRY": 5960,
+      "STATE_CHECKPOINT": 5500,
+      "RUN_STATUS": 5401
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 4500,
+      "sim_time": 9.0
+     },
+     "trigger_step": 5968,
+     "actual_pre_s": 2.936,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1469,
+      "checkpoints": 3,
+      "telemetry_rows": 147,
+      "ctrl_first": 4500,
+      "ctrl_last": 5968
+     },
+     "tail_cps_missing": []
+    },
+    {
+     "exit_code": 0,
+     "signal": null,
+     "exit_msg": true,
+     "detected_by": "worker_exit_message",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 3267,
+     "last_per_type": {
+      "CONTROL_INPUT": 3267,
+      "TELEMETRY": 3260,
+      "STATE_CHECKPOINT": 3000,
+      "RUN_STATUS": 2101
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 2000,
+      "sim_time": 4.0
+     },
+     "trigger_step": 3267,
+     "actual_pre_s": 2.5340000000000003,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1268,
+      "checkpoints": 3,
+      "telemetry_rows": 127,
+      "ctrl_first": 2000,
+      "ctrl_last": 3267
+     },
+     "tail_cps_missing": []
+    },
+    {
+     "exit_code": 0,
+     "signal": null,
+     "exit_msg": true,
+     "detected_by": "worker_exit_message",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 5645,
+     "last_per_type": {
+      "CONTROL_INPUT": 5645,
+      "TELEMETRY": 5640,
+      "STATE_CHECKPOINT": 5500,
+      "RUN_STATUS": 4301
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 4500,
+      "sim_time": 9.0
+     },
+     "trigger_step": 5645,
+     "actual_pre_s": 2.29,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1146,
+      "checkpoints": 3,
+      "telemetry_rows": 115,
+      "ctrl_first": 4500,
+      "ctrl_last": 5645
+     },
+     "tail_cps_missing": []
+    }
+   ],
+   "tail_rows": {
+    "min": 0.0,
+    "median": 0.0,
+    "max": 0.0,
+    "n": 5
+   },
+   "tail_s": {
+    "min": 0.0,
+    "median": 0.0,
+    "max": 0.0,
+    "n": 5
+   }
+  },
+  "mujoco_error_K1": {
+   "runs": [
+    {
+     "exit_code": 1,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 5825,
+     "last_per_type": {
+      "CONTROL_INPUT": 5825,
+      "TELEMETRY": 5820,
+      "STATE_CHECKPOINT": 5500,
+      "RUN_STATUS": 4051
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 4500,
+      "sim_time": 9.0
+     },
+     "trigger_step": 5825,
+     "actual_pre_s": 2.65,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1326,
+      "checkpoints": 3,
+      "telemetry_rows": 133,
+      "ctrl_first": 4500,
+      "ctrl_last": 5825
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       4500,
+       5826
+      ],
+      "compared_telemetry_rows": 133
+     }
+    },
+    {
+     "exit_code": 1,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 4291,
+     "last_per_type": {
+      "CONTROL_INPUT": 4291,
+      "TELEMETRY": 4290,
+      "STATE_CHECKPOINT": 4000,
+      "RUN_STATUS": 2901
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 3000,
+      "sim_time": 6.0
+     },
+     "trigger_step": 4291,
+     "actual_pre_s": 2.582,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1292,
+      "checkpoints": 3,
+      "telemetry_rows": 130,
+      "ctrl_first": 3000,
+      "ctrl_last": 4291
+     },
+     "tail_cps_missing": []
+    },
+    {
+     "exit_code": 1,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 5241,
+     "last_per_type": {
+      "CONTROL_INPUT": 5241,
+      "TELEMETRY": 5240,
+      "STATE_CHECKPOINT": 5000,
+      "RUN_STATUS": 4301
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 4000,
+      "sim_time": 8.0
+     },
+     "trigger_step": 5241,
+     "actual_pre_s": 2.482,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1242,
+      "checkpoints": 3,
+      "telemetry_rows": 125,
+      "ctrl_first": 4000,
+      "ctrl_last": 5241
+     },
+     "tail_cps_missing": []
+    },
+    {
+     "exit_code": 1,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 4649,
+     "last_per_type": {
+      "CONTROL_INPUT": 4649,
+      "TELEMETRY": 4640,
+      "STATE_CHECKPOINT": 4500,
+      "RUN_STATUS": 3301
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 3500,
+      "sim_time": 7.0
+     },
+     "trigger_step": 4649,
+     "actual_pre_s": 2.298,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1150,
+      "checkpoints": 3,
+      "telemetry_rows": 115,
+      "ctrl_first": 3500,
+      "ctrl_last": 4649
+     },
+     "tail_cps_missing": []
+    },
+    {
+     "exit_code": 1,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 5591,
+     "last_per_type": {
+      "CONTROL_INPUT": 5591,
+      "TELEMETRY": 5590,
+      "STATE_CHECKPOINT": 5500,
+      "RUN_STATUS": 4601
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 4500,
+      "sim_time": 9.0
+     },
+     "trigger_step": 5591,
+     "actual_pre_s": 2.182,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1092,
+      "checkpoints": 3,
+      "telemetry_rows": 110,
+      "ctrl_first": 4500,
+      "ctrl_last": 5591
+     },
+     "tail_cps_missing": []
+    }
+   ],
+   "tail_rows": {
+    "min": 0.0,
+    "median": 0.0,
+    "max": 0.0,
+    "n": 5
+   },
+   "tail_s": {
+    "min": 0.0,
+    "median": 0.0,
+    "max": 0.0,
+    "n": 5
+   }
+  },
+  "sys_exit_K1": {
+   "runs": [
+    {
+     "exit_code": 2,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 4350,
+     "last_per_type": {
+      "CONTROL_INPUT": 4350,
+      "TELEMETRY": 4350,
+      "STATE_CHECKPOINT": 4000,
+      "RUN_STATUS": 3251
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 3000,
+      "sim_time": 6.0
+     },
+     "trigger_step": 4350,
+     "actual_pre_s": 2.7,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1351,
+      "checkpoints": 3,
+      "telemetry_rows": 136,
+      "ctrl_first": 3000,
+      "ctrl_last": 4350
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       3000,
+       4351
+      ],
+      "compared_telemetry_rows": 136
+     }
+    },
+    {
+     "exit_code": 2,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 5579,
+     "last_per_type": {
+      "CONTROL_INPUT": 5579,
+      "TELEMETRY": 5570,
+      "STATE_CHECKPOINT": 5500,
+      "RUN_STATUS": 4751
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 4500,
+      "sim_time": 9.0
+     },
+     "trigger_step": 5579,
+     "actual_pre_s": 2.158,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1080,
+      "checkpoints": 3,
+      "telemetry_rows": 108,
+      "ctrl_first": 4500,
+      "ctrl_last": 5579
+     },
+     "tail_cps_missing": []
+    },
+    {
+     "exit_code": 2,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 4739,
+     "last_per_type": {
+      "CONTROL_INPUT": 4739,
+      "TELEMETRY": 4730,
+      "STATE_CHECKPOINT": 4500,
+      "RUN_STATUS": 3451
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 3500,
+      "sim_time": 7.0
+     },
+     "trigger_step": 4739,
+     "actual_pre_s": 2.478,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1240,
+      "checkpoints": 3,
+      "telemetry_rows": 124,
+      "ctrl_first": 3500,
+      "ctrl_last": 4739
+     },
+     "tail_cps_missing": []
+    },
+    {
+     "exit_code": 2,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 4026,
+     "last_per_type": {
+      "CONTROL_INPUT": 4026,
+      "TELEMETRY": 4020,
+      "STATE_CHECKPOINT": 4000,
+      "RUN_STATUS": 2751
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 3000,
+      "sim_time": 6.0
+     },
+     "trigger_step": 4026,
+     "actual_pre_s": 2.052,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1027,
+      "checkpoints": 3,
+      "telemetry_rows": 103,
+      "ctrl_first": 3000,
+      "ctrl_last": 4026
+     },
+     "tail_cps_missing": []
+    },
+    {
+     "exit_code": 2,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 3934,
+     "last_per_type": {
+      "CONTROL_INPUT": 3934,
+      "TELEMETRY": 3930,
+      "STATE_CHECKPOINT": 3500,
+      "RUN_STATUS": 3051
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 2500,
+      "sim_time": 5.0
+     },
+     "trigger_step": 3934,
+     "actual_pre_s": 2.868,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1435,
+      "checkpoints": 3,
+      "telemetry_rows": 144,
+      "ctrl_first": 2500,
+      "ctrl_last": 3934
+     },
+     "tail_cps_missing": []
+    }
+   ],
+   "tail_rows": {
+    "min": 0.0,
+    "median": 0.0,
+    "max": 0.0,
+    "n": 5
+   },
+   "tail_s": {
+    "min": 0.0,
+    "median": 0.0,
+    "max": 0.0,
+    "n": 5
+   }
+  },
+  "sys_exit_zero_K1": {
+   "runs": [
+    {
+     "exit_code": 0,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 4464,
+     "last_per_type": {
+      "CONTROL_INPUT": 4464,
+      "TELEMETRY": 4460,
+      "STATE_CHECKPOINT": 4000,
+      "RUN_STATUS": 4101
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 3000,
+      "sim_time": 6.0
+     },
+     "trigger_step": 4464,
+     "actual_pre_s": 2.928,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1465,
+      "checkpoints": 3,
+      "telemetry_rows": 147,
+      "ctrl_first": 3000,
+      "ctrl_last": 4464
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       3000,
+       4465
+      ],
+      "compared_telemetry_rows": 147
+     }
+    },
+    {
+     "exit_code": 0,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 4803,
+     "last_per_type": {
+      "CONTROL_INPUT": 4803,
+      "TELEMETRY": 4800,
+      "STATE_CHECKPOINT": 4500,
+      "RUN_STATUS": 4601
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 3500,
+      "sim_time": 7.0
+     },
+     "trigger_step": 4803,
+     "actual_pre_s": 2.606,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1304,
+      "checkpoints": 3,
+      "telemetry_rows": 131,
+      "ctrl_first": 3500,
+      "ctrl_last": 4803
+     },
+     "tail_cps_missing": []
+    },
+    {
+     "exit_code": 0,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 5795,
+     "last_per_type": {
+      "CONTROL_INPUT": 5795,
+      "TELEMETRY": 5790,
+      "STATE_CHECKPOINT": 5500,
+      "RUN_STATUS": 5051
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 4500,
+      "sim_time": 9.0
+     },
+     "trigger_step": 5795,
+     "actual_pre_s": 2.59,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1296,
+      "checkpoints": 3,
+      "telemetry_rows": 130,
+      "ctrl_first": 4500,
+      "ctrl_last": 5795
+     },
+     "tail_cps_missing": []
+    },
+    {
+     "exit_code": 0,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 4140,
+     "last_per_type": {
+      "CONTROL_INPUT": 4140,
+      "TELEMETRY": 4140,
+      "STATE_CHECKPOINT": 4000,
+      "RUN_STATUS": 3301
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 3000,
+      "sim_time": 6.0
+     },
+     "trigger_step": 4140,
+     "actual_pre_s": 2.2800000000000002,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1141,
+      "checkpoints": 3,
+      "telemetry_rows": 115,
+      "ctrl_first": 3000,
+      "ctrl_last": 4140
+     },
+     "tail_cps_missing": []
+    },
+    {
+     "exit_code": 0,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 3702,
+     "last_per_type": {
+      "CONTROL_INPUT": 3702,
+      "TELEMETRY": 3700,
+      "STATE_CHECKPOINT": 3500,
+      "RUN_STATUS": 3251
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 2500,
+      "sim_time": 5.0
+     },
+     "trigger_step": 3702,
+     "actual_pre_s": 2.404,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1203,
+      "checkpoints": 3,
+      "telemetry_rows": 121,
+      "ctrl_first": 2500,
+      "ctrl_last": 3702
+     },
+     "tail_cps_missing": []
+    }
+   ],
+   "tail_rows": {
+    "min": 0.0,
+    "median": 0.0,
+    "max": 0.0,
+    "n": 5
+   },
+   "tail_s": {
+    "min": 0.0,
+    "median": 0.0,
+    "max": 0.0,
+    "n": 5
+   }
+  },
+  "hang_K1": {
+   "runs": [
+    {
+     "exit_code": -15,
+     "signal": "SIGTERM",
+     "exit_msg": false,
+     "detected_by": "heartbeat_timeout",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 5340,
+     "last_per_type": {
+      "CONTROL_INPUT": 5340,
+      "TELEMETRY": 5340,
+      "STATE_CHECKPOINT": 5000,
+      "RUN_STATUS": 4851
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": 5.246462998911738,
+     "start_cp": {
+      "step": 4000,
+      "sim_time": 8.0
+     },
+     "trigger_step": 5340,
+     "actual_pre_s": 2.68,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1341,
+      "checkpoints": 3,
+      "telemetry_rows": 135,
+      "ctrl_first": 4000,
+      "ctrl_last": 5340
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       4000,
+       5341
+      ],
+      "compared_telemetry_rows": 135
+     }
+    },
+    {
+     "exit_code": -15,
+     "signal": "SIGTERM",
+     "exit_msg": false,
+     "detected_by": "heartbeat_timeout",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 4516,
+     "last_per_type": {
+      "CONTROL_INPUT": 4516,
+      "TELEMETRY": 4510,
+      "STATE_CHECKPOINT": 4500,
+      "RUN_STATUS": 3201
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": 11.130741000670241,
+     "start_cp": {
+      "step": 3500,
+      "sim_time": 7.0
+     },
+     "trigger_step": 4516,
+     "actual_pre_s": 2.032,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1017,
+      "checkpoints": 3,
+      "telemetry_rows": 102,
+      "ctrl_first": 3500,
+      "ctrl_last": 4516
+     },
+     "tail_cps_missing": []
+    },
+    {
+     "exit_code": -15,
+     "signal": "SIGTERM",
+     "exit_msg": false,
+     "detected_by": "heartbeat_timeout",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 5500,
+     "last_per_type": {
+      "CONTROL_INPUT": 5500,
+      "TELEMETRY": 5500,
+      "STATE_CHECKPOINT": 5500,
+      "RUN_STATUS": 5301
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": 5.322619999788003,
+     "start_cp": {
+      "step": 4500,
+      "sim_time": 9.0
+     },
+     "trigger_step": 5500,
+     "actual_pre_s": 2.0,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1001,
+      "checkpoints": 3,
+      "telemetry_rows": 101,
+      "ctrl_first": 4500,
+      "ctrl_last": 5500
+     },
+     "tail_cps_missing": []
+    },
+    {
+     "exit_code": -15,
+     "signal": "SIGTERM",
+     "exit_msg": false,
+     "detected_by": "heartbeat_timeout",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 4947,
+     "last_per_type": {
+      "CONTROL_INPUT": 4947,
+      "TELEMETRY": 4940,
+      "STATE_CHECKPOINT": 4500,
+      "RUN_STATUS": 4801
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": 11.68605699785985,
+     "start_cp": {
+      "step": 3500,
+      "sim_time": 7.0
+     },
+     "trigger_step": 4947,
+     "actual_pre_s": 2.894,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1448,
+      "checkpoints": 3,
+      "telemetry_rows": 145,
+      "ctrl_first": 3500,
+      "ctrl_last": 4947
+     },
+     "tail_cps_missing": []
+    },
+    {
+     "exit_code": -15,
+     "signal": "SIGTERM",
+     "exit_msg": false,
+     "detected_by": "heartbeat_timeout",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 4134,
+     "last_per_type": {
+      "CONTROL_INPUT": 4134,
+      "TELEMETRY": 4130,
+      "STATE_CHECKPOINT": 4000,
+      "RUN_STATUS": 3651
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": 7.301865000044927,
+     "start_cp": {
+      "step": 3000,
+      "sim_time": 6.0
+     },
+     "trigger_step": 4134,
+     "actual_pre_s": 2.2680000000000002,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1135,
+      "checkpoints": 3,
+      "telemetry_rows": 114,
+      "ctrl_first": 3000,
+      "ctrl_last": 4134
+     },
+     "tail_cps_missing": []
+    }
+   ],
+   "tail_rows": {
+    "min": 0.0,
+    "median": 0.0,
+    "max": 0.0,
+    "n": 5
+   },
+   "tail_s": {
+    "min": 0.0,
+    "median": 0.0,
+    "max": 0.0,
+    "n": 5
+   }
+  },
+  "sigkill_self_K10": {
+   "runs": [
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 2,
+      "seconds": 0.004,
+      "batcher": 2,
+      "transport": 0
+     },
+     "last_step": 3269,
+     "last_per_type": {
+      "CONTROL_INPUT": 3269,
+      "TELEMETRY": 3270,
+      "STATE_CHECKPOINT": 3000,
+      "RUN_STATUS": 3001
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 2000,
+      "sim_time": 4.0
+     },
+     "trigger_step": 3269,
+     "actual_pre_s": 2.5380000000000003,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1270,
+      "checkpoints": 3,
+      "telemetry_rows": 128,
+      "ctrl_first": 2000,
+      "ctrl_last": 3269
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       2000,
+       3270
+      ],
+      "compared_telemetry_rows": 128
+     }
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 8,
+      "seconds": 0.016,
+      "batcher": 8,
+      "transport": 0
+     },
+     "last_step": 4069,
+     "last_per_type": {
+      "CONTROL_INPUT": 4069,
+      "TELEMETRY": 4070,
+      "STATE_CHECKPOINT": 4000,
+      "RUN_STATUS": 3501
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 3000,
+      "sim_time": 6.0
+     },
+     "trigger_step": 4069,
+     "actual_pre_s": 2.138,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1070,
+      "checkpoints": 3,
+      "telemetry_rows": 108,
+      "ctrl_first": 3000,
+      "ctrl_last": 4069
+     },
+     "tail_cps_missing": []
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 7,
+      "seconds": 0.014,
+      "batcher": 7,
+      "transport": 0
+     },
+     "last_step": 3389,
+     "last_per_type": {
+      "CONTROL_INPUT": 3389,
+      "TELEMETRY": 3390,
+      "STATE_CHECKPOINT": 3000,
+      "RUN_STATUS": 3101
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 2000,
+      "sim_time": 4.0
+     },
+     "trigger_step": 3389,
+     "actual_pre_s": 2.778,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1390,
+      "checkpoints": 3,
+      "telemetry_rows": 140,
+      "ctrl_first": 2000,
+      "ctrl_last": 3389
+     },
+     "tail_cps_missing": []
+    }
+   ],
+   "tail_rows": {
+    "min": 2.0,
+    "median": 7.0,
+    "max": 8.0,
+    "n": 3
+   },
+   "tail_s": {
+    "min": 0.004,
+    "median": 0.014,
+    "max": 0.016,
+    "n": 3
+   }
+  },
+  "os_exit_K10": {
+   "runs": [
+    {
+     "exit_code": 3,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 10,
+      "seconds": 0.02,
+      "batcher": 0,
+      "transport": 10
+     },
+     "last_step": 3399,
+     "last_per_type": {
+      "CONTROL_INPUT": 3399,
+      "TELEMETRY": 3400,
+      "STATE_CHECKPOINT": 3000,
+      "RUN_STATUS": 3101
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 2000,
+      "sim_time": 4.0
+     },
+     "trigger_step": 3399,
+     "actual_pre_s": 2.798,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1400,
+      "checkpoints": 3,
+      "telemetry_rows": 141,
+      "ctrl_first": 2000,
+      "ctrl_last": 3399
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       2000,
+       3400
+      ],
+      "compared_telemetry_rows": 141
+     }
+    },
+    {
+     "exit_code": 3,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 7,
+      "seconds": 0.014,
+      "batcher": 7,
+      "transport": 0
+     },
+     "last_step": 4619,
+     "last_per_type": {
+      "CONTROL_INPUT": 4619,
+      "TELEMETRY": 4620,
+      "STATE_CHECKPOINT": 4500,
+      "RUN_STATUS": 4001
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 3500,
+      "sim_time": 7.0
+     },
+     "trigger_step": 4619,
+     "actual_pre_s": 2.238,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1120,
+      "checkpoints": 3,
+      "telemetry_rows": 113,
+      "ctrl_first": 3500,
+      "ctrl_last": 4619
+     },
+     "tail_cps_missing": []
+    },
+    {
+     "exit_code": 3,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 10,
+      "seconds": 0.02,
+      "batcher": 0,
+      "transport": 10
+     },
+     "last_step": 3809,
+     "last_per_type": {
+      "CONTROL_INPUT": 3809,
+      "TELEMETRY": 3810,
+      "STATE_CHECKPOINT": 3500,
+      "RUN_STATUS": 2501
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 2500,
+      "sim_time": 5.0
+     },
+     "trigger_step": 3809,
+     "actual_pre_s": 2.618,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1310,
+      "checkpoints": 3,
+      "telemetry_rows": 132,
+      "ctrl_first": 2500,
+      "ctrl_last": 3809
+     },
+     "tail_cps_missing": []
+    }
+   ],
+   "tail_rows": {
+    "min": 7.0,
+    "median": 10.0,
+    "max": 10.0,
+    "n": 3
+   },
+   "tail_s": {
+    "min": 0.014,
+    "median": 0.02,
+    "max": 0.02,
+    "n": 3
+   }
+  },
+  "exception_K10": {
+   "runs": [
+    {
+     "exit_code": 1,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 3,
+      "seconds": 0.006,
+      "batcher": 3,
+      "transport": 0
+     },
+     "last_step": 5849,
+     "last_per_type": {
+      "CONTROL_INPUT": 5849,
+      "TELEMETRY": 5850,
+      "STATE_CHECKPOINT": 5500,
+      "RUN_STATUS": 2851
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 4500,
+      "sim_time": 9.0
+     },
+     "trigger_step": 5849,
+     "actual_pre_s": 2.698,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1350,
+      "checkpoints": 3,
+      "telemetry_rows": 136,
+      "ctrl_first": 4500,
+      "ctrl_last": 5849
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       4500,
+       5850
+      ],
+      "compared_telemetry_rows": 136
+     }
+    },
+    {
+     "exit_code": 1,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 7,
+      "seconds": 0.014,
+      "batcher": 7,
+      "transport": 0
+     },
+     "last_step": 4059,
+     "last_per_type": {
+      "CONTROL_INPUT": 4059,
+      "TELEMETRY": 4060,
+      "STATE_CHECKPOINT": 4000,
+      "RUN_STATUS": 2751
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 3000,
+      "sim_time": 6.0
+     },
+     "trigger_step": 4059,
+     "actual_pre_s": 2.118,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1060,
+      "checkpoints": 3,
+      "telemetry_rows": 107,
+      "ctrl_first": 3000,
+      "ctrl_last": 4059
+     },
+     "tail_cps_missing": []
+    },
+    {
+     "exit_code": 1,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 3509,
+     "last_per_type": {
+      "CONTROL_INPUT": 3509,
+      "TELEMETRY": 3500,
+      "STATE_CHECKPOINT": 3500,
+      "RUN_STATUS": 2751
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 2500,
+      "sim_time": 5.0
+     },
+     "trigger_step": 3509,
+     "actual_pre_s": 2.0180000000000002,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1010,
+      "checkpoints": 3,
+      "telemetry_rows": 101,
+      "ctrl_first": 2500,
+      "ctrl_last": 3509
+     },
+     "tail_cps_missing": []
+    }
+   ],
+   "tail_rows": {
+    "min": 0.0,
+    "median": 3.0,
+    "max": 7.0,
+    "n": 3
+   },
+   "tail_s": {
+    "min": 0.0,
+    "median": 0.006,
+    "max": 0.014,
+    "n": 3
+   }
+  },
+  "exception_handled_K10": {
+   "runs": [
+    {
+     "exit_code": 0,
+     "signal": null,
+     "exit_msg": true,
+     "detected_by": "worker_exit_message",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 3789,
+     "last_per_type": {
+      "CONTROL_INPUT": 3789,
+      "TELEMETRY": 3780,
+      "STATE_CHECKPOINT": 3500,
+      "RUN_STATUS": 2651
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 2500,
+      "sim_time": 5.0
+     },
+     "trigger_step": 3789,
+     "actual_pre_s": 2.578,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1290,
+      "checkpoints": 3,
+      "telemetry_rows": 129,
+      "ctrl_first": 2500,
+      "ctrl_last": 3789
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       2500,
+       3790
+      ],
+      "compared_telemetry_rows": 129
+     }
+    },
+    {
+     "exit_code": 0,
+     "signal": null,
+     "exit_msg": true,
+     "detected_by": "worker_exit_message",
+     "tail": {
+      "rows": 7,
+      "seconds": 0.014,
+      "batcher": 7,
+      "transport": 0
+     },
+     "last_step": 5579,
+     "last_per_type": {
+      "CONTROL_INPUT": 5579,
+      "TELEMETRY": 5580,
+      "STATE_CHECKPOINT": 5500,
+      "RUN_STATUS": 2701
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 4500,
+      "sim_time": 9.0
+     },
+     "trigger_step": 5579,
+     "actual_pre_s": 2.158,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1080,
+      "checkpoints": 3,
+      "telemetry_rows": 109,
+      "ctrl_first": 4500,
+      "ctrl_last": 5579
+     },
+     "tail_cps_missing": []
+    },
+    {
+     "exit_code": 0,
+     "signal": null,
+     "exit_msg": true,
+     "detected_by": "worker_exit_message",
+     "tail": {
+      "rows": 3,
+      "seconds": 0.006,
+      "batcher": 3,
+      "transport": 0
+     },
+     "last_step": 4239,
+     "last_per_type": {
+      "CONTROL_INPUT": 4239,
+      "TELEMETRY": 4240,
+      "STATE_CHECKPOINT": 4000,
+      "RUN_STATUS": 2801
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 3000,
+      "sim_time": 6.0
+     },
+     "trigger_step": 4239,
+     "actual_pre_s": 2.478,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1240,
+      "checkpoints": 3,
+      "telemetry_rows": 125,
+      "ctrl_first": 3000,
+      "ctrl_last": 4239
+     },
+     "tail_cps_missing": []
+    }
+   ],
+   "tail_rows": {
+    "min": 0.0,
+    "median": 3.0,
+    "max": 7.0,
+    "n": 3
+   },
+   "tail_s": {
+    "min": 0.0,
+    "median": 0.006,
+    "max": 0.014,
+    "n": 3
+   }
+  },
+  "mujoco_error_K10": {
+   "runs": [
+    {
+     "exit_code": 1,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 7,
+      "seconds": 0.014,
+      "batcher": 7,
+      "transport": 0
+     },
+     "last_step": 4429,
+     "last_per_type": {
+      "CONTROL_INPUT": 4429,
+      "TELEMETRY": 4430,
+      "STATE_CHECKPOINT": 4000,
+      "RUN_STATUS": 2701
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 3000,
+      "sim_time": 6.0
+     },
+     "trigger_step": 4429,
+     "actual_pre_s": 2.858,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1430,
+      "checkpoints": 3,
+      "telemetry_rows": 144,
+      "ctrl_first": 3000,
+      "ctrl_last": 4429
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       3000,
+       4430
+      ],
+      "compared_telemetry_rows": 144
+     }
+    },
+    {
+     "exit_code": 1,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 2,
+      "seconds": 0.004,
+      "batcher": 2,
+      "transport": 0
+     },
+     "last_step": 3149,
+     "last_per_type": {
+      "CONTROL_INPUT": 3149,
+      "TELEMETRY": 3150,
+      "STATE_CHECKPOINT": 3000,
+      "RUN_STATUS": 2651
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 2000,
+      "sim_time": 4.0
+     },
+     "trigger_step": 3149,
+     "actual_pre_s": 2.298,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1150,
+      "checkpoints": 3,
+      "telemetry_rows": 116,
+      "ctrl_first": 2000,
+      "ctrl_last": 3149
+     },
+     "tail_cps_missing": []
+    },
+    {
+     "exit_code": 1,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 3,
+      "seconds": 0.006,
+      "batcher": 3,
+      "transport": 0
+     },
+     "last_step": 3329,
+     "last_per_type": {
+      "CONTROL_INPUT": 3329,
+      "TELEMETRY": 3330,
+      "STATE_CHECKPOINT": 3000,
+      "RUN_STATUS": 2901
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 2000,
+      "sim_time": 4.0
+     },
+     "trigger_step": 3329,
+     "actual_pre_s": 2.658,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1330,
+      "checkpoints": 3,
+      "telemetry_rows": 134,
+      "ctrl_first": 2000,
+      "ctrl_last": 3329
+     },
+     "tail_cps_missing": []
+    }
+   ],
+   "tail_rows": {
+    "min": 2.0,
+    "median": 3.0,
+    "max": 7.0,
+    "n": 3
+   },
+   "tail_s": {
+    "min": 0.004,
+    "median": 0.006,
+    "max": 0.014,
+    "n": 3
+   }
+  },
+  "sys_exit_K10": {
+   "runs": [
+    {
+     "exit_code": 2,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 9,
+      "seconds": 0.018000000000000002,
+      "batcher": 9,
+      "transport": 0
+     },
+     "last_step": 3739,
+     "last_per_type": {
+      "CONTROL_INPUT": 3739,
+      "TELEMETRY": 3740,
+      "STATE_CHECKPOINT": 3500,
+      "RUN_STATUS": 2501
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 2500,
+      "sim_time": 5.0
+     },
+     "trigger_step": 3739,
+     "actual_pre_s": 2.478,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1240,
+      "checkpoints": 3,
+      "telemetry_rows": 125,
+      "ctrl_first": 2500,
+      "ctrl_last": 3739
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       2500,
+       3740
+      ],
+      "compared_telemetry_rows": 125
+     }
+    },
+    {
+     "exit_code": 2,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 3,
+      "seconds": 0.006,
+      "batcher": 3,
+      "transport": 0
+     },
+     "last_step": 3249,
+     "last_per_type": {
+      "CONTROL_INPUT": 3249,
+      "TELEMETRY": 3250,
+      "STATE_CHECKPOINT": 3000,
+      "RUN_STATUS": 2601
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 2000,
+      "sim_time": 4.0
+     },
+     "trigger_step": 3249,
+     "actual_pre_s": 2.498,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1250,
+      "checkpoints": 3,
+      "telemetry_rows": 126,
+      "ctrl_first": 2000,
+      "ctrl_last": 3249
+     },
+     "tail_cps_missing": []
+    },
+    {
+     "exit_code": 2,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 4,
+      "seconds": 0.008,
+      "batcher": 4,
+      "transport": 0
+     },
+     "last_step": 3289,
+     "last_per_type": {
+      "CONTROL_INPUT": 3289,
+      "TELEMETRY": 3290,
+      "STATE_CHECKPOINT": 3000,
+      "RUN_STATUS": 3051
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 2000,
+      "sim_time": 4.0
+     },
+     "trigger_step": 3289,
+     "actual_pre_s": 2.578,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1290,
+      "checkpoints": 3,
+      "telemetry_rows": 130,
+      "ctrl_first": 2000,
+      "ctrl_last": 3289
+     },
+     "tail_cps_missing": []
+    }
+   ],
+   "tail_rows": {
+    "min": 3.0,
+    "median": 4.0,
+    "max": 9.0,
+    "n": 3
+   },
+   "tail_s": {
+    "min": 0.006,
+    "median": 0.008,
+    "max": 0.018000000000000002,
+    "n": 3
+   }
+  },
+  "sys_exit_zero_K10": {
+   "runs": [
+    {
+     "exit_code": 0,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 4,
+      "seconds": 0.008,
+      "batcher": 4,
+      "transport": 0
+     },
+     "last_step": 4129,
+     "last_per_type": {
+      "CONTROL_INPUT": 4129,
+      "TELEMETRY": 4130,
+      "STATE_CHECKPOINT": 4000,
+      "RUN_STATUS": 2101
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 3000,
+      "sim_time": 6.0
+     },
+     "trigger_step": 4129,
+     "actual_pre_s": 2.258,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1130,
+      "checkpoints": 3,
+      "telemetry_rows": 114,
+      "ctrl_first": 3000,
+      "ctrl_last": 4129
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       3000,
+       4130
+      ],
+      "compared_telemetry_rows": 114
+     }
+    },
+    {
+     "exit_code": 0,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 3499,
+     "last_per_type": {
+      "CONTROL_INPUT": 3499,
+      "TELEMETRY": 3490,
+      "STATE_CHECKPOINT": 3000,
+      "RUN_STATUS": 2501
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 2000,
+      "sim_time": 4.0
+     },
+     "trigger_step": 3499,
+     "actual_pre_s": 2.998,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1500,
+      "checkpoints": 3,
+      "telemetry_rows": 150,
+      "ctrl_first": 2000,
+      "ctrl_last": 3499
+     },
+     "tail_cps_missing": []
+    },
+    {
+     "exit_code": 0,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 7,
+      "seconds": 0.014,
+      "batcher": 7,
+      "transport": 0
+     },
+     "last_step": 4359,
+     "last_per_type": {
+      "CONTROL_INPUT": 4359,
+      "TELEMETRY": 4360,
+      "STATE_CHECKPOINT": 4000,
+      "RUN_STATUS": 3051
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 3000,
+      "sim_time": 6.0
+     },
+     "trigger_step": 4359,
+     "actual_pre_s": 2.718,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1360,
+      "checkpoints": 3,
+      "telemetry_rows": 137,
+      "ctrl_first": 3000,
+      "ctrl_last": 4359
+     },
+     "tail_cps_missing": []
+    }
+   ],
+   "tail_rows": {
+    "min": 0.0,
+    "median": 4.0,
+    "max": 7.0,
+    "n": 3
+   },
+   "tail_s": {
+    "min": 0.0,
+    "median": 0.008,
+    "max": 0.014,
+    "n": 3
+   }
+  },
+  "hang_K10": {
+   "runs": [
+    {
+     "exit_code": -15,
+     "signal": "SIGTERM",
+     "exit_msg": false,
+     "detected_by": "heartbeat_timeout",
+     "tail": {
+      "rows": 5,
+      "seconds": 0.01,
+      "batcher": 5,
+      "transport": 0
+     },
+     "last_step": 5479,
+     "last_per_type": {
+      "CONTROL_INPUT": 5479,
+      "TELEMETRY": 5480,
+      "STATE_CHECKPOINT": 5000,
+      "RUN_STATUS": 5151
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": 9.830767001403729,
+     "start_cp": {
+      "step": 4000,
+      "sim_time": 8.0
+     },
+     "trigger_step": 5479,
+     "actual_pre_s": 2.958,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1480,
+      "checkpoints": 3,
+      "telemetry_rows": 149,
+      "ctrl_first": 4000,
+      "ctrl_last": 5479
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       4000,
+       5480
+      ],
+      "compared_telemetry_rows": 149
+     }
+    },
+    {
+     "exit_code": -15,
+     "signal": "SIGTERM",
+     "exit_msg": false,
+     "detected_by": "heartbeat_timeout",
+     "tail": {
+      "rows": 2,
+      "seconds": 0.004,
+      "batcher": 2,
+      "transport": 0
+     },
+     "last_step": 5889,
+     "last_per_type": {
+      "CONTROL_INPUT": 5889,
+      "TELEMETRY": 5890,
+      "STATE_CHECKPOINT": 5500,
+      "RUN_STATUS": 5051
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": 8.70639300046605,
+     "start_cp": {
+      "step": 4500,
+      "sim_time": 9.0
+     },
+     "trigger_step": 5889,
+     "actual_pre_s": 2.778,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1390,
+      "checkpoints": 3,
+      "telemetry_rows": 140,
+      "ctrl_first": 4500,
+      "ctrl_last": 5889
+     },
+     "tail_cps_missing": []
+    },
+    {
+     "exit_code": -15,
+     "signal": "SIGTERM",
+     "exit_msg": false,
+     "detected_by": "heartbeat_timeout",
+     "tail": {
+      "rows": 2,
+      "seconds": 0.004,
+      "batcher": 2,
+      "transport": 0
+     },
+     "last_step": 5679,
+     "last_per_type": {
+      "CONTROL_INPUT": 5679,
+      "TELEMETRY": 5680,
+      "STATE_CHECKPOINT": 5500,
+      "RUN_STATUS": 3201
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": 9.462154001084855,
+     "start_cp": {
+      "step": 4500,
+      "sim_time": 9.0
+     },
+     "trigger_step": 5679,
+     "actual_pre_s": 2.358,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1180,
+      "checkpoints": 3,
+      "telemetry_rows": 119,
+      "ctrl_first": 4500,
+      "ctrl_last": 5679
+     },
+     "tail_cps_missing": []
+    }
+   ],
+   "tail_rows": {
+    "min": 2.0,
+    "median": 2.0,
+    "max": 5.0,
+    "n": 3
+   },
+   "tail_s": {
+    "min": 0.004,
+    "median": 0.004,
+    "max": 0.01,
+    "n": 3
+   }
+  }
+ },
+ "load_after_modes": "5.39 4.31 3.32 8/1022 64219",
+ "capture_scaled": {
+  "a_after_trigger": {
+   "runs": [
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 2,
+      "seconds": 0.004,
+      "batcher": 0,
+      "transport": 2
+     },
+     "last_step": 1760,
+     "last_per_type": {
+      "CONTROL_INPUT": 1760,
+      "TELEMETRY": 1760,
+      "STATE_CHECKPOINT": 1500,
+      "RUN_STATUS": 1401
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 10.61376999859931,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 500,
+      "sim_time": 1.0
+     },
+     "trigger_step": 1750,
+     "actual_pre_s": 2.5,
+     "actual_post_s": 0.02,
+     "post_complete": false,
+     "missing_items": [
+      "post_event_evidence: 10 of 500 steps recorded"
+     ],
+     "evidence": {
+      "ctrl_rows": 1261,
+      "checkpoints": 3,
+      "telemetry_rows": 127,
+      "ctrl_first": 500,
+      "ctrl_last": 1760
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       500,
+       1761
+      ],
+      "compared_telemetry_rows": 127
+     }
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 1,
+      "seconds": 0.002,
+      "batcher": 0,
+      "transport": 1
+     },
+     "last_step": 1750,
+     "last_per_type": {
+      "CONTROL_INPUT": 1750,
+      "TELEMETRY": 1740,
+      "STATE_CHECKPOINT": 1500,
+      "RUN_STATUS": 0
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 8.117153000057442,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 500,
+      "sim_time": 1.0
+     },
+     "trigger_step": 1750,
+     "actual_pre_s": 2.5,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [
+      "post_event_evidence: 0 of 500 steps recorded"
+     ],
+     "evidence": {
+      "ctrl_rows": 1251,
+      "checkpoints": 3,
+      "telemetry_rows": 125,
+      "ctrl_first": 500,
+      "ctrl_last": 1750
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       500,
+       1751
+      ],
+      "compared_telemetry_rows": 125
+     }
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 8,
+      "seconds": 0.016,
+      "batcher": 0,
+      "transport": 8
+     },
+     "last_step": 1779,
+     "last_per_type": {
+      "CONTROL_INPUT": 1779,
+      "TELEMETRY": 1780,
+      "STATE_CHECKPOINT": 1500,
+      "RUN_STATUS": 1551
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 4.337734000728233,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 500,
+      "sim_time": 1.0
+     },
+     "trigger_step": 1750,
+     "actual_pre_s": 2.5,
+     "actual_post_s": 0.058,
+     "post_complete": false,
+     "missing_items": [
+      "post_event_evidence: 29 of 500 steps recorded"
+     ],
+     "evidence": {
+      "ctrl_rows": 1280,
+      "checkpoints": 3,
+      "telemetry_rows": 129,
+      "ctrl_first": 500,
+      "ctrl_last": 1779
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       500,
+       1780
+      ],
+      "compared_telemetry_rows": 129
+     }
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 1750,
+     "last_per_type": {
+      "CONTROL_INPUT": 1750,
+      "TELEMETRY": 1750,
+      "STATE_CHECKPOINT": 1500,
+      "RUN_STATUS": 1501
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 5.941303999861702,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 500,
+      "sim_time": 1.0
+     },
+     "trigger_step": 1750,
+     "actual_pre_s": 2.5,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [
+      "post_event_evidence: 0 of 500 steps recorded"
+     ],
+     "evidence": {
+      "ctrl_rows": 1251,
+      "checkpoints": 3,
+      "telemetry_rows": 126,
+      "ctrl_first": 500,
+      "ctrl_last": 1750
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       500,
+       1751
+      ],
+      "compared_telemetry_rows": 126
+     }
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 1752,
+     "last_per_type": {
+      "CONTROL_INPUT": 1752,
+      "TELEMETRY": 1710,
+      "STATE_CHECKPOINT": 1500,
+      "RUN_STATUS": 0
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 5.520629998500226,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 500,
+      "sim_time": 1.0
+     },
+     "trigger_step": 1750,
+     "actual_pre_s": 2.5,
+     "actual_post_s": 0.004,
+     "post_complete": false,
+     "missing_items": [
+      "post_event_evidence: 2 of 500 steps recorded"
+     ],
+     "evidence": {
+      "ctrl_rows": 1253,
+      "checkpoints": 3,
+      "telemetry_rows": 122,
+      "ctrl_first": 500,
+      "ctrl_last": 1752
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       500,
+       1753
+      ],
+      "compared_telemetry_rows": 122
+     }
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 1,
+      "seconds": 0.002,
+      "batcher": 0,
+      "transport": 1
+     },
+     "last_step": 1750,
+     "last_per_type": {
+      "CONTROL_INPUT": 1750,
+      "TELEMETRY": 1730,
+      "STATE_CHECKPOINT": 1500,
+      "RUN_STATUS": 0
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 3.264836999733234,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 500,
+      "sim_time": 1.0
+     },
+     "trigger_step": 1750,
+     "actual_pre_s": 2.5,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [
+      "post_event_evidence: 0 of 500 steps recorded"
+     ],
+     "evidence": {
+      "ctrl_rows": 1251,
+      "checkpoints": 3,
+      "telemetry_rows": 124,
+      "ctrl_first": 500,
+      "ctrl_last": 1750
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       500,
+       1751
+      ],
+      "compared_telemetry_rows": 124
+     }
+    }
+   ],
+   "capture": [
+    "Partial",
+    "Partial",
+    "Partial",
+    "Partial",
+    "Partial",
+    "Partial"
+   ],
+   "availability": [
+    "Available",
+    "Available",
+    "Available",
+    "Available",
+    "Available",
+    "Available"
+   ],
+   "post_recorded_steps": [
+    10,
+    0,
+    29,
+    0,
+    2,
+    0
+   ],
+   "replay": [
+    "Matched",
+    "Matched",
+    "Matched",
+    "Matched",
+    "Matched",
+    "Matched"
+   ]
+  },
+  "b_mid_post": {
+   "runs": [
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 1,
+      "seconds": 0.002,
+      "batcher": 0,
+      "transport": 1
+     },
+     "last_step": 2000,
+     "last_per_type": {
+      "CONTROL_INPUT": 2000,
+      "TELEMETRY": 2000,
+      "STATE_CHECKPOINT": 1500,
+      "RUN_STATUS": 1501
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 6.164262002130272,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 500,
+      "sim_time": 1.0
+     },
+     "trigger_step": 1750,
+     "actual_pre_s": 2.5,
+     "actual_post_s": 0.5,
+     "post_complete": false,
+     "missing_items": [
+      "post_event_evidence: 250 of 500 steps recorded"
+     ],
+     "evidence": {
+      "ctrl_rows": 1501,
+      "checkpoints": 3,
+      "telemetry_rows": 151,
+      "ctrl_first": 500,
+      "ctrl_last": 2000
+     },
+     "tail_cps_missing": [
+      2000
+     ],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       500,
+       2001
+      ],
+      "compared_telemetry_rows": 151
+     }
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 1,
+      "seconds": 0.002,
+      "batcher": 0,
+      "transport": 1
+     },
+     "last_step": 2093,
+     "last_per_type": {
+      "CONTROL_INPUT": 2093,
+      "TELEMETRY": 2090,
+      "STATE_CHECKPOINT": 2000,
+      "RUN_STATUS": 1501
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 8.397893001529155,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 500,
+      "sim_time": 1.0
+     },
+     "trigger_step": 1750,
+     "actual_pre_s": 2.5,
+     "actual_post_s": 0.686,
+     "post_complete": false,
+     "missing_items": [
+      "post_event_evidence: 343 of 500 steps recorded"
+     ],
+     "evidence": {
+      "ctrl_rows": 1594,
+      "checkpoints": 4,
+      "telemetry_rows": 160,
+      "ctrl_first": 500,
+      "ctrl_last": 2093
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       500,
+       2094
+      ],
+      "compared_telemetry_rows": 160
+     }
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 2000,
+     "last_per_type": {
+      "CONTROL_INPUT": 2000,
+      "TELEMETRY": 1990,
+      "STATE_CHECKPOINT": 1500,
+      "RUN_STATUS": 1701
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 4.327650000050198,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 500,
+      "sim_time": 1.0
+     },
+     "trigger_step": 1750,
+     "actual_pre_s": 2.5,
+     "actual_post_s": 0.5,
+     "post_complete": false,
+     "missing_items": [
+      "post_event_evidence: 250 of 500 steps recorded"
+     ],
+     "evidence": {
+      "ctrl_rows": 1501,
+      "checkpoints": 3,
+      "telemetry_rows": 150,
+      "ctrl_first": 500,
+      "ctrl_last": 2000
+     },
+     "tail_cps_missing": [
+      2000
+     ],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       500,
+       2001
+      ],
+      "compared_telemetry_rows": 150
+     }
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 2017,
+     "last_per_type": {
+      "CONTROL_INPUT": 2017,
+      "TELEMETRY": 2010,
+      "STATE_CHECKPOINT": 2000,
+      "RUN_STATUS": 1701
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 5.495453002367867,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 500,
+      "sim_time": 1.0
+     },
+     "trigger_step": 1750,
+     "actual_pre_s": 2.5,
+     "actual_post_s": 0.534,
+     "post_complete": false,
+     "missing_items": [
+      "post_event_evidence: 267 of 500 steps recorded"
+     ],
+     "evidence": {
+      "ctrl_rows": 1518,
+      "checkpoints": 4,
+      "telemetry_rows": 152,
+      "ctrl_first": 500,
+      "ctrl_last": 2017
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       500,
+       2018
+      ],
+      "compared_telemetry_rows": 152
+     }
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 2005,
+     "last_per_type": {
+      "CONTROL_INPUT": 2005,
+      "TELEMETRY": 2000,
+      "STATE_CHECKPOINT": 2000,
+      "RUN_STATUS": 0
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 4.207490001135739,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 500,
+      "sim_time": 1.0
+     },
+     "trigger_step": 1750,
+     "actual_pre_s": 2.5,
+     "actual_post_s": 0.51,
+     "post_complete": false,
+     "missing_items": [
+      "post_event_evidence: 255 of 500 steps recorded"
+     ],
+     "evidence": {
+      "ctrl_rows": 1506,
+      "checkpoints": 4,
+      "telemetry_rows": 151,
+      "ctrl_first": 500,
+      "ctrl_last": 2005
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       500,
+       2006
+      ],
+      "compared_telemetry_rows": 151
+     }
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 2003,
+     "last_per_type": {
+      "CONTROL_INPUT": 2003,
+      "TELEMETRY": 2000,
+      "STATE_CHECKPOINT": 2000,
+      "RUN_STATUS": 0
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 4.662835999624804,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 500,
+      "sim_time": 1.0
+     },
+     "trigger_step": 1750,
+     "actual_pre_s": 2.5,
+     "actual_post_s": 0.506,
+     "post_complete": false,
+     "missing_items": [
+      "post_event_evidence: 253 of 500 steps recorded"
+     ],
+     "evidence": {
+      "ctrl_rows": 1504,
+      "checkpoints": 4,
+      "telemetry_rows": 151,
+      "ctrl_first": 500,
+      "ctrl_last": 2003
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       500,
+       2004
+      ],
+      "compared_telemetry_rows": 151
+     }
+    }
+   ],
+   "capture": [
+    "Partial",
+    "Partial",
+    "Partial",
+    "Partial",
+    "Partial",
+    "Partial"
+   ],
+   "availability": [
+    "Available",
+    "Available",
+    "Available",
+    "Available",
+    "Available",
+    "Available"
+   ],
+   "post_recorded_steps": [
+    250,
+    343,
+    250,
+    267,
+    255,
+    253
+   ],
+   "replay": [
+    "Matched",
+    "Matched",
+    "Matched",
+    "Matched",
+    "Matched",
+    "Matched"
+   ]
+  },
+  "c_before_window_end": {
+   "runs": [
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 1,
+      "seconds": 0.002,
+      "batcher": 0,
+      "transport": 1
+     },
+     "last_step": 2200,
+     "last_per_type": {
+      "CONTROL_INPUT": 2200,
+      "TELEMETRY": 2200,
+      "STATE_CHECKPOINT": 2000,
+      "RUN_STATUS": 1651
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 7.844079002097715,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 500,
+      "sim_time": 1.0
+     },
+     "trigger_step": 1750,
+     "actual_pre_s": 2.5,
+     "actual_post_s": 0.9,
+     "post_complete": false,
+     "missing_items": [
+      "post_event_evidence: 450 of 500 steps recorded"
+     ],
+     "evidence": {
+      "ctrl_rows": 1701,
+      "checkpoints": 4,
+      "telemetry_rows": 171,
+      "ctrl_first": 500,
+      "ctrl_last": 2200
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       500,
+       2201
+      ],
+      "compared_telemetry_rows": 171
+     }
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 2211,
+     "last_per_type": {
+      "CONTROL_INPUT": 2211,
+      "TELEMETRY": 2190,
+      "STATE_CHECKPOINT": 2000,
+      "RUN_STATUS": 1751
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 6.983842002227902,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 500,
+      "sim_time": 1.0
+     },
+     "trigger_step": 1750,
+     "actual_pre_s": 2.5,
+     "actual_post_s": 0.922,
+     "post_complete": false,
+     "missing_items": [
+      "post_event_evidence: 461 of 500 steps recorded"
+     ],
+     "evidence": {
+      "ctrl_rows": 1712,
+      "checkpoints": 4,
+      "telemetry_rows": 170,
+      "ctrl_first": 500,
+      "ctrl_last": 2211
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       500,
+       2212
+      ],
+      "compared_telemetry_rows": 170
+     }
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 2204,
+     "last_per_type": {
+      "CONTROL_INPUT": 2204,
+      "TELEMETRY": 2200,
+      "STATE_CHECKPOINT": 2000,
+      "RUN_STATUS": 1451
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 7.347348000621423,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 500,
+      "sim_time": 1.0
+     },
+     "trigger_step": 1750,
+     "actual_pre_s": 2.5,
+     "actual_post_s": 0.908,
+     "post_complete": false,
+     "missing_items": [
+      "post_event_evidence: 454 of 500 steps recorded"
+     ],
+     "evidence": {
+      "ctrl_rows": 1705,
+      "checkpoints": 4,
+      "telemetry_rows": 171,
+      "ctrl_first": 500,
+      "ctrl_last": 2204
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       500,
+       2205
+      ],
+      "compared_telemetry_rows": 171
+     }
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 1,
+      "seconds": 0.002,
+      "batcher": 0,
+      "transport": 1
+     },
+     "last_step": 2206,
+     "last_per_type": {
+      "CONTROL_INPUT": 2206,
+      "TELEMETRY": 2200,
+      "STATE_CHECKPOINT": 2000,
+      "RUN_STATUS": 2151
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 3.397830001631519,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 500,
+      "sim_time": 1.0
+     },
+     "trigger_step": 1750,
+     "actual_pre_s": 2.5,
+     "actual_post_s": 0.912,
+     "post_complete": false,
+     "missing_items": [
+      "post_event_evidence: 456 of 500 steps recorded"
+     ],
+     "evidence": {
+      "ctrl_rows": 1707,
+      "checkpoints": 4,
+      "telemetry_rows": 171,
+      "ctrl_first": 500,
+      "ctrl_last": 2206
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       500,
+       2207
+      ],
+      "compared_telemetry_rows": 171
+     }
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 2206,
+     "last_per_type": {
+      "CONTROL_INPUT": 2206,
+      "TELEMETRY": 2200,
+      "STATE_CHECKPOINT": 2000,
+      "RUN_STATUS": 0
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 4.342784002801636,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 500,
+      "sim_time": 1.0
+     },
+     "trigger_step": 1750,
+     "actual_pre_s": 2.5,
+     "actual_post_s": 0.912,
+     "post_complete": false,
+     "missing_items": [
+      "post_event_evidence: 456 of 500 steps recorded"
+     ],
+     "evidence": {
+      "ctrl_rows": 1707,
+      "checkpoints": 4,
+      "telemetry_rows": 171,
+      "ctrl_first": 500,
+      "ctrl_last": 2206
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       500,
+       2207
+      ],
+      "compared_telemetry_rows": 171
+     }
+    },
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 2,
+      "seconds": 0.004,
+      "batcher": 0,
+      "transport": 2
+     },
+     "last_step": 2200,
+     "last_per_type": {
+      "CONTROL_INPUT": 2200,
+      "TELEMETRY": 2200,
+      "STATE_CHECKPOINT": 2000,
+      "RUN_STATUS": 0
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 11.214783997274935,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 500,
+      "sim_time": 1.0
+     },
+     "trigger_step": 1750,
+     "actual_pre_s": 2.5,
+     "actual_post_s": 0.9,
+     "post_complete": false,
+     "missing_items": [
+      "post_event_evidence: 450 of 500 steps recorded"
+     ],
+     "evidence": {
+      "ctrl_rows": 1701,
+      "checkpoints": 4,
+      "telemetry_rows": 171,
+      "ctrl_first": 500,
+      "ctrl_last": 2200
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       500,
+       2201
+      ],
+      "compared_telemetry_rows": 171
+     }
+    }
+   ],
+   "capture": [
+    "Partial",
+    "Partial",
+    "Partial",
+    "Partial",
+    "Partial",
+    "Partial"
+   ],
+   "availability": [
+    "Available",
+    "Available",
+    "Available",
+    "Available",
+    "Available",
+    "Available"
+   ],
+   "post_recorded_steps": [
+    450,
+    461,
+    454,
+    456,
+    456,
+    450
+   ],
+   "replay": [
+    "Matched",
+    "Matched",
+    "Matched",
+    "Matched",
+    "Matched",
+    "Matched"
+   ]
+  },
+  "a_det_T+5": {
+   "runs": [
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 1754,
+     "last_per_type": {
+      "CONTROL_INPUT": 1754,
+      "TELEMETRY": 1750,
+      "STATE_CHECKPOINT": 1500,
+      "RUN_STATUS": 0
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 500,
+      "sim_time": 1.0
+     },
+     "trigger_step": 1750,
+     "actual_pre_s": 2.5,
+     "actual_post_s": 0.008,
+     "post_complete": false,
+     "missing_items": [
+      "post_event_evidence: 4 of 500 steps recorded"
+     ],
+     "evidence": {
+      "ctrl_rows": 1255,
+      "checkpoints": 3,
+      "telemetry_rows": 126,
+      "ctrl_first": 500,
+      "ctrl_last": 1754
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       500,
+       1755
+      ],
+      "compared_telemetry_rows": 126
+     }
+    }
+   ]
+  },
+  "b_det_T+250": {
+   "runs": [
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 1999,
+     "last_per_type": {
+      "CONTROL_INPUT": 1999,
+      "TELEMETRY": 1990,
+      "STATE_CHECKPOINT": 1500,
+      "RUN_STATUS": 0
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 500,
+      "sim_time": 1.0
+     },
+     "trigger_step": 1750,
+     "actual_pre_s": 2.5,
+     "actual_post_s": 0.498,
+     "post_complete": false,
+     "missing_items": [
+      "post_event_evidence: 249 of 500 steps recorded"
+     ],
+     "evidence": {
+      "ctrl_rows": 1500,
+      "checkpoints": 3,
+      "telemetry_rows": 150,
+      "ctrl_first": 500,
+      "ctrl_last": 1999
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       500,
+       2000
+      ],
+      "compared_telemetry_rows": 150
+     }
+    }
+   ]
+  },
+  "c_det_T+490": {
+   "runs": [
+    {
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 2239,
+     "last_per_type": {
+      "CONTROL_INPUT": 2239,
+      "TELEMETRY": 2230,
+      "STATE_CHECKPOINT": 2000,
+      "RUN_STATUS": 0
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 500,
+      "sim_time": 1.0
+     },
+     "trigger_step": 1750,
+     "actual_pre_s": 2.5,
+     "actual_post_s": 0.978,
+     "post_complete": false,
+     "missing_items": [
+      "post_event_evidence: 489 of 500 steps recorded"
+     ],
+     "evidence": {
+      "ctrl_rows": 1740,
+      "checkpoints": 4,
+      "telemetry_rows": 174,
+      "ctrl_first": 500,
+      "ctrl_last": 2239
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       500,
+       2240
+      ],
+      "compared_telemetry_rows": 174
+     }
+    }
+   ]
+  }
+ },
+ "capture_real_20s_10s": {
+  "a_after_trigger": {
+   "exit_code": -9,
+   "signal": "SIGKILL",
+   "exit_msg": false,
+   "detected_by": "process_exit",
+   "tail": {
+    "rows": 0,
+    "seconds": 0.0,
+    "batcher": 0,
+    "transport": 0
+   },
+   "last_step": 15009,
+   "last_per_type": {
+    "CONTROL_INPUT": 15009,
+    "TELEMETRY": 15000,
+    "STATE_CHECKPOINT": 15000,
+    "RUN_STATUS": 12251
+   },
+   "gaps": [],
+   "anomalies": 0,
+   "capture": "Partial",
+   "replay_availability": "Available",
+   "reasons": [],
+   "kill_to_exit_ms": 3.534486997523345,
+   "hb_to_exit_ms": null,
+   "start_cp": {
+    "step": 5000,
+    "sim_time": 10.0
+   },
+   "trigger_step": 15000,
+   "actual_pre_s": 20.0,
+   "actual_post_s": 0.018000000000000002,
+   "post_complete": false,
+   "missing_items": [
+    "post_event_evidence: 9 of 5000 steps recorded"
+   ],
+   "evidence": {
+    "ctrl_rows": 10010,
+    "checkpoints": 21,
+    "telemetry_rows": 1001,
+    "ctrl_first": 5000,
+    "ctrl_last": 15009
+   },
+   "tail_cps_missing": [],
+   "replay": {
+    "status": "Matched",
+    "reason": null,
+    "replayed_steps": [
+     5000,
+     15010
+    ],
+    "compared_telemetry_rows": 1001
+   }
+  },
+  "b_mid_post": {
+   "exit_code": -9,
+   "signal": "SIGKILL",
+   "exit_msg": false,
+   "detected_by": "process_exit",
+   "tail": {
+    "rows": 0,
+    "seconds": 0.0,
+    "batcher": 0,
+    "transport": 0
+   },
+   "last_step": 17530,
+   "last_per_type": {
+    "CONTROL_INPUT": 17530,
+    "TELEMETRY": 17530,
+    "STATE_CHECKPOINT": 17500,
+    "RUN_STATUS": 17051
+   },
+   "gaps": [],
+   "anomalies": 0,
+   "capture": "Partial",
+   "replay_availability": "Available",
+   "reasons": [],
+   "kill_to_exit_ms": 4.89707200176781,
+   "hb_to_exit_ms": null,
+   "start_cp": {
+    "step": 5000,
+    "sim_time": 10.0
+   },
+   "trigger_step": 15000,
+   "actual_pre_s": 20.0,
+   "actual_post_s": 5.0600000000000005,
+   "post_complete": false,
+   "missing_items": [
+    "post_event_evidence: 2530 of 5000 steps recorded"
+   ],
+   "evidence": {
+    "ctrl_rows": 12531,
+    "checkpoints": 26,
+    "telemetry_rows": 1254,
+    "ctrl_first": 5000,
+    "ctrl_last": 17530
+   },
+   "tail_cps_missing": [],
+   "replay": {
+    "status": "Matched",
+    "reason": null,
+    "replayed_steps": [
+     5000,
+     17531
+    ],
+    "compared_telemetry_rows": 1254
+   }
+  },
+  "c_before_window_end": {
+   "exit_code": -9,
+   "signal": "SIGKILL",
+   "exit_msg": false,
+   "detected_by": "process_exit",
+   "tail": {
+    "rows": 0,
+    "seconds": 0.0,
+    "batcher": 0,
+    "transport": 0
+   },
+   "last_step": 19902,
+   "last_per_type": {
+    "CONTROL_INPUT": 19902,
+    "TELEMETRY": 19850,
+    "STATE_CHECKPOINT": 19500,
+    "RUN_STATUS": 17851
+   },
+   "gaps": [],
+   "anomalies": 0,
+   "capture": "Partial",
+   "replay_availability": "Available",
+   "reasons": [],
+   "kill_to_exit_ms": 3.486888002953492,
+   "hb_to_exit_ms": null,
+   "start_cp": {
+    "step": 5000,
+    "sim_time": 10.0
+   },
+   "trigger_step": 15000,
+   "actual_pre_s": 20.0,
+   "actual_post_s": 9.804,
+   "post_complete": false,
+   "missing_items": [
+    "post_event_evidence: 4902 of 5000 steps recorded"
+   ],
+   "evidence": {
+    "ctrl_rows": 14903,
+    "checkpoints": 30,
+    "telemetry_rows": 1486,
+    "ctrl_first": 5000,
+    "ctrl_last": 19902
+   },
+   "tail_cps_missing": [],
+   "replay": {
+    "status": "Matched",
+    "reason": null,
+    "replayed_steps": [
+     5000,
+     19903
+    ],
+    "compared_telemetry_rows": 1486
+   }
+  }
+ },
+ "load_after_capture": "5.04 4.33 3.36 1/1025 64631",
+ "edge": {
+  "crash_before_first_checkpoint": {
+   "exit_code": 3,
+   "signal": null,
+   "exit_msg": false,
+   "detected_by": "process_exit",
+   "tail": {
+    "rows": 0,
+    "seconds": 0.0,
+    "batcher": 0,
+    "transport": 0
+   },
+   "last_step": -1,
+   "last_per_type": {
+    "CONTROL_INPUT": null,
+    "TELEMETRY": null,
+    "STATE_CHECKPOINT": null,
+    "RUN_STATUS": 0
+   },
+   "gaps": [],
+   "anomalies": 0,
+   "capture": "Partial",
+   "replay_availability": "Unavailable",
+   "reasons": [
+    "Replay_Start_Checkpoint missing: no checkpoint at or before trigger minus the pre-event window (step 0 checkpoint if the run is younger)",
+    "no control rows received from the Replay_Start_Checkpoint onward"
+   ],
+   "kill_to_exit_ms": null,
+   "hb_to_exit_ms": null,
+   "start_cp": null,
+   "trigger_step": null,
+   "actual_pre_s": null,
+   "actual_post_s": 0.0,
+   "post_complete": false,
+   "missing_items": [
+    "control_history",
+    "replay_start_checkpoint"
+   ],
+   "evidence": {
+    "ctrl_rows": 0,
+    "checkpoints": 0,
+    "telemetry_rows": 0,
+    "ctrl_first": null,
+    "ctrl_last": null
+   },
+   "tail_cps_missing": [],
+   "replay": {
+    "status": "Replay unavailable",
+    "reason": "replay declined, Replay_Availability Unavailable: Replay_Start_Checkpoint missing: no checkpoint at or before trigger minus the pre-event window (step 0 checkpoint if the run is younger); no control rows received from the Replay_Start_Checkpoint onward",
+    "replayed_steps": null,
+    "compared_telemetry_rows": null
+   }
+  },
+  "crash_at_step_1_os_exit": {
+   "runs": [
+    {
+     "exit_code": 3,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 0,
+     "last_per_type": {
+      "CONTROL_INPUT": 0,
+      "TELEMETRY": 0,
+      "STATE_CHECKPOINT": 0,
+      "RUN_STATUS": 0
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 0,
+      "sim_time": 0.0
+     },
+     "trigger_step": 0,
+     "actual_pre_s": 0.0,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1,
+      "checkpoints": 1,
+      "telemetry_rows": 1,
+      "ctrl_first": 0,
+      "ctrl_last": 0
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       0,
+       1
+      ],
+      "compared_telemetry_rows": 1
+     }
+    },
+    {
+     "exit_code": 3,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 0,
+     "last_per_type": {
+      "CONTROL_INPUT": 0,
+      "TELEMETRY": 0,
+      "STATE_CHECKPOINT": 0,
+      "RUN_STATUS": 0
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 0,
+      "sim_time": 0.0
+     },
+     "trigger_step": 0,
+     "actual_pre_s": 0.0,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1,
+      "checkpoints": 1,
+      "telemetry_rows": 1,
+      "ctrl_first": 0,
+      "ctrl_last": 0
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       0,
+       1
+      ],
+      "compared_telemetry_rows": 1
+     }
+    },
+    {
+     "exit_code": 3,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 0,
+     "last_per_type": {
+      "CONTROL_INPUT": 0,
+      "TELEMETRY": 0,
+      "STATE_CHECKPOINT": 0,
+      "RUN_STATUS": 0
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 0,
+      "sim_time": 0.0
+     },
+     "trigger_step": 0,
+     "actual_pre_s": 0.0,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1,
+      "checkpoints": 1,
+      "telemetry_rows": 1,
+      "ctrl_first": 0,
+      "ctrl_last": 0
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       0,
+       1
+      ],
+      "compared_telemetry_rows": 1
+     }
+    },
+    {
+     "exit_code": 3,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 0,
+     "last_per_type": {
+      "CONTROL_INPUT": 0,
+      "TELEMETRY": 0,
+      "STATE_CHECKPOINT": 0,
+      "RUN_STATUS": 0
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 0,
+      "sim_time": 0.0
+     },
+     "trigger_step": 0,
+     "actual_pre_s": 0.0,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1,
+      "checkpoints": 1,
+      "telemetry_rows": 1,
+      "ctrl_first": 0,
+      "ctrl_last": 0
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       0,
+       1
+      ],
+      "compared_telemetry_rows": 1
+     }
+    },
+    {
+     "exit_code": 3,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 1,
+      "seconds": 0.002,
+      "batcher": 0,
+      "transport": 1
+     },
+     "last_step": -1,
+     "last_per_type": {
+      "CONTROL_INPUT": null,
+      "TELEMETRY": 0,
+      "STATE_CHECKPOINT": 0,
+      "RUN_STATUS": 0
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Unavailable",
+     "reasons": [
+      "Replay_Start_Checkpoint missing: no checkpoint at or before trigger minus the pre-event window (step 0 checkpoint if the run is younger)",
+      "no control rows received from the Replay_Start_Checkpoint onward"
+     ],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": null,
+     "trigger_step": null,
+     "actual_pre_s": null,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [
+      "control_history",
+      "replay_start_checkpoint"
+     ],
+     "evidence": {
+      "ctrl_rows": 0,
+      "checkpoints": 1,
+      "telemetry_rows": 1,
+      "ctrl_first": null,
+      "ctrl_last": null
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Replay unavailable",
+      "reason": "replay declined, Replay_Availability Unavailable: Replay_Start_Checkpoint missing: no checkpoint at or before trigger minus the pre-event window (step 0 checkpoint if the run is younger); no control rows received from the Replay_Start_Checkpoint onward",
+      "replayed_steps": null,
+      "compared_telemetry_rows": null
+     }
+    },
+    {
+     "exit_code": 3,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 0,
+     "last_per_type": {
+      "CONTROL_INPUT": 0,
+      "TELEMETRY": 0,
+      "STATE_CHECKPOINT": 0,
+      "RUN_STATUS": 0
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 0,
+      "sim_time": 0.0
+     },
+     "trigger_step": 0,
+     "actual_pre_s": 0.0,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1,
+      "checkpoints": 1,
+      "telemetry_rows": 1,
+      "ctrl_first": 0,
+      "ctrl_last": 0
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       0,
+       1
+      ],
+      "compared_telemetry_rows": 1
+     }
+    }
+   ]
+  },
+  "crash_right_after_checkpoint_500_os_exit": {
+   "runs": [
+    {
+     "exit_code": 3,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 499,
+     "last_per_type": {
+      "CONTROL_INPUT": 499,
+      "TELEMETRY": 490,
+      "STATE_CHECKPOINT": 0,
+      "RUN_STATUS": 0
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 0,
+      "sim_time": 0.0
+     },
+     "trigger_step": 499,
+     "actual_pre_s": 0.998,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 500,
+      "checkpoints": 1,
+      "telemetry_rows": 50,
+      "ctrl_first": 0,
+      "ctrl_last": 499
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       0,
+       500
+      ],
+      "compared_telemetry_rows": 50
+     }
+    },
+    {
+     "exit_code": 3,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 16,
+      "seconds": 0.032,
+      "batcher": 0,
+      "transport": 16
+     },
+     "last_step": 483,
+     "last_per_type": {
+      "CONTROL_INPUT": 483,
+      "TELEMETRY": 480,
+      "STATE_CHECKPOINT": 0,
+      "RUN_STATUS": 0
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 0,
+      "sim_time": 0.0
+     },
+     "trigger_step": 483,
+     "actual_pre_s": 0.966,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 484,
+      "checkpoints": 1,
+      "telemetry_rows": 49,
+      "ctrl_first": 0,
+      "ctrl_last": 483
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       0,
+       484
+      ],
+      "compared_telemetry_rows": 49
+     }
+    },
+    {
+     "exit_code": 3,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 499,
+     "last_per_type": {
+      "CONTROL_INPUT": 499,
+      "TELEMETRY": 490,
+      "STATE_CHECKPOINT": 0,
+      "RUN_STATUS": 0
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 0,
+      "sim_time": 0.0
+     },
+     "trigger_step": 499,
+     "actual_pre_s": 0.998,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 500,
+      "checkpoints": 1,
+      "telemetry_rows": 50,
+      "ctrl_first": 0,
+      "ctrl_last": 499
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       0,
+       500
+      ],
+      "compared_telemetry_rows": 50
+     }
+    },
+    {
+     "exit_code": 3,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 499,
+     "last_per_type": {
+      "CONTROL_INPUT": 499,
+      "TELEMETRY": 490,
+      "STATE_CHECKPOINT": 0,
+      "RUN_STATUS": 0
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 0,
+      "sim_time": 0.0
+     },
+     "trigger_step": 499,
+     "actual_pre_s": 0.998,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 500,
+      "checkpoints": 1,
+      "telemetry_rows": 50,
+      "ctrl_first": 0,
+      "ctrl_last": 499
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       0,
+       500
+      ],
+      "compared_telemetry_rows": 50
+     }
+    },
+    {
+     "exit_code": 3,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 499,
+     "last_per_type": {
+      "CONTROL_INPUT": 499,
+      "TELEMETRY": 480,
+      "STATE_CHECKPOINT": 0,
+      "RUN_STATUS": 0
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 0,
+      "sim_time": 0.0
+     },
+     "trigger_step": 499,
+     "actual_pre_s": 0.998,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 500,
+      "checkpoints": 1,
+      "telemetry_rows": 49,
+      "ctrl_first": 0,
+      "ctrl_last": 499
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       0,
+       500
+      ],
+      "compared_telemetry_rows": 49
+     }
+    },
+    {
+     "exit_code": 3,
+     "signal": null,
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 0,
+      "seconds": 0.0,
+      "batcher": 0,
+      "transport": 0
+     },
+     "last_step": 499,
+     "last_per_type": {
+      "CONTROL_INPUT": 499,
+      "TELEMETRY": 480,
+      "STATE_CHECKPOINT": 0,
+      "RUN_STATUS": 0
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": null,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 0,
+      "sim_time": 0.0
+     },
+     "trigger_step": 499,
+     "actual_pre_s": 0.998,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 500,
+      "checkpoints": 1,
+      "telemetry_rows": 49,
+      "ctrl_first": 0,
+      "ctrl_last": 499
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       0,
+       500
+      ],
+      "compared_telemetry_rows": 49
+     }
+    }
+   ],
+   "cp500_received": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  "killed_while_blocked_on_full_queue": {
+   "runs": [
+    {
+     "K": 1,
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 3777,
+      "seconds": 7.554,
+      "batcher": 1,
+      "transport": 3776
+     },
+     "last_step": 319,
+     "last_per_type": {
+      "CONTROL_INPUT": 319,
+      "TELEMETRY": 4090,
+      "STATE_CHECKPOINT": 4000,
+      "RUN_STATUS": 4096
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 10.069554999063257,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 0,
+      "sim_time": 0.0
+     },
+     "trigger_step": 319,
+     "actual_pre_s": 0.638,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 320,
+      "checkpoints": 9,
+      "telemetry_rows": 410,
+      "ctrl_first": 0,
+      "ctrl_last": 319
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       0,
+       320
+      ],
+      "compared_telemetry_rows": 33
+     }
+    },
+    {
+     "K": 1,
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 3777,
+      "seconds": 7.554,
+      "batcher": 1,
+      "transport": 3776
+     },
+     "last_step": 319,
+     "last_per_type": {
+      "CONTROL_INPUT": 319,
+      "TELEMETRY": 4090,
+      "STATE_CHECKPOINT": 4000,
+      "RUN_STATUS": 4096
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 4.584455000440357,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 0,
+      "sim_time": 0.0
+     },
+     "trigger_step": 319,
+     "actual_pre_s": 0.638,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 320,
+      "checkpoints": 9,
+      "telemetry_rows": 410,
+      "ctrl_first": 0,
+      "ctrl_last": 319
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       0,
+       320
+      ],
+      "compared_telemetry_rows": 33
+     }
+    },
+    {
+     "K": 1,
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 3777,
+      "seconds": 7.554,
+      "batcher": 1,
+      "transport": 3776
+     },
+     "last_step": 319,
+     "last_per_type": {
+      "CONTROL_INPUT": 319,
+      "TELEMETRY": 4090,
+      "STATE_CHECKPOINT": 4000,
+      "RUN_STATUS": 4096
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 7.517420999647584,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 0,
+      "sim_time": 0.0
+     },
+     "trigger_step": 319,
+     "actual_pre_s": 0.638,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 320,
+      "checkpoints": 9,
+      "telemetry_rows": 410,
+      "ctrl_first": 0,
+      "ctrl_last": 319
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       0,
+       320
+      ],
+      "compared_telemetry_rows": 33
+     }
+    },
+    {
+     "K": 1,
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 3777,
+      "seconds": 7.554,
+      "batcher": 1,
+      "transport": 3776
+     },
+     "last_step": 319,
+     "last_per_type": {
+      "CONTROL_INPUT": 319,
+      "TELEMETRY": 4090,
+      "STATE_CHECKPOINT": 4000,
+      "RUN_STATUS": 4096
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 6.714324001222849,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 0,
+      "sim_time": 0.0
+     },
+     "trigger_step": 319,
+     "actual_pre_s": 0.638,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 320,
+      "checkpoints": 9,
+      "telemetry_rows": 410,
+      "ctrl_first": 0,
+      "ctrl_last": 319
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       0,
+       320
+      ],
+      "compared_telemetry_rows": 33
+     }
+    },
+    {
+     "K": 1,
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 3777,
+      "seconds": 7.554,
+      "batcher": 1,
+      "transport": 3776
+     },
+     "last_step": 319,
+     "last_per_type": {
+      "CONTROL_INPUT": 319,
+      "TELEMETRY": 4090,
+      "STATE_CHECKPOINT": 4000,
+      "RUN_STATUS": 4096
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 6.230269998923177,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 0,
+      "sim_time": 0.0
+     },
+     "trigger_step": 319,
+     "actual_pre_s": 0.638,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 320,
+      "checkpoints": 9,
+      "telemetry_rows": 410,
+      "ctrl_first": 0,
+      "ctrl_last": 319
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       0,
+       320
+      ],
+      "compared_telemetry_rows": 33
+     }
+    },
+    {
+     "K": 1,
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 3777,
+      "seconds": 7.554,
+      "batcher": 1,
+      "transport": 3776
+     },
+     "last_step": 319,
+     "last_per_type": {
+      "CONTROL_INPUT": 319,
+      "TELEMETRY": 4090,
+      "STATE_CHECKPOINT": 4000,
+      "RUN_STATUS": 4096
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 4.045790999953169,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 0,
+      "sim_time": 0.0
+     },
+     "trigger_step": 319,
+     "actual_pre_s": 0.638,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 320,
+      "checkpoints": 9,
+      "telemetry_rows": 410,
+      "ctrl_first": 0,
+      "ctrl_last": 319
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       0,
+       320
+      ],
+      "compared_telemetry_rows": 33
+     }
+    },
+    {
+     "K": 10,
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 39690,
+      "seconds": 79.38,
+      "batcher": 10,
+      "transport": 39680
+     },
+     "last_step": 1279,
+     "last_per_type": {
+      "CONTROL_INPUT": 1279,
+      "TELEMETRY": 40960,
+      "STATE_CHECKPOINT": 40500,
+      "RUN_STATUS": 40960
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 7.761548000416951,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 0,
+      "sim_time": 0.0
+     },
+     "trigger_step": 1279,
+     "actual_pre_s": 2.5580000000000003,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1280,
+      "checkpoints": 82,
+      "telemetry_rows": 4097,
+      "ctrl_first": 0,
+      "ctrl_last": 1279
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       0,
+       1280
+      ],
+      "compared_telemetry_rows": 129
+     }
+    },
+    {
+     "K": 10,
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 39690,
+      "seconds": 79.38,
+      "batcher": 10,
+      "transport": 39680
+     },
+     "last_step": 1279,
+     "last_per_type": {
+      "CONTROL_INPUT": 1279,
+      "TELEMETRY": 40960,
+      "STATE_CHECKPOINT": 40500,
+      "RUN_STATUS": 40960
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 8.10330099920975,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 0,
+      "sim_time": 0.0
+     },
+     "trigger_step": 1279,
+     "actual_pre_s": 2.5580000000000003,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1280,
+      "checkpoints": 82,
+      "telemetry_rows": 4097,
+      "ctrl_first": 0,
+      "ctrl_last": 1279
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       0,
+       1280
+      ],
+      "compared_telemetry_rows": 129
+     }
+    },
+    {
+     "K": 10,
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 39690,
+      "seconds": 79.38,
+      "batcher": 10,
+      "transport": 39680
+     },
+     "last_step": 1279,
+     "last_per_type": {
+      "CONTROL_INPUT": 1279,
+      "TELEMETRY": 40960,
+      "STATE_CHECKPOINT": 40500,
+      "RUN_STATUS": 40960
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 5.120179001096403,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 0,
+      "sim_time": 0.0
+     },
+     "trigger_step": 1279,
+     "actual_pre_s": 2.5580000000000003,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1280,
+      "checkpoints": 82,
+      "telemetry_rows": 4097,
+      "ctrl_first": 0,
+      "ctrl_last": 1279
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       0,
+       1280
+      ],
+      "compared_telemetry_rows": 129
+     }
+    },
+    {
+     "K": 10,
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 39690,
+      "seconds": 79.38,
+      "batcher": 10,
+      "transport": 39680
+     },
+     "last_step": 1279,
+     "last_per_type": {
+      "CONTROL_INPUT": 1279,
+      "TELEMETRY": 40960,
+      "STATE_CHECKPOINT": 40500,
+      "RUN_STATUS": 40960
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 7.205694000731455,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 0,
+      "sim_time": 0.0
+     },
+     "trigger_step": 1279,
+     "actual_pre_s": 2.5580000000000003,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1280,
+      "checkpoints": 82,
+      "telemetry_rows": 4097,
+      "ctrl_first": 0,
+      "ctrl_last": 1279
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       0,
+       1280
+      ],
+      "compared_telemetry_rows": 129
+     }
+    },
+    {
+     "K": 10,
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 39690,
+      "seconds": 79.38,
+      "batcher": 10,
+      "transport": 39680
+     },
+     "last_step": 1279,
+     "last_per_type": {
+      "CONTROL_INPUT": 1279,
+      "TELEMETRY": 40960,
+      "STATE_CHECKPOINT": 40500,
+      "RUN_STATUS": 40960
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 3.777133002586197,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 0,
+      "sim_time": 0.0
+     },
+     "trigger_step": 1279,
+     "actual_pre_s": 2.5580000000000003,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1280,
+      "checkpoints": 82,
+      "telemetry_rows": 4097,
+      "ctrl_first": 0,
+      "ctrl_last": 1279
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       0,
+       1280
+      ],
+      "compared_telemetry_rows": 129
+     }
+    },
+    {
+     "K": 10,
+     "exit_code": -9,
+     "signal": "SIGKILL",
+     "exit_msg": false,
+     "detected_by": "process_exit",
+     "tail": {
+      "rows": 39690,
+      "seconds": 79.38,
+      "batcher": 10,
+      "transport": 39680
+     },
+     "last_step": 1279,
+     "last_per_type": {
+      "CONTROL_INPUT": 1279,
+      "TELEMETRY": 40960,
+      "STATE_CHECKPOINT": 40500,
+      "RUN_STATUS": 40960
+     },
+     "gaps": [],
+     "anomalies": 0,
+     "capture": "Partial",
+     "replay_availability": "Available",
+     "reasons": [],
+     "kill_to_exit_ms": 3.6415729991858825,
+     "hb_to_exit_ms": null,
+     "start_cp": {
+      "step": 0,
+      "sim_time": 0.0
+     },
+     "trigger_step": 1279,
+     "actual_pre_s": 2.5580000000000003,
+     "actual_post_s": 0.0,
+     "post_complete": false,
+     "missing_items": [],
+     "evidence": {
+      "ctrl_rows": 1280,
+      "checkpoints": 82,
+      "telemetry_rows": 4097,
+      "ctrl_first": 0,
+      "ctrl_last": 1279
+     },
+     "tail_cps_missing": [],
+     "replay": {
+      "status": "Matched",
+      "reason": null,
+      "replayed_steps": [
+       0,
+       1280
+      ],
+      "compared_telemetry_rows": 129
+     }
+    }
+   ]
+  },
+  "stale_run_messages": {
+   "discarded": 3,
+   "counted_as_accepted": {
+    "TELEMETRY": 150,
+    "STATE_CHECKPOINT": 3,
+    "CONTROL_INPUT": 1481,
+    "RUN_STATUS": 1,
+    "WORKER_EXIT": 0
+   }
+  }
+ },
+ "transports": {
+  "none": {
+   "nokill_steps_per_s": {
+    "min": 39952.37325522244,
+    "median": 41624.04410796602,
+    "max": 44915.5544458032,
+    "n": 3
+   }
+  },
+  "queue": {
+   "nokill_steps_per_s": {
+    "min": 12671.184899206935,
+    "median": 13480.796664458594,
+    "max": 14412.550571255275,
+    "n": 3
+   },
+   "nokill_tail": [
+    0,
+    0,
+    0
+   ],
+   "kill_tail_rows": {
+    "min": 0.0,
+    "median": 1.0,
+    "max": 1.0,
+    "n": 6
+   },
+   "kill_tail_s": {
+    "min": 0.0,
+    "median": 0.002,
+    "max": 0.002,
+    "n": 6
+   },
+   "kill_runs": [
+    {
+     "tail_loss_rows": 0,
+     "out_of_sequence": 0,
+     "corrupt_message": null,
+     "overwritten_rows": 0
+    },
+    {
+     "tail_loss_rows": 1,
+     "out_of_sequence": 0,
+     "corrupt_message": null,
+     "overwritten_rows": 0
+    },
+    {
+     "tail_loss_rows": 1,
+     "out_of_sequence": 0,
+     "corrupt_message": null,
+     "overwritten_rows": 0
+    },
+    {
+     "tail_loss_rows": 1,
+     "out_of_sequence": 0,
+     "corrupt_message": null,
+     "overwritten_rows": 0
+    },
+    {
+     "tail_loss_rows": 0,
+     "out_of_sequence": 0,
+     "corrupt_message": null,
+     "overwritten_rows": 0
+    },
+    {
+     "tail_loss_rows": 1,
+     "out_of_sequence": 0,
+     "corrupt_message": null,
+     "overwritten_rows": 0
+    }
+   ],
+   "held_consumer_tail_rows": {
+    "min": 3761.0,
+    "median": 3761.0,
+    "max": 3761.0,
+    "n": 3
+   },
+   "held_runs": [
+    {
+     "tail_loss_rows": 3761,
+     "overwritten_rows": 0,
+     "corrupt_message": null
+    },
+    {
+     "tail_loss_rows": 3761,
+     "overwritten_rows": 0,
+     "corrupt_message": null
+    },
+    {
+     "tail_loss_rows": 3761,
+     "overwritten_rows": 0,
+     "corrupt_message": null
+    }
+   ]
+  },
+  "pipe": {
+   "nokill_steps_per_s": {
+    "min": 10898.475338367136,
+    "median": 14616.292625566995,
+    "max": 15819.998270939832,
+    "n": 3
+   },
+   "nokill_tail": [
+    0,
+    0,
+    0
+   ],
+   "kill_tail_rows": {
+    "min": 0.0,
+    "median": 1.0,
+    "max": 1.0,
+    "n": 6
+   },
+   "kill_tail_s": {
+    "min": 0.0,
+    "median": 0.002,
+    "max": 0.002,
+    "n": 6
+   },
+   "kill_runs": [
+    {
+     "tail_loss_rows": 1,
+     "out_of_sequence": 0,
+     "corrupt_message": null,
+     "overwritten_rows": 0
+    },
+    {
+     "tail_loss_rows": 1,
+     "out_of_sequence": 0,
+     "corrupt_message": null,
+     "overwritten_rows": 0
+    },
+    {
+     "tail_loss_rows": 1,
+     "out_of_sequence": 0,
+     "corrupt_message": null,
+     "overwritten_rows": 0
+    },
+    {
+     "tail_loss_rows": 1,
+     "out_of_sequence": 0,
+     "corrupt_message": null,
+     "overwritten_rows": 0
+    },
+    {
+     "tail_loss_rows": 0,
+     "out_of_sequence": 0,
+     "corrupt_message": null,
+     "overwritten_rows": 0
+    },
+    {
+     "tail_loss_rows": 1,
+     "out_of_sequence": 0,
+     "corrupt_message": null,
+     "overwritten_rows": 0
+    }
+   ],
+   "held_consumer_tail_rows": {
+    "min": 1.0,
+    "median": 1.0,
+    "max": 1.0,
+    "n": 3
+   },
+   "held_runs": [
+    {
+     "tail_loss_rows": 1,
+     "overwritten_rows": 0,
+     "corrupt_message": null
+    },
+    {
+     "tail_loss_rows": 1,
+     "overwritten_rows": 0,
+     "corrupt_message": null
+    },
+    {
+     "tail_loss_rows": 1,
+     "overwritten_rows": 0,
+     "corrupt_message": null
+    }
+   ]
+  },
+  "shm": {
+   "nokill_steps_per_s": {
+    "min": 22957.946749671926,
+    "median": 23841.483071576167,
+    "max": 25847.554605520785,
+    "n": 3
+   },
+   "nokill_tail": [
+    0,
+    0,
+    0
+   ],
+   "kill_tail_rows": {
+    "min": 0.0,
+    "median": 0.0,
+    "max": 1.0,
+    "n": 6
+   },
+   "kill_tail_s": {
+    "min": 0.0,
+    "median": 0.0,
+    "max": 0.002,
+    "n": 6
+   },
+   "kill_runs": [
+    {
+     "tail_loss_rows": 0,
+     "out_of_sequence": 0,
+     "corrupt_message": null,
+     "overwritten_rows": 0
+    },
+    {
+     "tail_loss_rows": 1,
+     "out_of_sequence": 0,
+     "corrupt_message": null,
+     "overwritten_rows": 0
+    },
+    {
+     "tail_loss_rows": 0,
+     "out_of_sequence": 0,
+     "corrupt_message": null,
+     "overwritten_rows": 0
+    },
+    {
+     "tail_loss_rows": 0,
+     "out_of_sequence": 0,
+     "corrupt_message": null,
+     "overwritten_rows": 0
+    },
+    {
+     "tail_loss_rows": 0,
+     "out_of_sequence": 0,
+     "corrupt_message": null,
+     "overwritten_rows": 0
+    },
+    {
+     "tail_loss_rows": 0,
+     "out_of_sequence": 0,
+     "corrupt_message": null,
+     "overwritten_rows": 0
+    }
+   ],
+   "held_consumer_tail_rows": {
+    "min": 0.0,
+    "median": 0.0,
+    "max": 0.0,
+    "n": 3
+   },
+   "held_runs": [
+    {
+     "tail_loss_rows": 0,
+     "overwritten_rows": 0,
+     "corrupt_message": null
+    },
+    {
+     "tail_loss_rows": 0,
+     "overwritten_rows": 0,
+     "corrupt_message": null
+    },
+    {
+     "tail_loss_rows": 0,
+     "overwritten_rows": 0,
+     "corrupt_message": null
+    }
+   ]
+  }
+ },
+ "partial_message_probe": {
+  "message_bytes": 8000000,
+  "main_get_outcome": "BLOCKED (get() did not return within 4 s)",
+  "wall_s": 6.887968938000995
+ },
+ "finished_load": "4.88 4.34 3.47 6/1040 65715",
+ "machine_after": {
+  "MemTotal_MB": 8233.5,
+  "MemFree_MB": 652.3,
+  "MemAvailable_MB": 3324.5,
+  "SwapFree_MB": 1333.5,
+  "loadavg_1_5_15": [
+   4.88232421875,
+   4.337890625,
+   3.4658203125
+  ]
+ }
+}

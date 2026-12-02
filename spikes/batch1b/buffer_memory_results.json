@@ -1,0 +1,617 @@
+{
+  "environment": {
+    "mujoco": "3.17.0",
+    "numpy": "2.5.5",
+    "python": "3.12.3",
+    "machine": "x86_64",
+    "cpu_count": 4
+  },
+  "models": {
+    "tiny": {
+      "runs": [
+        {
+          "model": "tiny",
+          "pid": 34625,
+          "model_dims": {
+            "nbody": 4,
+            "njnt": 3,
+            "ngeom": 6,
+            "nq": 9,
+            "nv": 8,
+            "na": 0,
+            "nu": 2,
+            "state_size_floats": 60,
+            "state_bytes": 480
+          },
+          "telemetry_columns": 18,
+          "stepping_wall_s": 0.26,
+          "recording_wall_s": 1.28,
+          "buffer": {
+            "allocated_bytes": 331024,
+            "used_bytes": 329280,
+            "ctrl_bytes": 168016,
+            "telemetry_bytes": 151488,
+            "checkpoint_bytes": 11520,
+            "counts": {
+              "ctrl_rows": 10500,
+              "telemetry_rows": 1050,
+              "checkpoints": 21
+            },
+            "per_step_control_bytes": 16,
+            "telemetry_row_bytes": 144,
+            "retained_start_step": 12000,
+            "next_step": 22500,
+            "retained_pre_s": 20.998,
+            "plan_rows": 10501,
+            "limited": false
+          },
+          "hwm_reset_supported": true,
+          "capture": {
+            "frozen_pre_bytes": 329280,
+            "post_arrays_bytes": 157424,
+            "rss_before_capture_MB": 56.87296,
+            "peak_rss_freeze_MB": 57.278464,
+            "peak_rss_post_event_MB": 57.278464,
+            "rss_before_save_MB": 57.278464,
+            "peak_rss_during_save_MB": 58.007552,
+            "save_transient_over_rss_MB": 0.7290879999999973,
+            "peak_rss_capture_MB": 58.007552,
+            "disk": {
+              "npz_bytes": 495352,
+              "n_checkpoints": 31,
+              "ctrl_rows": 15500,
+              "telemetry_rows": 1550
+            },
+            "status": {
+              "capture_status": "Complete",
+              "missing_items": [],
+              "replay_availability": "Available",
+              "replay_label": "full",
+              "actual_pre_event_s": 20.998,
+              "actual_post_event_s": 10.0
+            }
+          },
+          "rss_MB": {
+            "a_idle_imports": 52.2,
+            "b_model_loaded": 55.5,
+            "c_stepping_no_recording": 56.4,
+            "d_recording_steady_state": 56.9,
+            "e1_after_freeze": 57.3,
+            "e2_after_post_event": 57.3,
+            "e3_after_save": 58.0,
+            "f_after_capture_released": 58.0
+          },
+          "machine_before": {
+            "MemTotal_MB": 8233.5,
+            "MemFree_MB": 613.9,
+            "MemAvailable_MB": 2455.7,
+            "SwapFree_MB": 1752.2,
+            "loadavg_1_5_15": [
+              2.12109375,
+              1.54736328125,
+              2.07861328125
+            ]
+          }
+        },
+        {
+          "model": "tiny",
+          "pid": 34649,
+          "model_dims": {
+            "nbody": 4,
+            "njnt": 3,
+            "ngeom": 6,
+            "nq": 9,
+            "nv": 8,
+            "na": 0,
+            "nu": 2,
+            "state_size_floats": 60,
+            "state_bytes": 480
+          },
+          "telemetry_columns": 18,
+          "stepping_wall_s": 0.32,
+          "recording_wall_s": 1.1,
+          "buffer": {
+            "allocated_bytes": 331024,
+            "used_bytes": 329280,
+            "ctrl_bytes": 168016,
+            "telemetry_bytes": 151488,
+            "checkpoint_bytes": 11520,
+            "counts": {
+              "ctrl_rows": 10500,
+              "telemetry_rows": 1050,
+              "checkpoints": 21
+            },
+            "per_step_control_bytes": 16,
+            "telemetry_row_bytes": 144,
+            "retained_start_step": 12000,
+            "next_step": 22500,
+            "retained_pre_s": 20.998,
+            "plan_rows": 10501,
+            "limited": false
+          },
+          "hwm_reset_supported": true,
+          "capture": {
+            "frozen_pre_bytes": 329280,
+            "post_arrays_bytes": 157424,
+            "rss_before_capture_MB": 56.864768,
+            "peak_rss_freeze_MB": 57.270272,
+            "peak_rss_post_event_MB": 57.270272,
+            "rss_before_save_MB": 57.270272,
+            "peak_rss_during_save_MB": 57.99936,
+            "save_transient_over_rss_MB": 0.7290880000000044,
+            "peak_rss_capture_MB": 57.99936,
+            "disk": {
+              "npz_bytes": 495352,
+              "n_checkpoints": 31,
+              "ctrl_rows": 15500,
+              "telemetry_rows": 1550
+            },
+            "status": {
+              "capture_status": "Complete",
+              "missing_items": [],
+              "replay_availability": "Available",
+              "replay_label": "full",
+              "actual_pre_event_s": 20.998,
+              "actual_post_event_s": 10.0
+            }
+          },
+          "rss_MB": {
+            "a_idle_imports": 52.2,
+            "b_model_loaded": 55.5,
+            "c_stepping_no_recording": 56.4,
+            "d_recording_steady_state": 56.9,
+            "e1_after_freeze": 57.3,
+            "e2_after_post_event": 57.3,
+            "e3_after_save": 58.0,
+            "f_after_capture_released": 58.0
+          },
+          "machine_before": {
+            "MemTotal_MB": 8233.5,
+            "MemFree_MB": 607.0,
+            "MemAvailable_MB": 2449.2,
+            "SwapFree_MB": 1752.2,
+            "loadavg_1_5_15": [
+              2.12109375,
+              1.54736328125,
+              2.07861328125
+            ]
+          }
+        },
+        {
+          "model": "tiny",
+          "pid": 34655,
+          "model_dims": {
+            "nbody": 4,
+            "njnt": 3,
+            "ngeom": 6,
+            "nq": 9,
+            "nv": 8,
+            "na": 0,
+            "nu": 2,
+            "state_size_floats": 60,
+            "state_bytes": 480
+          },
+          "telemetry_columns": 18,
+          "stepping_wall_s": 0.22,
+          "recording_wall_s": 1.05,
+          "buffer": {
+            "allocated_bytes": 331024,
+            "used_bytes": 329280,
+            "ctrl_bytes": 168016,
+            "telemetry_bytes": 151488,
+            "checkpoint_bytes": 11520,
+            "counts": {
+              "ctrl_rows": 10500,
+              "telemetry_rows": 1050,
+              "checkpoints": 21
+            },
+            "per_step_control_bytes": 16,
+            "telemetry_row_bytes": 144,
+            "retained_start_step": 12000,
+            "next_step": 22500,
+            "retained_pre_s": 20.998,
+            "plan_rows": 10501,
+            "limited": false
+          },
+          "hwm_reset_supported": true,
+          "capture": {
+            "frozen_pre_bytes": 329280,
+            "post_arrays_bytes": 157424,
+            "rss_before_capture_MB": 56.881152,
+            "peak_rss_freeze_MB": 57.286656,
+            "peak_rss_post_event_MB": 57.286656,
+            "rss_before_save_MB": 57.286656,
+            "peak_rss_during_save_MB": 58.015744,
+            "save_transient_over_rss_MB": 0.7290879999999973,
+            "peak_rss_capture_MB": 58.015744,
+            "disk": {
+              "npz_bytes": 495352,
+              "n_checkpoints": 31,
+              "ctrl_rows": 15500,
+              "telemetry_rows": 1550
+            },
+            "status": {
+              "capture_status": "Complete",
+              "missing_items": [],
+              "replay_availability": "Available",
+              "replay_label": "full",
+              "actual_pre_event_s": 20.998,
+              "actual_post_event_s": 10.0
+            }
+          },
+          "rss_MB": {
+            "a_idle_imports": 52.2,
+            "b_model_loaded": 55.5,
+            "c_stepping_no_recording": 56.4,
+            "d_recording_steady_state": 56.9,
+            "e1_after_freeze": 57.3,
+            "e2_after_post_event": 57.3,
+            "e3_after_save": 58.0,
+            "f_after_capture_released": 58.0
+          },
+          "machine_before": {
+            "MemTotal_MB": 8233.5,
+            "MemFree_MB": 594.4,
+            "MemAvailable_MB": 2437.1,
+            "SwapFree_MB": 1752.2,
+            "loadavg_1_5_15": [
+              2.111328125,
+              1.55517578125,
+              2.078125
+            ]
+          }
+        }
+      ],
+      "rss_summary": {
+        "a_idle_imports": {
+          "min": 52.2,
+          "median": 52.2,
+          "max": 52.2
+        },
+        "b_model_loaded": {
+          "min": 55.5,
+          "median": 55.5,
+          "max": 55.5
+        },
+        "c_stepping_no_recording": {
+          "min": 56.4,
+          "median": 56.4,
+          "max": 56.4
+        },
+        "d_recording_steady_state": {
+          "min": 56.9,
+          "median": 56.9,
+          "max": 56.9
+        },
+        "e1_after_freeze": {
+          "min": 57.3,
+          "median": 57.3,
+          "max": 57.3
+        },
+        "e2_after_post_event": {
+          "min": 57.3,
+          "median": 57.3,
+          "max": 57.3
+        },
+        "e3_after_save": {
+          "min": 58.0,
+          "median": 58.0,
+          "max": 58.0
+        },
+        "f_after_capture_released": {
+          "min": 58.0,
+          "median": 58.0,
+          "max": 58.0
+        },
+        "capture_peak_VmHWM": {
+          "min": 57.99936,
+          "median": 58.007552,
+          "max": 58.015744
+        }
+      }
+    },
+    "large": {
+      "runs": [
+        {
+          "model": "large",
+          "pid": 34679,
+          "model_dims": {
+            "nbody": 500,
+            "njnt": 499,
+            "ngeom": 2000,
+            "nq": 505,
+            "nv": 504,
+            "na": 0,
+            "nu": 200,
+            "state_size_floats": 5218,
+            "state_bytes": 41744
+          },
+          "telemetry_columns": 1010,
+          "stepping_wall_s": 8.98,
+          "recording_wall_s": 49.46,
+          "buffer": {
+            "allocated_bytes": 26303616,
+            "used_bytes": 26160624,
+            "ctrl_bytes": 16801600,
+            "telemetry_bytes": 8500160,
+            "checkpoint_bytes": 1001856,
+            "counts": {
+              "ctrl_rows": 10500,
+              "telemetry_rows": 1050,
+              "checkpoints": 21
+            },
+            "per_step_control_bytes": 1600,
+            "telemetry_row_bytes": 8080,
+            "retained_start_step": 12000,
+            "next_step": 22500,
+            "retained_pre_s": 20.998,
+            "plan_rows": 10501,
+            "limited": false
+          },
+          "hwm_reset_supported": true,
+          "capture": {
+            "frozen_pre_bytes": 26160624,
+            "post_arrays_bytes": 12507264,
+            "rss_before_capture_MB": 97.447936,
+            "peak_rss_freeze_MB": 122.884096,
+            "peak_rss_post_event_MB": 135.20896,
+            "rss_before_save_MB": 135.20896,
+            "peak_rss_during_save_MB": 188.973056,
+            "save_transient_over_rss_MB": 53.76409600000002,
+            "peak_rss_capture_MB": 188.973056,
+            "disk": {
+              "npz_bytes": 38627336,
+              "n_checkpoints": 31,
+              "ctrl_rows": 15500,
+              "telemetry_rows": 1550
+            },
+            "status": {
+              "capture_status": "Complete",
+              "missing_items": [],
+              "replay_availability": "Available",
+              "replay_label": "full",
+              "actual_pre_event_s": 20.998,
+              "actual_post_event_s": 10.0
+            }
+          },
+          "rss_MB": {
+            "a_idle_imports": 52.2,
+            "b_model_loaded": 66.9,
+            "c_stepping_no_recording": 70.8,
+            "d_recording_steady_state": 97.4,
+            "e1_after_freeze": 122.9,
+            "e2_after_post_event": 135.2,
+            "e3_after_save": 147.7,
+            "f_after_capture_released": 109.2
+          },
+          "machine_before": {
+            "MemTotal_MB": 8233.5,
+            "MemFree_MB": 607.3,
+            "MemAvailable_MB": 2450.5,
+            "SwapFree_MB": 1752.2,
+            "loadavg_1_5_15": [
+              2.111328125,
+              1.55517578125,
+              2.078125
+            ]
+          }
+        },
+        {
+          "model": "large",
+          "pid": 34765,
+          "model_dims": {
+            "nbody": 500,
+            "njnt": 499,
+            "ngeom": 2000,
+            "nq": 505,
+            "nv": 504,
+            "na": 0,
+            "nu": 200,
+            "state_size_floats": 5218,
+            "state_bytes": 41744
+          },
+          "telemetry_columns": 1010,
+          "stepping_wall_s": 10.24,
+          "recording_wall_s": 38.19,
+          "buffer": {
+            "allocated_bytes": 26303616,
+            "used_bytes": 26160624,
+            "ctrl_bytes": 16801600,
+            "telemetry_bytes": 8500160,
+            "checkpoint_bytes": 1001856,
+            "counts": {
+              "ctrl_rows": 10500,
+              "telemetry_rows": 1050,
+              "checkpoints": 21
+            },
+            "per_step_control_bytes": 1600,
+            "telemetry_row_bytes": 8080,
+            "retained_start_step": 12000,
+            "next_step": 22500,
+            "retained_pre_s": 20.998,
+            "plan_rows": 10501,
+            "limited": false
+          },
+          "hwm_reset_supported": true,
+          "capture": {
+            "frozen_pre_bytes": 26160624,
+            "post_arrays_bytes": 12507264,
+            "rss_before_capture_MB": 97.267712,
+            "peak_rss_freeze_MB": 122.703872,
+            "peak_rss_post_event_MB": 135.028736,
+            "rss_before_save_MB": 135.028736,
+            "peak_rss_during_save_MB": 188.928,
+            "save_transient_over_rss_MB": 53.89926399999999,
+            "peak_rss_capture_MB": 188.928,
+            "disk": {
+              "npz_bytes": 38627336,
+              "n_checkpoints": 31,
+              "ctrl_rows": 15500,
+              "telemetry_rows": 1550
+            },
+            "status": {
+              "capture_status": "Complete",
+              "missing_items": [],
+              "replay_availability": "Available",
+              "replay_label": "full",
+              "actual_pre_event_s": 20.998,
+              "actual_post_event_s": 10.0
+            }
+          },
+          "rss_MB": {
+            "a_idle_imports": 52.1,
+            "b_model_loaded": 66.7,
+            "c_stepping_no_recording": 70.7,
+            "d_recording_steady_state": 97.3,
+            "e1_after_freeze": 122.7,
+            "e2_after_post_event": 135.0,
+            "e3_after_save": 147.6,
+            "f_after_capture_released": 109.0
+          },
+          "machine_before": {
+            "MemTotal_MB": 8233.5,
+            "MemFree_MB": 429.8,
+            "MemAvailable_MB": 2269.7,
+            "SwapFree_MB": 1671.2,
+            "loadavg_1_5_15": [
+              3.9072265625,
+              2.1767578125,
+              2.25048828125
+            ]
+          }
+        },
+        {
+          "model": "large",
+          "pid": 34832,
+          "model_dims": {
+            "nbody": 500,
+            "njnt": 499,
+            "ngeom": 2000,
+            "nq": 505,
+            "nv": 504,
+            "na": 0,
+            "nu": 200,
+            "state_size_floats": 5218,
+            "state_bytes": 41744
+          },
+          "telemetry_columns": 1010,
+          "stepping_wall_s": 6.77,
+          "recording_wall_s": 46.53,
+          "buffer": {
+            "allocated_bytes": 26303616,
+            "used_bytes": 26160624,
+            "ctrl_bytes": 16801600,
+            "telemetry_bytes": 8500160,
+            "checkpoint_bytes": 1001856,
+            "counts": {
+              "ctrl_rows": 10500,
+              "telemetry_rows": 1050,
+              "checkpoints": 21
+            },
+            "per_step_control_bytes": 1600,
+            "telemetry_row_bytes": 8080,
+            "retained_start_step": 12000,
+            "next_step": 22500,
+            "retained_pre_s": 20.998,
+            "plan_rows": 10501,
+            "limited": false
+          },
+          "hwm_reset_supported": true,
+          "capture": {
+            "frozen_pre_bytes": 26160624,
+            "post_arrays_bytes": 12507264,
+            "rss_before_capture_MB": 97.394688,
+            "peak_rss_freeze_MB": 122.830848,
+            "peak_rss_post_event_MB": 135.155712,
+            "rss_before_save_MB": 135.155712,
+            "peak_rss_during_save_MB": 188.985344,
+            "save_transient_over_rss_MB": 53.829632000000004,
+            "peak_rss_capture_MB": 188.985344,
+            "disk": {
+              "npz_bytes": 38627336,
+              "n_checkpoints": 31,
+              "ctrl_rows": 15500,
+              "telemetry_rows": 1550
+            },
+            "status": {
+              "capture_status": "Complete",
+              "missing_items": [],
+              "replay_availability": "Available",
+              "replay_label": "full",
+              "actual_pre_event_s": 20.998,
+              "actual_post_event_s": 10.0
+            }
+          },
+          "rss_MB": {
+            "a_idle_imports": 52.2,
+            "b_model_loaded": 66.8,
+            "c_stepping_no_recording": 70.8,
+            "d_recording_steady_state": 97.4,
+            "e1_after_freeze": 122.8,
+            "e2_after_post_event": 135.2,
+            "e3_after_save": 147.7,
+            "f_after_capture_released": 109.1
+          },
+          "machine_before": {
+            "MemTotal_MB": 8233.5,
+            "MemFree_MB": 659.2,
+            "MemAvailable_MB": 2555.9,
+            "SwapFree_MB": 1638.2,
+            "loadavg_1_5_15": [
+              3.53076171875,
+              2.42431640625,
+              2.3349609375
+            ]
+          }
+        }
+      ],
+      "rss_summary": {
+        "a_idle_imports": {
+          "min": 52.1,
+          "median": 52.2,
+          "max": 52.2
+        },
+        "b_model_loaded": {
+          "min": 66.7,
+          "median": 66.8,
+          "max": 66.9
+        },
+        "c_stepping_no_recording": {
+          "min": 70.7,
+          "median": 70.8,
+          "max": 70.8
+        },
+        "d_recording_steady_state": {
+          "min": 97.3,
+          "median": 97.4,
+          "max": 97.4
+        },
+        "e1_after_freeze": {
+          "min": 122.7,
+          "median": 122.8,
+          "max": 122.9
+        },
+        "e2_after_post_event": {
+          "min": 135.0,
+          "median": 135.2,
+          "max": 135.2
+        },
+        "e3_after_save": {
+          "min": 147.6,
+          "median": 147.7,
+          "max": 147.7
+        },
+        "f_after_capture_released": {
+          "min": 109.0,
+          "median": 109.1,
+          "max": 109.2
+        },
+        "capture_peak_VmHWM": {
+          "min": 188.928,
+          "median": 188.973056,
+          "max": 188.985344
+        }
+      }
+    }
+  }
+}

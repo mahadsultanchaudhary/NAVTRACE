@@ -1,0 +1,500 @@
+NAVTRACE — PRODUCT BRIEF AND BUILD GUIDANCE Version: 1.0 Date: 1
+December 2026
+
+============================================================ 1. PRODUCT
+IDENTITY ============================================================
+
+Name: NAVTRACE Product type: Local-first MuJoCo simulation monitoring,
+incident recording, investigation and replay tool.
+
+Primary users: - Robotics developers - Simulation engineers -
+Researchers using MuJoCo, especially for mobile robot development
+
+Core promise: NAVTRACE watches a running MuJoCo simulation, detects
+configured abnormal behaviour, automatically preserves evidence from
+before and after an incident, and lets the developer reopen and replay
+that incident after the original simulation process has ended.
+
+NAVTRACE is a companion developer tool. It is not a replacement for
+MuJoCo, a general-purpose robotics IDE, a full ROS 2 debugging platform,
+or an AI chatbot.
+
+Primary workflow: 1. Open a built-in example or import a supported robot
+simulation. 2. Validate and configure the model. 3. Run the simulation.
+4. Monitor robot behaviour and telemetry. 5. Detect a configured
+abnormal condition. 6. Preserve pre-event and post-event evidence. 7.
+Inspect the incident. 8. Restore the saved simulation state and replay
+recorded controls. 9. Export a portable incident package.
+
+============================================================ 2. PRODUCT
+SCOPE AND IMPORTANT BOUNDARIES
+============================================================
+
+NAVTRACE is native MuJoCo first. ROS 2 and Nav2 are not required in the
+first release.
+
+The application supports two starting paths: A. Import the developer’s
+own supported simulation. B. Run one of NAVTRACE’s built-in examples.
+
+The product should be useful without importing anything.
+
+Important distinction: Importing a robot model is not the same as
+importing a complete robotics application. URDF and MJCF describe models
+and assets; they do not necessarily provide a working navigation
+controller.
+
+For the first version: - NAVTRACE supplies trusted built-in control
+profiles. - Do not execute arbitrary Python, shell scripts, native
+binaries or imported controller code. - Do not claim arbitrary
+simulation projects are fully supported. - Support a clearly documented
+subset of models and assets.
+
+The user has removed these requirements: - Rootless Podman - Strict
+container/security hardening - pip-audit - Trivy - GitHub Actions
+
+Do not reintroduce them unless the user explicitly changes this
+decision.
+
+Security implications: - NAVTRACE is a local developer tool for projects
+the user trusts. - Imported files still receive basic validation. - Do
+not describe imported models as sandboxed or securely isolated. - Do not
+claim basic validation makes malicious models safe. - Never silently
+execute imported scripts, plugins or binaries. - Clearly warn users to
+import models from trusted sources.
+
+============================================================ 3. BUILT-IN
+EXAMPLE SIMULATIONS
+============================================================
+
+Include three complete, repeatable examples. Each should include the
+robot model, environment, supported controller/control profile,
+configuration and expected outcome.
+
+EXAMPLE 1 — NOMINAL NAVIGATION Purpose: Demonstrate healthy robot
+operation and prove the recorder does not create false incidents during
+normal behaviour.
+
+Scenario: - Differential-drive mobile robot. - Clear indoor environment
+with ordinary obstacles. - Robot follows a route and reaches its
+destination. Expected result: - Run completes. - No incident is
+generated. - Normal telemetry is available.
+
+EXAMPLE 2 — ROBUST NAVIGATION Purpose: Demonstrate that a challenging
+environment is not automatically a failure.
+
+Scenario: - Differential-drive robot. - Narrow passages, obstacles and
+tight turns. - A properly configured included controller successfully
+navigates the route. Expected result: - Robot completes the route. - No
+incident is generated merely because the environment is difficult. - The
+robot must genuinely avoid obstacles; do not disable collision detection
+or fake success.
+
+EXAMPLE 3 — INCIDENT SCENARIO Purpose: Demonstrate automatic anomaly
+detection and incident recording.
+
+Possible scenario: - Robot is commanded to move forward into a blocked
+corridor. - Wheel commands remain active while measured movement stays
+below a threshold. Expected result: - Command-motion mismatch detector
+triggers. - Pre-event and post-event evidence are captured. - Incident
+appears in the incident library. - Incident can be reopened and
+replayed.
+
+The examples must be repeatable and should not depend on random outcomes
+unless a fixed seed is used.
+
+============================================================ 4. PROJECT
+MANAGEMENT AND IMPORT
+============================================================
+
+PROJECT MANAGEMENT Users can: - Create a project from a built-in
+example. - Import a supported simulation. - Reopen an existing NAVTRACE
+project. - View project name, model identity, import status and
+supported features. - Remove a NAVTRACE project without deleting the
+developer’s original files.
+
+CUSTOM MODEL IMPORT Accept: - .xml MJCF - .urdf - Explicitly supported
+mesh formats, initially STL and OBJ if validated in the chosen MuJoCo
+workflow.
+
+Reject: - Arbitrary Python or shell scripts - Executable binaries -
+Shared libraries (.so, .dll, .dylib) - MuJoCo plugin declarations - MJZ
+archives in version one - Unsupported mesh and asset formats
+
+Import behaviour: - User selects the main model file and associated
+asset directory. - NAVTRACE discovers referenced assets. - NAVTRACE
+reports accepted and rejected files. - Relative asset paths must resolve
+within the selected project directory. - Reject absolute external paths,
+parent-directory traversal and symlinks that escape the project
+directory. - Reject DTD and XML external entity declarations before
+model compilation. - Apply reasonable file-size, file-count,
+include-depth, mesh-count and model-complexity limits. -
+Compile/validate the model before allowing simulation. - Explain errors
+in useful language, not only raw stack traces.
+
+Do not claim that this basic validation is a sandbox or makes hostile
+files safe.
+
+IMPORT PREFLIGHT REPORT Show: - Parse/compile result - Model name -
+Bodies, joints, actuators, sensors and geometries - Accepted mesh
+count - Missing or unsupported assets - Invalid paths or forbidden
+declarations - Unsupported model features - Complexity-limit status -
+Whether the model is ready to simulate
+
+============================================================ 5. CONTROL
+PROFILES FOR IMPORTED MODELS
+============================================================
+
+A model can load successfully without being controllable as a mobile
+robot.
+
+The first release should include: 1. Differential-drive profile: -
+Developer maps left and right wheel actuators. - Developer supplies
+wheel radius and wheel separation. - Configure target waypoints. -
+Configure maximum linear and angular speed. - Use a basic included
+waypoint-following controller. 2. Basic actuator test: - Apply bounded
+configured actuator commands. - Observe model response. 3. Passive
+observation: - Run a model with an available built-in supported control
+profile or a passive setup.
+
+NAVTRACE must inspect the model and identify candidate bodies, joints,
+actuators, sensors and wheel joints where possible. It must not assume
+every model is a mobile robot.
+
+External user-supplied controller execution is out of scope for version
+one. A documented controller API may be considered later, with its own
+carefully designed execution boundary.
+
+============================================================ 6.
+SIMULATION LAB
+============================================================
+
+Before starting a run, users can configure: - Selected
+simulation/project - Maximum duration or step count - Real-time or
+as-fast-as-possible execution - Initial robot position, where
+supported - Enabled detector profile - Pre-event and post-event
+recording windows - Whether a critical incident should stop the
+simulation
+
+Provide sensible defaults, especially for built-in examples.
+
+Simulation controls: - Start - Pause - Resume - Stop - Restart
+
+Simulation status: - Ready - Validating - Compiling - Running - Paused -
+Capturing incident - Completed - Failed - Terminated
+
+============================================================ 7. LIVE
+MONITORING AND TELEMETRY
+============================================================
+
+Display useful robot and simulation information while a run is active:
+
+-   Robot position
+-   Linear velocity
+-   Angular velocity
+-   Wheel/actuator commands
+-   Joint positions and velocities
+-   Relevant contact information
+-   Simulation time and step
+-   Simulation status
+
+Show a robot visualisation or top-down trajectory where feasible. A rich
+3D viewer is desirable but must not jeopardise the core recorder/replay
+workflow.
+
+Retain time-series telemetry for selected signals: - Position - Linear
+and angular velocity - Control commands - Joint state - Selected contact
+measurements
+
+Users can inspect values at a selected time.
+
+Do not record every possible internal MuJoCo value by default. Keep the
+signal set purposeful and bounded.
+
+============================================================ 8. ANOMALY
+DETECTION ============================================================
+
+Provide understandable, configurable detectors.
+
+DETECTOR A — COMMAND-MOTION MISMATCH Condition: Movement command remains
+active while measured movement stays below a configured threshold for a
+configured duration. Report: Possible robot stall.
+
+DETECTOR B — EXCESSIVE CONTACT Condition: A selected contact measurement
+exceeds a configured threshold. Report: Excessive contact detected. Do
+not treat every collision as a failure. Thresholds and contact semantics
+must be configurable.
+
+DETECTOR C — MOTION INSTABILITY Condition: Unexpected oscillation,
+excessive yaw or repeated direction changes exceed configured limits.
+Report: Motion instability detected.
+
+Additional basic events: - Simulation timeout - MuJoCo runtime error or
+worker/process termination
+
+Each detector has: - Enabled/disabled setting - Threshold - Duration
+where applicable - Severity - Human-readable explanation - First trigger
+timestamp and simulation step
+
+Severity: - Info: unusual behaviour worth observing - Warning: possible
+problem - Critical: configured condition warrants preserving evidence
+and may stop simulation
+
+A detector reports an observed condition, not a proven root cause. A
+stall may result from a blocked route, insufficient torque, controller
+behaviour or model configuration.
+
+============================================================ 9. FLIGHT
+RECORDER ============================================================
+
+ROLLING BUFFER Continuously maintain a bounded rolling history of
+selected telemetry and simulation states.
+
+Initial suggested defaults: - 20 seconds before trigger - 10 seconds
+after trigger
+
+These are configurable product defaults, not hard MuJoCo requirements.
+
+When a detector triggers: 1. Preserve the pre-event buffer. 2. Continue
+recording for the configured post-event window. 3. Save the incident
+evidence. 4. Record detector identity, threshold and trigger time. 5.
+Resume monitoring if the simulation continues.
+
+If the simulation stops immediately, do not fabricate post-event
+evidence.
+
+INCIDENT CAPTURE Each incident includes, where available: - Unique
+incident ID - Project and model identity - Model and asset hashes -
+MuJoCo version - Simulation configuration - Detector name, threshold and
+severity - Trigger timestamp and simulation step - Pre-event and
+post-event telemetry - Saved MuJoCo simulation state - Recorded control
+inputs - Relevant contact and actuator measurements - Capture
+completeness status
+
+Capture status must be one of: - Complete - Partial - Failed
+
+Never advertise replay availability if required state, model or control
+history is missing.
+
+============================================================ 10.
+INCIDENT LIBRARY AND INVESTIGATION
+============================================================
+
+INCIDENT LIBRARY Show: - Date/time - Project - Triggering detector -
+Severity - Short event description - Capture completeness - Replay
+availability
+
+Allow filtering by project, date, detector and severity.
+
+INCIDENT DETAIL VIEW Present: 1. What happened: human-readable event
+description. 2. When it happened: pre-event, trigger and post-event
+timeline. 3. What the robot was doing: controls, motion, contacts and
+relevant measurements. 4. Why NAVTRACE captured it: exact detector
+condition and threshold.
+
+Allow timeline scrubbing and inspection of measurements at selected
+times.
+
+Do not claim automatic root-cause diagnosis in version one.
+
+============================================================ 11. REPLAY
+AND REPRODUCIBILITY
+============================================================
+
+A developer can: - Open a saved incident after the original simulation
+has ended. - Restore the saved MuJoCo state. - Replay recorded control
+inputs. - Pause/resume replay. - Scrub the timeline. - Inspect
+measurements during replay. - Restart from the saved initial incident
+state.
+
+Use official MuJoCo state retrieval/restoration capabilities.
+
+REPLAY COMPARISON Compare replayed trajectory and selected measurements
+with the original record. Report: - Matched - Different - Replay
+unavailable
+
+Show a useful explanation and comparison metrics. Do not promise
+bit-identical results across different MuJoCo versions, architectures or
+numerical environments. Define tolerances and record version/model
+metadata.
+
+CRITICAL ACCEPTANCE TEST: After saving an incident, terminate the
+original simulation process. NAVTRACE must still load the incident,
+reconstruct the simulation, replay its controls and compare the result.
+
+============================================================ 12.
+PORTABLE INCIDENT EXPORT
+============================================================
+
+Export an independently usable incident package containing: - Required
+model and approved assets - Model and asset hashes - Package format
+version - MuJoCo version - Simulation metadata - Saved state - Control
+history - Recorded measurements - Detector configuration and trigger
+information - Replay metadata - Capture completeness information
+
+A developer should be able to move the package to another machine and
+attempt replay without the original live process.
+
+Do not include executable scripts, dynamic libraries or arbitrary
+plugins in an exported incident.
+
+============================================================ 13. LOCAL
+APPLICATION AND USER EXPERIENCE
+============================================================
+
+Main product areas: - Projects - Simulation Lab - Live Monitor -
+Incidents - Settings
+
+Welcome screen: - Import your simulation - Explore built-in examples -
+Recent projects - Incident library summary
+
+Live monitor: - Robot visualisation or top-down trajectory - Simulation
+status/time - Key telemetry values - Selected telemetry charts -
+Detector status - Pause/resume/stop controls
+
+Incident detail: - Event summary - Timeline - Trigger explanation -
+Telemetry and controls - Replay controls - Replay comparison - Export
+action
+
+Keep the interface focused and legible. Do not prioritise decorative
+dashboard elements over reliable simulation, recording and replay.
+
+============================================================ 14.
+TECHNOLOGY PREFERENCES — NOT A MANDATE TO OVERENGINEER
+============================================================
+
+Recommended tools: - MuJoCo: physics simulation - Official MuJoCo Python
+bindings: model/data/state access - Python: recorder, detectors, project
+and replay logic - NumPy: numerical arrays and telemetry - MuJoCo
+viewer/rendering APIs: simulation visualisation - FastAPI: local
+backend/API if a separate local service is useful - Lightweight
+HTML/CSS/JavaScript frontend - Plotly: telemetry charts if useful -
+JSON: incident metadata - NumPy arrays or another simple documented
+format: numerical recordings - pytest: automated tests
+
+Avoid unnecessary infrastructure: - No mandatory ROS 2 or Nav2 in MVP -
+No Gazebo - No cloud service or account system - No database unless a
+demonstrated requirement justifies it - No LLM dependency for core
+recording/replay - No arbitrary plugin system - No arbitrary imported
+code execution - No Podman requirement - No strict container hardening
+project - No pip-audit requirement - No Trivy requirement - No GitHub
+Actions requirement
+
+The user’s development computer is Linux Mint, Intel Core i5 7th
+generation, 8 GB RAM and SSD. Keep simulations modest and avoid running
+many parallel simulations or heavy rendering workloads.
+
+============================================================ 15.
+EXPLICITLY OUT OF SCOPE FOR MVP
+============================================================
+
+-   ROS 2, Nav2 and physical robot support
+-   Fleet monitoring and multi-robot orchestration
+-   Cloud accounts, remote dashboards and hosted execution
+-   LLM root-cause diagnosis or code fixes
+-   Arbitrary Python/shell/native controller execution
+-   User plugin loading
+-   MJZ archive import
+-   General-purpose Monte Carlo experiment orchestration
+-   Large-scale reinforcement learning
+-   Heavy Gazebo integration
+-   Guaranteed bit-identical replay across platforms
+
+============================================================ 16. PRODUCT
+ACCEPTANCE CRITERIA
+============================================================
+
+1.  First launch offers built-in examples without requiring import.
+2.  Nominal example completes without a false incident.
+3.  Robust navigation example succeeds in its challenging environment
+    without a false incident.
+4.  Failure example triggers the configured detector and automatically
+    captures evidence.
+5.  Valid supported MJCF imports and runs.
+6.  Valid supported URDF imports and runs.
+7.  Unsupported formats and forbidden content are rejected with
+    understandable reasons.
+8.  Imported project asset references cannot escape the selected project
+    directory.
+9.  Imported models are not allowed to execute arbitrary scripts,
+    binaries or plugins.
+10. Live telemetry is visible during a simulation.
+11. Rolling buffer preserves pre-event evidence.
+12. Incident capture includes saved state and control history when
+    replay is claimed.
+13. Incident remains accessible after the original simulation process
+    exits.
+14. Replay restores state and applies recorded controls.
+15. Replay comparison reports match/difference using documented
+    tolerances.
+16. Incident export includes the model, assets and replay evidence
+    needed for another replay attempt.
+17. The application remains responsive on a modest Linux laptop with the
+    included example simulations.
+
+============================================================ 17. BUILD
+STRATEGY FOR AI CODING TOOLS
+============================================================
+
+Do not ask an AI coding assistant to implement the entire product in one
+prompt.
+
+Use this document as the product source of truth. Then ask Kiro to:
+
+PHASE 1 — UNDERSTAND AND PLAN - Read this document fully. - Inspect the
+existing repository before changing files. - Identify the smallest
+feasible architecture. - Identify MuJoCo API uncertainties and propose
+tiny validation experiments. - Create Kiro product specifications,
+requirements, design and task plan. - Do not implement the full
+application yet. - Identify risks, assumptions and acceptance tests. -
+Do not add unrequested infrastructure or dependencies.
+
+PHASE 2 — VALIDATE THE CORE TECHNICAL RISK Prove a minimal MuJoCo model
+can be loaded, stepped, state-captured, restored and replayed using
+recorded controls. Prove the selected incident data can be saved and
+reopened after the original process exits. Use a tiny test before
+building the UI.
+
+PHASE 3 — BUILD IN SMALL, TESTED BATCHES Suggested sequence: 1.
+Repository foundation and app shell. 2. MuJoCo model loading and three
+built-in examples. 3. Project import and validation. 4. Supported
+control profiles. 5. Simulation lifecycle and live telemetry. 6. Rolling
+recorder. 7. Anomaly detectors. 8. Incident capture and storage. 9.
+Incident library/detail UI. 10. State restoration and replay. 11. Replay
+comparison and portable export. 12. UX polish and end-to-end acceptance
+tests.
+
+After each batch: - Run the relevant tests. - Report changed files and
+outcomes. - Report known limitations. - Do not proceed if core tests
+fail. - Avoid broad refactors unrelated to the current task. - Do not
+install dependencies without explaining why they are needed. - Do not
+overwrite or delete user work. - Keep commits/checkpoints small if using
+Git.
+
+PHASE 4 — FINAL DEMONSTRATION Demonstrate: 1. Nominal run with no
+incident. 2. Robust navigation with no false incident. 3. Failure
+scenario with automatic evidence capture. 4. Open incident after
+original process ends. 5. Replay and compare. 6. Import one supported
+custom model.
+
+============================================================ 18.
+DECISIONS THAT MUST NOT BE SILENTLY CHANGED
+============================================================
+
+-   Native MuJoCo first.
+-   Custom supported model import is a core feature.
+-   Built-in examples remain available.
+-   There are three examples: nominal, robust success, and failure.
+-   The recorder captures physics state and controls, not just video or
+    charts.
+-   Replay must work after the original simulation process has ended.
+-   Arbitrary imported scripts, binaries and plugins are not executed.
+-   No ROS 2 requirement in MVP.
+-   No Podman, strict container hardening, pip-audit, Trivy or GitHub
+    Actions requirement.
+-   Do not claim imported models are sandboxed.
+-   Do not claim a detector has identified root cause.
+-   Do not claim deterministic replay across all platforms.
+-   Keep the product small enough to build and demonstrate on a modest
+    Linux laptop.
+
+END OF NAVTRACE PRODUCT BRIEF

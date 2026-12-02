@@ -1,0 +1,247 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Pin the MuJoCo version and create the minimal skeleton with a tiny MJCF model": [
+      {
+        "executionId": "ef2f81e4-7fb0-4ac7-a7b3-eebc6e6bd6e1",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796193979856
+      },
+      {
+        "executionId": "ef2f81e4-7fb0-4ac7-a7b3-eebc6e6bd6e1",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796194212208
+      }
+    ],
+    "1.2 Load the model and step it": [
+      {
+        "executionId": "ef2f81e4-7fb0-4ac7-a7b3-eebc6e6bd6e1",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796194236444
+      },
+      {
+        "executionId": "ef2f81e4-7fb0-4ac7-a7b3-eebc6e6bd6e1",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796194666319
+      }
+    ],
+    "1.3 Capture integration-state checkpoints at an interval": [
+      {
+        "executionId": "ef2f81e4-7fb0-4ac7-a7b3-eebc6e6bd6e1",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796194675287
+      },
+      {
+        "executionId": "ef2f81e4-7fb0-4ac7-a7b3-eebc6e6bd6e1",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796194760930
+      }
+    ],
+    "1.4 Record the control input at every step": [
+      {
+        "executionId": "ef2f81e4-7fb0-4ac7-a7b3-eebc6e6bd6e1",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796194675853
+      },
+      {
+        "executionId": "ef2f81e4-7fb0-4ac7-a7b3-eebc6e6bd6e1",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796194761518
+      }
+    ],
+    "1.5 Save the recording to disk as JSON and `.npz`": [
+      {
+        "executionId": "ef2f81e4-7fb0-4ac7-a7b3-eebc6e6bd6e1",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796194770344
+      },
+      {
+        "executionId": "ef2f81e4-7fb0-4ac7-a7b3-eebc6e6bd6e1",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796194911381
+      }
+    ],
+    "1.6 Terminate the original process": [
+      {
+        "executionId": "ef2f81e4-7fb0-4ac7-a7b3-eebc6e6bd6e1",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796194925087
+      },
+      {
+        "executionId": "ef2f81e4-7fb0-4ac7-a7b3-eebc6e6bd6e1",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796195058790
+      }
+    ],
+    "1.7 Restore the checkpoint preceding the retained window in a fresh process": [
+      {
+        "executionId": "ef2f81e4-7fb0-4ac7-a7b3-eebc6e6bd6e1",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796195068363
+      },
+      {
+        "executionId": "ef2f81e4-7fb0-4ac7-a7b3-eebc6e6bd6e1",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796195202974
+      }
+    ],
+    "1.8 Replay the recorded controls in order": [
+      {
+        "executionId": "ef2f81e4-7fb0-4ac7-a7b3-eebc6e6bd6e1",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796195213279
+      },
+      {
+        "executionId": "ef2f81e4-7fb0-4ac7-a7b3-eebc6e6bd6e1",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796195472377
+      }
+    ],
+    "1.9 Compare original and replayed measurements": [
+      {
+        "executionId": "ef2f81e4-7fb0-4ac7-a7b3-eebc6e6bd6e1",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796195486251
+      },
+      {
+        "executionId": "ef2f81e4-7fb0-4ac7-a7b3-eebc6e6bd6e1",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796195678907
+      }
+    ],
+    "1.10 Write the required retained-window test": [
+      {
+        "executionId": "ef2f81e4-7fb0-4ac7-a7b3-eebc6e6bd6e1",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796195687019
+      },
+      {
+        "executionId": "ef2f81e4-7fb0-4ac7-a7b3-eebc6e6bd6e1",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796195981696
+      }
+    ],
+    "1.11 Report numerical drift and limitations in `spikes/batch1a/BATCH1A_NOTES.md`": [
+      {
+        "executionId": "ef2f81e4-7fb0-4ac7-a7b3-eebc6e6bd6e1",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796195994799
+      },
+      {
+        "executionId": "ef2f81e4-7fb0-4ac7-a7b3-eebc6e6bd6e1",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796196701135
+      }
+    ],
+    "1. Batch 1A: essential replay prototype (pytest, mujoco, numpy only)": [
+      {
+        "executionId": "ef2f81e4-7fb0-4ac7-a7b3-eebc6e6bd6e1",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796196701588
+      }
+    ],
+    "2. Checkpoint: Batch 1A review": [
+      {
+        "executionId": "ef934ad6-c4fe-4d86-8486-58a605afe5d2",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796198246711
+      },
+      {
+        "executionId": "ef934ad6-c4fe-4d86-8486-58a605afe5d2",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796198438254
+      }
+    ],
+    "3.1 Investigate representative URDF import": [
+      {
+        "executionId": "ef934ad6-c4fe-4d86-8486-58a605afe5d2",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796198683296
+      },
+      {
+        "executionId": "ef934ad6-c4fe-4d86-8486-58a605afe5d2",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796199264376
+      }
+    ],
+    "3.2 Investigate STL and OBJ support": [
+      {
+        "executionId": "ef934ad6-c4fe-4d86-8486-58a605afe5d2",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796198683673
+      },
+      {
+        "executionId": "ef934ad6-c4fe-4d86-8486-58a605afe5d2",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796199264592
+      }
+    ],
+    "3.3 Investigate in-memory actuator addition through MjSpec": [
+      {
+        "executionId": "ef934ad6-c4fe-4d86-8486-58a605afe5d2",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796199278526
+      },
+      {
+        "executionId": "ef934ad6-c4fe-4d86-8486-58a605afe5d2",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796199961520
+      }
+    ],
+    "3.4 Measure rolling-buffer memory": [
+      {
+        "executionId": "ef934ad6-c4fe-4d86-8486-58a605afe5d2",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796199974332
+      },
+      {
+        "executionId": "ef934ad6-c4fe-4d86-8486-58a605afe5d2",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796201395453
+      }
+    ],
+    "3.5 Measure recording overhead and real-time pacing": [
+      {
+        "executionId": "ef934ad6-c4fe-4d86-8486-58a605afe5d2",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796201395977
+      },
+      {
+        "executionId": "ef934ad6-c4fe-4d86-8486-58a605afe5d2",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796205766290
+      }
+    ],
+    "3.6 Investigate worker-crash evidence preservation": [
+      {
+        "executionId": "ef934ad6-c4fe-4d86-8486-58a605afe5d2",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796205766516
+      },
+      {
+        "executionId": "ef934ad6-c4fe-4d86-8486-58a605afe5d2",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796210543413
+      }
+    ],
+    "3.7 Record results in `spikes/batch1b/BATCH1B_NOTES.md`": [
+      {
+        "executionId": "ef934ad6-c4fe-4d86-8486-58a605afe5d2",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796210543804
+      },
+      {
+        "executionId": "ef934ad6-c4fe-4d86-8486-58a605afe5d2",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796211069798
+      }
+    ],
+    "3. Batch 1B: separate feasibility investigations (mujoco, numpy, pytest only)": [
+      {
+        "executionId": "ef934ad6-c4fe-4d86-8486-58a605afe5d2",
+        "chatSessionId": "sess_c9a5784e-bd47-4767-a2de-147402792dbc",
+        "timestamp": 1796211070043
+      }
+    ]
+  }
+}
