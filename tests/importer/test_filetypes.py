@@ -94,11 +94,18 @@ def test_obj_binary_rejected(tmp_path):
     assert classify_asset(_w(tmp_path / "m.obj", b"v 0 0 0\n\x00\x01")).issue.code == "obj_not_text"
 
 
-@pytest.mark.parametrize("name", ["a.fbx", "a.dae", "a.png", "a.jpg", "noext"])
+@pytest.mark.parametrize("name", ["a.fbx", "a.dae", "noext"])
 def test_unsupported_assets_rejected(tmp_path, name):
     r = classify_asset(_w(tmp_path / name, b"data"))
     assert r.issue.code == "unsupported_asset_format"
     assert r.issue.reason
+
+
+@pytest.mark.parametrize("name", ["a.png", "a.jpg", "a.JPG"])
+def test_texture_images_rejected_with_clear_reason(tmp_path, name):
+    r = classify_asset(_w(tmp_path / name, b"data"))
+    assert r.issue.code == "unsupported_asset_format"
+    assert "Texture images" in r.issue.reason and "not supported" in r.issue.reason
 
 
 def test_asset_forbidden_extensions(tmp_path):

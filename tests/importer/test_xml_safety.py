@@ -229,3 +229,30 @@ def test_plugin_element_name_only_is_rejected(tmp_path, body):
     assert not result.ok
     assert {i.code for i in result.issues} == {"plugin_not_supported"}
     assert any("<" in (i.detail or "") for i in result.issues)
+
+
+@pytest.mark.parametrize("encoding", ["utf-7", "idna"])
+def test_safe_parse_decoder_valueerror_is_an_issue(encoding):
+    """These declared encodings raise ValueError (not ParseError or LookupError) in the decoder."""
+    data = f'<?xml version="1.0" encoding="{encoding}"?><mujoco/>'.encode()
+    root, issue = safe_parse(data, "m.xml")
+    assert root is None and issue is not None and issue.code == "xml_parse_error"
+
+
+def test_discover_reports_invalid_file_size_limit_without_reading(tmp_path):
+    from navtrace.importer.limits import ImportLimits
+
+    (tmp_path / "a.xml").write_text(OK)
+    result = discover(tmp_path / "a.xml", tmp_path, limits=ImportLimits(max_file_bytes=0))
+    assert [i.code for i in result.issues] == ["limit_invalid"]
+    assert result.issues[0].field == "max_file_bytes" and result.files == ()
+
+
+def test_file_of_exactly_max_file_bytes_is_accepted(tmp_path):
+    from navtrace.importer.limits import ImportLimits
+
+    data = OK.encode()
+    (tmp_path / "a.xml").write_bytes(data)
+    assert discover(tmp_path / "a.xml", tmp_path, limits=ImportLimits(max_file_bytes=len(data))).ok
+    over = discover(tmp_path / "a.xml", tmp_path, limits=ImportLimits(max_file_bytes=len(data) - 1))
+    assert [i.code for i in over.issues] == ["file_too_large"]

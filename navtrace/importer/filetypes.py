@@ -25,6 +25,7 @@ SCRIPT_EXTENSIONS = frozenset(
     {".py", ".sh", ".bash", ".zsh", ".pl", ".rb", ".js", ".ps1", ".bat", ".cmd", ".php", ".lua"}
 )
 BINARY_EXTENSIONS = frozenset({".so", ".dll", ".dylib", ".exe", ".bin"})
+TEXTURE_EXTENSIONS = frozenset({".png", ".jpg", ".jpeg"})
 _URI_SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.\-]*://")
 _MACHO_MAGICS = (
     b"\xfe\xed\xfa\xce",
@@ -127,6 +128,13 @@ def classify_asset(path: Path | str) -> FileClassification:
         return _check_stl(p, prefix, field)
     if ext == ".obj":
         return _check_obj(p, field)
+    if ext in TEXTURE_EXTENSIONS:
+        return _reject(
+            "unsupported_asset_format",
+            f"Texture images ({ext}) are not supported in this version. Only binary STL and OBJ meshes are supported.",
+            field,
+            p,
+        )
     return _reject(
         "unsupported_asset_format",
         f"Unsupported asset format '{ext or p.name}'. Only binary STL and OBJ meshes are supported.",

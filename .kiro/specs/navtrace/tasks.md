@@ -264,6 +264,8 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
 
   - [ ] 9.12 Implement the preflight orchestrator in `navtrace/importer/preflight.py`
     - Stages: allowlist, paths, XML safety, forbidden scan, limits, compile, inspect; build the report with counts, lists, limit status, `ready_to_simulate` and the trust warning; never use "sandboxed", "isolated" or "secure" for import
+    - Known limitation from Run A (not wired yet): `discover` enforces only file size (when `limits` is passed) and include depth. The file count, total size and mesh count limits, `check_all` and `classify_asset` are not called from `discover`, so preflight must call them and must always pass `limits` to `discover`. Body, joint, geometry and actuator counts need the compile step (9.9).
+    - Texture formats `.png` and `.jpg` are rejected as unsupported assets in Run A (clear reason, code `unsupported_asset_format`). Revisit after Run B (see decisions.md).
     - _Requirements: 9.1, 9.2, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7_
 
   - [ ] 9.13 Implement managed storage and the Project_Manager in `navtrace/projects/manager.py`

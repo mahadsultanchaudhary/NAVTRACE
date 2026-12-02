@@ -68,6 +68,9 @@ Rootless Podman, strict container or security hardening, pip-audit, Trivy, GitHu
 - Also open: Measured_Movement, detector defaults, responsiveness numbers (OQ-8), 3D viewer, package import in the MVP, import limits, project removal default, imported initial position, storage paths. See "Open Questions" in `.kiro/specs/navtrace/requirements.md`. Use proposed defaults, keep them configurable and mark them pending.
 - Accepted at Checkpoint 4 as configurable placeholders, still marked pending: telemetry 50 Hz, checkpoint interval 1.0 s, rolling buffer safety bound 100 MB, queue bounds in messages (telemetry 500, checkpoint 64, control 4096, status 64, command 16), heartbeat 2 s (verify when the real worker is built), command polling every 10 steps, control batching K=1 in real-time mode with optional K=10 in as-fast mode.
 
+- Pending: texture formats not supported in the MVP; revisit after Run B. `.png`, `.jpg` and `.jpeg` assets are rejected with the reason "Texture images (.png) are not supported in this version." (Decision at Batch 4 Run A follow-up.)
+- Include depth is 5 (OQ-13 default, pending). `navtrace/importer/limits.py` is the single source; `navtrace/sim/model_refs.py` reads it.
+
 ## Batch 2 known limitations
 
 - No Host/Origin check yet. It must be added with the first route that changes state.

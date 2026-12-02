@@ -18,9 +18,9 @@ from pathlib import Path, PurePosixPath
 from types import MappingProxyType
 
 from navtrace.core.hashing import sha256_bytes
+from navtrace.importer.limits import DEFAULT_LIMITS
 from navtrace.importer.xml_safety import safe_parse
 
-MAX_INCLUDE_DEPTH = 8
 _FORBIDDEN_CODES = {
     "dtd_forbidden": "dtd_not_supported",
     "entity_forbidden": "dtd_not_supported",
@@ -118,6 +118,8 @@ def collect_references(main_file: Path) -> References:
             hashes[rel] = sha256_bytes(target.read_bytes())
         return rel
 
+    max_depth = DEFAULT_LIMITS.max_include_depth
+
     def walk(element: ET.Element, depth: int, label: str) -> None:
         for el in element.iter():
             if el.tag == "compiler":
@@ -125,8 +127,8 @@ def collect_references(main_file: Path) -> References:
                     if el.get(key) is not None:
                         state[key] = el.get(key) or ""
             elif el.tag == "include" and el.get("file"):
-                if depth >= MAX_INCLUDE_DEPTH:
-                    issues.append(LoadIssue("include_too_deep", f"{label}: includes are nested more than {MAX_INCLUDE_DEPTH} levels."))
+                if depth >= max_depth:
+                    issues.append(LoadIssue("include_too_deep", f"{label}: includes are nested more than {max_depth} levels."))
                     continue
                 rel = add(el.get("file", ""), "", label)
                 if rel is not None:
