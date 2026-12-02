@@ -241,7 +241,7 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
     - **Property 3: Path confinement**
     - **Validates: Requirements 8.1, 8.2, 8.3, 8.4**
 
-  - [ ] 9.7 Write property test for forbidden content in `tests/importer/test_prop_forbidden_content.py` (required)
+  - [x] 9.7 Write property test for forbidden content in `tests/importer/test_prop_forbidden_content.py` (required)
     - **Property 4: Forbidden content is rejected**
     - **Validates: Requirements 7.6, 7.7, 7.8, 7.10, 8.5**
 
