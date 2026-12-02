@@ -163,22 +163,22 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 5. Batch 2: repository foundation and app shell (adds fastapi, uvicorn, httpx test-only)
-  - [ ] 5.1 Define core types and hashing in `navtrace/core/`
+  - [x] 5.1 Define core types and hashing in `navtrace/core/`
     - `types.py`: enums SimulationStatus (ten values: Ready, Validating, Compiling, Running, Paused, Capturing incident, Completed, Timed Out, Failed, Terminated), Severity, CaptureStatus, ReplayAvailability, ComparisonResult; dataclasses RunConfiguration, TelemetryRecord, StateSnapshot, TriggerRecord
     - `hashing.py`: SHA-256 returning `sha256:`-prefixed strings
     - Tests in `tests/core/` (including that exactly ten statuses exist)
     - _Requirements: 14.1, 14.7, 14.8, 18.1, 28.8_
 
-  - [ ] 5.2 Implement data paths and settings in `navtrace/storage/`
+  - [x] 5.2 Implement data paths and settings in `navtrace/storage/`
     - Default data root `~/.local/share/navtrace/` (respecting `XDG_DATA_HOME`), exports `~/navtrace-exports/`, configurable (OQ-11); tests use `tmp_path` only
     - _Requirements: 27.1, 28.7_
 
-  - [ ] 5.3 Create the FastAPI app shell bound to 127.0.0.1
+  - [x] 5.3 Create the FastAPI app shell bound to 127.0.0.1
     - State why `fastapi`, `uvicorn` and `httpx` (tests only) are needed, install after approval
     - `navtrace/app/server.py`, `navtrace/__main__.py`, static `index.html`, `app.css`, `app.js` with Projects, Simulation Lab, Live Monitor, Incidents and Settings areas
     - _Requirements: 1.5, 28.1, 28.2_
 
-  - [ ] 5.4 Write app shell tests in `tests/app/test_shell.py`
+  - [x] 5.4 Write app shell tests in `tests/app/test_shell.py`
     - pytest basetemp is `.tmp/pytest`, `.tmp/.gitkeep` exists, `.gitignore` ignores the rest of `.tmp/`, and tests write nothing outside the project directory (Git is not initialised yet)
     - Host is `127.0.0.1`; `/` lists the five areas; no external URL in static files; no Podman, pip-audit, Trivy or GitHub Actions files; declared dependencies are within the Approved_Dependencies
     - _Requirements: 1.5, 28.1, 28.2, 35.1, 35.2, 35.7_

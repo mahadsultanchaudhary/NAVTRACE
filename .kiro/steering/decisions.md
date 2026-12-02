@@ -67,3 +67,10 @@ Rootless Podman, strict container or security hardening, pip-audit, Trivy, GitHu
 - Exact MuJoCo version: awaiting user approval; do not write a version number into any file before then.
 - Also open: Measured_Movement, detector defaults, responsiveness numbers (OQ-8), 3D viewer, package import in the MVP, import limits, project removal default, imported initial position, storage paths. See "Open Questions" in `.kiro/specs/navtrace/requirements.md`. Use proposed defaults, keep them configurable and mark them pending.
 - Accepted at Checkpoint 4 as configurable placeholders, still marked pending: telemetry 50 Hz, checkpoint interval 1.0 s, rolling buffer safety bound 100 MB, queue bounds in messages (telemetry 500, checkpoint 64, control 4096, status 64, command 16), heartbeat 2 s (verify when the real worker is built), command polling every 10 steps, control batching K=1 in real-time mode with optional K=10 in as-fast mode.
+
+## Batch 2 known limitations
+
+- No Host/Origin check yet. It must be added with the first route that changes state.
+- No test for a failed settings write or for load_settings returning ok=False.
+- Default port 8765 is a placeholder.
+- Data and export paths are still pending (OQ-11).
