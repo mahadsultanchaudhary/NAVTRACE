@@ -155,7 +155,7 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
     - For each investigation: result, measured values, unresolved limitations, consequence for design and affected OQ numbers; proposed values for queue bounds, telemetry rate, checkpoint interval, buffer bound and heartbeat timeout
     - _Requirements: 36.7_
 
-- [ ] 4. Checkpoint: Batch 1B review and user decisions
+- [x] 4. Checkpoint: Batch 1B review and user decisions
   - Checkpoint 4 decisions D1 to D10 are recorded in the specification files (requirements.md, design.md, this file) and in `.kiro/steering/decisions.md`. The text below is kept as the original checkpoint scope; Batch 2 is not approved or started.
   - Run `pytest -q` and `pytest -q -m slow`; report changed files, results and limitations
   - STOP for user review of the Batch 1B results (`spikes/batch1b/BATCH1B_NOTES.md`). Do not start Batch 2 or any recorder, capture or replay work until the user approves it (Requirement 36.11). Install nothing.
