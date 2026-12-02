@@ -11,7 +11,6 @@ assets. This matches the flat layout of the built-in examples.
 
 from __future__ import annotations
 
-import re
 import xml.etree.ElementTree as ET
 from collections.abc import Mapping
 from dataclasses import dataclass, field
@@ -19,9 +18,14 @@ from pathlib import Path, PurePosixPath
 from types import MappingProxyType
 
 from navtrace.core.hashing import sha256_bytes
+from navtrace.importer.xml_safety import safe_parse
 
 MAX_INCLUDE_DEPTH = 8
-_DTD_MARKERS = re.compile(rb"<!\s*(DOCTYPE|ENTITY)", re.IGNORECASE)
+_FORBIDDEN_CODES = {
+    "dtd_forbidden": "dtd_not_supported",
+    "entity_forbidden": "dtd_not_supported",
+    "external_reference_forbidden": "dtd_not_supported",
+}
 _MESH_TAGS = {"mesh", "skin", "hfield"}
 
 
@@ -54,16 +58,14 @@ class References:
 
 
 def _parse(data: bytes, label: str) -> tuple[ET.Element | None, LoadIssue | None]:
-    if _DTD_MARKERS.search(data):
-        return None, LoadIssue(
-            "dtd_not_supported",
-            f"{label}: DOCTYPE and ENTITY declarations are not supported.",
-            path=label,
-        )
-    try:
-        return ET.fromstring(data), None
-    except ET.ParseError as exc:
-        return None, LoadIssue("xml_parse_error", f"{label}: the XML could not be read.", path=label, detail=str(exc))
+    """Parse with the defusedxml-based check; map its issues to the existing LoadIssue codes."""
+    root, issue = safe_parse(data, label)
+    if issue is None:
+        return root, None
+    code = _FORBIDDEN_CODES.get(issue.code, issue.code)
+    if code == "dtd_not_supported":
+        return None, LoadIssue(code, f"{label}: DOCTYPE and ENTITY declarations are not supported.", path=label, detail=issue.detail)
+    return None, LoadIssue(code, issue.reason, path=label, detail=issue.detail)
 
 
 def _clean_relative(value: str) -> str | None:

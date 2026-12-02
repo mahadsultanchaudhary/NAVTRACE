@@ -223,7 +223,7 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
     - `os.path.realpath` within the Project_Directory; reject absolute paths, parent traversal and escaping symlinks recording link and target; `package://` rule per the user's decision on OQ-2
     - _Requirements: 8.1, 8.2, 8.3, 8.4_
 
-  - [ ] 9.3 Implement XML safety and include discovery in `navtrace/importer/xml_safety.py`
+  - [x] 9.3 Implement XML safety and include discovery in `navtrace/importer/xml_safety.py`
     - State why `defusedxml` is needed, install after approval
     - Reject DTD and external entities before MuJoCo compiles; detect plugin declarations; discover assets and includes with depth tracking
     - _Requirements: 7.4, 7.7, 8.5_

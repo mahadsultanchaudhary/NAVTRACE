@@ -1,0 +1,156 @@
+"""XML safety and include discovery tests (basic validation; tmp_path only)."""
+
+from __future__ import annotations
+
+import pytest
+
+from navtrace.importer.xml_safety import discover, safe_parse
+
+OK = "<mujoco model='m'><worldbody><geom type='sphere' size='0.1'/></worldbody></mujoco>"
+
+LAUGHS = (
+    '<?xml version="1.0"?><!DOCTYPE lolz [<!ENTITY lol "lol">'
+    '<!ENTITY lol2 "&lol;&lol;&lol;&lol;&lol;&lol;&lol;&lol;&lol;&lol;">'
+    '<!ENTITY lol3 "&lol2;&lol2;&lol2;&lol2;&lol2;&lol2;&lol2;&lol2;&lol2;&lol2;">]><mujoco>&lol3;</mujoco>'
+)
+
+PAYLOADS = {
+    "doctype": "<!DOCTYPE mujoco><mujoco/>",
+    "internal_entity": '<!DOCTYPE mujoco [<!ENTITY x "y">]><mujoco a="&x;"/>',
+    "external_entity": '<!DOCTYPE mujoco [<!ENTITY x SYSTEM "file:///etc/passwd">]><mujoco>&x;</mujoco>',
+    "billion_laughs": LAUGHS,
+    "parameter_entity": '<!DOCTYPE mujoco [<!ENTITY % p SYSTEM "http://example.invalid/x.dtd"> %p;]><mujoco/>',
+}
+
+
+def test_normal_model_parses():
+    root, issue = safe_parse(OK.encode(), "m.xml")
+    assert issue is None and root is not None and root.get("model") == "m"
+
+
+@pytest.mark.parametrize("name", sorted(PAYLOADS))
+def test_payload_rejected_with_reason(name):
+    root, issue = safe_parse(PAYLOADS[name].encode(), "s.xml")
+    assert root is None and issue is not None
+    assert issue.code in {"dtd_forbidden", "entity_forbidden", "external_reference_forbidden"}
+    assert "s.xml" in issue.reason and issue.field == "xml" and issue.path == "s.xml"
+
+
+def test_malformed_xml_reports_parse_error():
+    root, issue = safe_parse(b"<mujoco>", "s.xml")
+    assert root is None and issue.code == "xml_parse_error"
+
+
+def test_payload_in_main_file_stops_discovery(tmp_path):
+    (tmp_path / "s.xml").write_text(PAYLOADS["external_entity"])
+    result = discover(tmp_path / "s.xml", tmp_path)
+    assert not result.ok and result.issues[0].code == "dtd_forbidden" and result.files == ()
+
+
+def test_payload_in_include_rejected(tmp_path):
+    (tmp_path / "s.xml").write_text("<mujoco><include file='a.xml'/></mujoco>")
+    (tmp_path / "a.xml").write_text(PAYLOADS["billion_laughs"])
+    result = discover(tmp_path / "s.xml", tmp_path)
+    assert [i.code for i in result.issues] == ["dtd_forbidden"] and result.issues[0].path == "a.xml"
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "<extension><plugin plugin='mujoco.pid'/></extension>",
+        "<worldbody><body><plugin plugin='x'/></body></worldbody>",
+        "<worldbody><geom size='1' plugin='x'/></worldbody>",
+    ],
+)
+def test_plugin_in_main_rejected(tmp_path, body):
+    (tmp_path / "s.xml").write_text(f"<mujoco>{body}</mujoco>")
+    result = discover(tmp_path / "s.xml", tmp_path)
+    assert result.issues and {i.code for i in result.issues} == {"plugin_not_supported"}
+    assert "plugin" in result.issues[0].reason
+
+
+def test_plugin_in_include_rejected(tmp_path):
+    (tmp_path / "s.xml").write_text("<mujoco><include file='a.xml'/></mujoco>")
+    (tmp_path / "a.xml").write_text("<mujoco><extension><plugin plugin='p'/></extension></mujoco>")
+    result = discover(tmp_path / "s.xml", tmp_path)
+    assert {i.code for i in result.issues} == {"plugin_not_supported"}
+    assert {i.path for i in result.issues} == {"a.xml"}
+
+
+def _chain(tmp_path, n):
+    """s.xml includes f1.xml, which includes f2.xml, ... up to fn.xml (depth n)."""
+    names = ["s.xml"] + [f"f{i}.xml" for i in range(1, n + 1)]
+    for cur, nxt in zip(names, names[1:]):
+        (tmp_path / cur).write_text(f"<mujoco><include file='{nxt}'/></mujoco>")
+    (tmp_path / names[-1]).write_text("<mujoco/>")
+
+
+def test_include_depth_within_limit(tmp_path):
+    _chain(tmp_path, 5)
+    result = discover(tmp_path / "s.xml", tmp_path)
+    assert result.ok and [f.depth for f in result.files] == [0, 1, 2, 3, 4, 5]
+
+
+def test_include_depth_over_limit(tmp_path):
+    _chain(tmp_path, 6)
+    result = discover(tmp_path / "s.xml", tmp_path)
+    assert [i.code for i in result.issues] == ["include_too_deep"]
+
+
+def test_include_depth_limit_is_a_parameter(tmp_path):
+    _chain(tmp_path, 2)
+    assert discover(tmp_path / "s.xml", tmp_path, max_include_depth=1).issues[0].code == "include_too_deep"
+
+
+def test_include_cycle(tmp_path):
+    (tmp_path / "s.xml").write_text("<mujoco><include file='a.xml'/></mujoco>")
+    (tmp_path / "a.xml").write_text("<mujoco><include file='b.xml'/></mujoco>")
+    (tmp_path / "b.xml").write_text("<mujoco><include file='a.xml'/></mujoco>")
+    result = discover(tmp_path / "s.xml", tmp_path)
+    assert [i.code for i in result.issues] == ["include_cycle"]
+
+
+def test_self_include_is_a_cycle(tmp_path):
+    (tmp_path / "s.xml").write_text("<mujoco><include file='s.xml'/></mujoco>")
+    assert [i.code for i in discover(tmp_path / "s.xml", tmp_path).issues] == ["include_cycle"]
+
+
+def test_discovery_lists_includes_and_assets(tmp_path):
+    (tmp_path / "meshes").mkdir()
+    (tmp_path / "tex").mkdir()
+    for p in ("meshes/a.stl", "tex/t.png", "meshes/h.png"):
+        (tmp_path / p).write_bytes(b"x")
+    (tmp_path / "s.xml").write_text(
+        "<mujoco><compiler meshdir='meshes' texturedir='tex'/><include file='inc.xml'/>"
+        "<asset><mesh name='a' file='a.stl'/><texture name='t' type='2d' file='t.png'/>"
+        "<hfield name='h' file='h.png' size='1 1 1 1'/></asset></mujoco>"
+    )
+    (tmp_path / "inc.xml").write_text("<mujoco/>")
+    result = discover(tmp_path / "s.xml", tmp_path)
+    assert result.ok
+    assert [(f.path, f.depth) for f in result.files] == [("s.xml", 0), ("inc.xml", 1)]
+    assert {(a.path, a.kind) for a in result.assets} == {
+        ("meshes/a.stl", "mesh"),
+        ("tex/t.png", "texture"),
+        ("meshes/h.png", "hfield"),
+    }
+
+
+def test_asset_escape_and_missing_reported(tmp_path):
+    (tmp_path / "s.xml").write_text(
+        "<mujoco><asset><mesh file='../x.stl'/><mesh file='gone.stl'/><mesh file='/etc/passwd'/></asset></mujoco>"
+    )
+    codes = [i.code for i in discover(tmp_path / "s.xml", tmp_path).issues]
+    assert codes == ["path_escapes", "file_missing", "path_absolute"]
+
+
+def test_urdf_mesh_discovery_and_package_rejected(tmp_path):
+    (tmp_path / "a.stl").write_bytes(b"x")
+    (tmp_path / "r.urdf").write_text(
+        "<robot name='r'><link name='l'><visual><geometry>"
+        "<mesh filename='a.stl'/></geometry></visual><collision><geometry>"
+        "<mesh filename='package://pkg/b.stl'/></geometry></collision></link></robot>"
+    )
+    result = discover(tmp_path / "r.urdf", tmp_path)
+    assert [(a.path, a.kind) for a in result.assets] == [("a.stl", "mesh")]
+    assert [i.code for i in result.issues] == ["uri_rejected"]
