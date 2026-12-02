@@ -191,7 +191,7 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
   - Run `pytest -q`; report changed files and limitations; do not proceed if core tests fail.
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 7. Batch 3: model loading and three built-in examples
+- [x] 7. Batch 3: model loading and three built-in examples
   - [x] 7.1 Implement model loading in `navtrace/sim/model_loader.py`
     - Compile from a path or MJCF string; return model identity (name, Model_Hash, Asset_Hashes, MuJoCo version)
     - _Requirements: 6.4, 18.1, 28.8_
@@ -206,7 +206,7 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
   - [x] 7.3 Implement the example registry in `navtrace/examples/registry.py`
     - _Requirements: 1.2, 6.1_
 
-  - [ ] 7.4 Write example model tests in `tests/examples/test_example_models.py`
+  - [x] 7.4 Write example model tests in `tests/examples/test_example_models.py`
     - Each example compiles; exactly three are listed; every robot and obstacle geom pair can collide; configs declare a seed or no randomness; the robust config has hand-placed waypoints and no obstacle-sensing or planning setting
     - _Requirements: 2.1, 3.1, 3.2, 3.6, 3.7, 4.1, 5.1_
 
