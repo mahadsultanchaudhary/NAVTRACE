@@ -30,6 +30,16 @@ from navtrace.storage.settings import DEFAULT_PORT, HOST, load_settings
 __all__ = ["DEFAULT_PORT", "HOST", "STATIC_DIR", "create_app", "run"]
 
 STATIC_DIR = Path(__file__).parent / "static"
+NO_CACHE = {"Cache-Control": "no-cache"}
+
+
+class NoCacheStaticFiles(StaticFiles):
+    """StaticFiles that makes the browser revalidate every time, so edited scripts are never stale."""
+
+    async def get_response(self, path, scope):  # type: ignore[no-untyped-def]
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
 
 
 def _resolve_data_paths(data_root: Path | None) -> DataPaths:
@@ -64,9 +74,9 @@ def create_app(port: int = DEFAULT_PORT, data_root: Path | None = None, limits: 
 
     @app.get("/", include_in_schema=False)
     def index() -> FileResponse:
-        return FileResponse(STATIC_DIR / "index.html")
+        return FileResponse(STATIC_DIR / "index.html", headers=NO_CACHE)
 
-    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+    app.mount("/static", NoCacheStaticFiles(directory=STATIC_DIR), name="static")
     app.add_middleware(HostOriginGuard, port=port)
     return app
 

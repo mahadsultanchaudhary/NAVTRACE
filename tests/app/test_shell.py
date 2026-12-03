@@ -116,3 +116,18 @@ def test_dependencies_within_approved_list() -> None:
     assert "httpx" not in runtime
     assert "httpx" in test_extra
     assert set(project["optional-dependencies"]) == {"test"}
+
+
+def test_index_and_static_files_are_sent_with_no_cache(tmp_path: Path) -> None:
+    client = TestClient(create_app(port=DEFAULT_PORT, data_root=tmp_path), base_url=f"http://127.0.0.1:{DEFAULT_PORT}")
+    for url in ("/", "/static/projects.js", "/static/runs.js", "/static/app.css"):
+        response = client.get(url)
+        assert response.status_code == 200, url
+        assert response.headers["cache-control"] == "no-cache", url
+
+
+def test_no_stale_placeholder_text_in_static_files() -> None:
+    text = "".join(p.read_text(encoding="utf-8") for p in STATIC_DIR.iterdir() if p.suffix in {".js", ".html"})
+    assert "arrives in a later batch" not in text
+    assert "Open in Simulation Lab" in (STATIC_DIR / "projects.js").read_text(encoding="utf-8")
+
