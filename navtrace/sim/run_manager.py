@@ -290,6 +290,7 @@ class RunManager:
                 "status": self.status.value, "run_id": self.run_id, "example_id": self.example_id,
                 "sim_time": row[C_TIME] if row else 0.0, "step": int(row[C_STEP]) if row else 0,
                 "x": row[C_X] if row else 0.0, "y": row[C_Y] if row else 0.0,
+                "yaw": row[C_YAW] if row else 0.0,
                 "speed_m_s": math.hypot(row[C_VX], row[C_VY]) if row else 0.0,
                 "commanded_speed_m_s": row[C_CMD] if row else 0.0,
                 "trail": list(self.trail), "events": self.events[-50:], "incident_ids": list(self.incident_ids),

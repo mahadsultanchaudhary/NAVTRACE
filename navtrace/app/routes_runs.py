@@ -79,7 +79,7 @@ def build_runs_router(get_runs: Callable[[], RunManager], get_incidents_dir: Cal
             cols = meta["telemetry_columns"]
             t = rec["telemetry"]
             ci = {c: i for i, c in enumerate(cols)}
-            series = {"time": t[:, ci["sim_time"]].tolist(), "x": t[:, ci["x"]].tolist(), "y": t[:, ci["y"]].tolist(),
+            series = {"time": t[:, ci["sim_time"]].tolist(), "x": t[:, ci["x"]].tolist(), "y": t[:, ci["y"]].tolist(), "yaw": t[:, ci["yaw"]].tolist(),
                       "cmd_speed": t[:, ci["cmd_speed"]].tolist(),
                       "speed": ((t[:, ci["vx"]] ** 2 + t[:, ci["vy"]] ** 2) ** 0.5).tolist()}
         result_file = root / incident_id / REPLAY_RESULT

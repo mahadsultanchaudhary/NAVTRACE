@@ -56,6 +56,8 @@ def test_run_capture_and_replay_through_the_api(client: TestClient) -> None:
     detail = client.get(f"/api/incidents/{iid}").json()
     assert detail["incident"]["triggers"][0]["detector_id"] == "Detector_A"
     assert len(detail["series"]["time"]) > 100
+    assert len(detail["series"]["yaw"]) == len(detail["series"]["x"])
+    assert all(isinstance(run[k], float) for k in ("x", "y", "yaw"))
     rep = client.post(f"/api/incidents/{iid}/replay", headers=H).json()["replay"]
     assert rep["result"] == "Matched"
     assert client.get(f"/api/incidents/{iid}").json()["replay"]["result"] == "Matched"

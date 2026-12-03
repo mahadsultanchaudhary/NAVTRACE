@@ -42,7 +42,25 @@
     var sx = canvas.width / (maxx - minx), sy = canvas.height / (maxy - miny), s = Math.min(sx, sy);
     return { s: s, tx: function (x) { return (x - minx) * s; }, ty: function (y) { return canvas.height - (y - miny) * s; } };
   }
-  function drawMap(canvas, trail, waypoints, marker, obstacles) {
+  var ROBOT_MIN_PX = 14;
+  /* Two-wheeled robot drawn to scale in metres (chassis 0.30 x 0.20, wheels 0.10 x 0.02 at y = +/-0.12, caster dot at the
+     rear, heading arrow). When the map scale would draw the chassis under ROBOT_MIN_PX, the whole robot is enlarged about its
+     centre so that it stays visible; the drawing is then larger than the real robot. */
+  function drawRobot(ctx, f, pose) {
+    var k = Math.max(1, ROBOT_MIN_PX / (0.30 * f.s)), u = f.s * k;
+    ctx.save();
+    ctx.translate(f.tx(pose[0]), f.ty(pose[1]));
+    ctx.rotate(-pose[2]);
+    ctx.scale(u, -u);
+    ctx.lineWidth = 1.5 / u;
+    ctx.fillStyle = "#4af"; ctx.fillRect(-0.15, -0.10, 0.30, 0.20);
+    ctx.fillStyle = "#ddd";
+    ctx.fillRect(-0.05, 0.11, 0.10, 0.02); ctx.fillRect(-0.05, -0.13, 0.10, 0.02);
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(-0.12, 0, 0.025, 0, 6.3); ctx.fill();
+    ctx.strokeStyle = "#fff"; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0.22, 0); ctx.lineTo(0.17, 0.04); ctx.moveTo(0.22, 0); ctx.lineTo(0.17, -0.04); ctx.stroke();
+    ctx.restore();
+  }
+  function drawMap(canvas, trail, waypoints, marker, obstacles, pose) {
     var ctx = canvas.getContext("2d");
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = "#101418"; ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -54,8 +72,8 @@
     ctx.stroke();
     ctx.fillStyle = "#fc3";
     (waypoints || []).forEach(function (w) { ctx.beginPath(); ctx.arc(f.tx(w[0]), f.ty(w[1]), 6, 0, 6.3); ctx.fill(); });
-    if (trail.length) { var l = trail[trail.length - 1]; ctx.fillStyle = "#4af"; ctx.beginPath(); ctx.arc(f.tx(l[0]), f.ty(l[1]), 6, 0, 6.3); ctx.fill(); }
-    if (marker) { ctx.fillStyle = "#f55"; ctx.beginPath(); ctx.arc(f.tx(marker[0]), f.ty(marker[1]), 7, 0, 6.3); ctx.fill(); }
+    if (marker) { ctx.strokeStyle = "#f55"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(f.tx(marker[0]), f.ty(marker[1]), 12, 0, 6.3); ctx.stroke(); }
+    if (pose) { drawRobot(ctx, f, pose); }
   }
   function drawChart(canvas, t, series, triggerTime) {
     var ctx = canvas.getContext("2d");
@@ -88,7 +106,7 @@
     $("lab-stop").disabled = !active;
     $("lab-pause").disabled = !(run.status === "Running" || run.status === "Capturing incident");
     $("lab-resume").disabled = run.status !== "Paused";
-    drawMap($("mon-map"), run.trail || [], run.waypoints || [], null, run.obstacles || []);
+    drawMap($("mon-map"), run.trail || [], run.waypoints || [], null, run.obstacles || [], (run.trail || []).length ? [run.x, run.y, run.yaw || 0] : null);
     rows($("mon-numbers"), [
       ["Status", run.status], ["Example", run.example_id || "-"], ["Simulated time (s)", fmt(run.sim_time, 2)], ["Step", run.step],
       ["Position x, y (m)", fmt(run.x, 2) + ", " + fmt(run.y, 2)], ["Commanded speed (m/s)", fmt(run.commanded_speed_m_s, 2)],
@@ -167,9 +185,9 @@
       var s = d.series;
       drawChart($("inc-chart"), s.time || [], [{ v: s.cmd_speed || [], color: "#4af" }, { v: s.speed || [], color: "#6c6" }], tr.sim_time);
       var trail = (s.x || []).map(function (x, i) { return [x, s.y[i]]; });
-      var trigPt = null;
-      (s.time || []).forEach(function (t, i) { if (trigPt === null && t >= tr.sim_time) { trigPt = [s.x[i], s.y[i]]; } });
-      drawMap($("inc-map"), trail, [], trigPt, m.obstacles || []);
+      var trigPt = null, trigPose = null;
+      (s.time || []).forEach(function (t, i) { if (trigPt === null && t >= tr.sim_time) { trigPt = [s.x[i], s.y[i]]; trigPose = [s.x[i], s.y[i], (s.yaw || [])[i] || 0]; } });
+      drawMap($("inc-map"), trail, [], trigPt, m.obstacles || [], trigPose);
       $("inc-replay").disabled = m.replay_availability !== "Available";
       showReplay(d.replay);
     });
