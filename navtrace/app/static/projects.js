@@ -440,6 +440,100 @@
     wp.appendChild(out);
   }
 
+  /* ---------------------------------------------------------------- folder upload (task 9.17) */
+  var ALLOWED_EXT = [".xml", ".urdf", ".stl", ".obj", ".png", ".jpg", ".jpeg"];
+  var picked = [];         // files that will be sent: { file, rel }
+  var skipped = [];        // files not sent: { path, reason }
+  var currentUpload = null;
+
+  function extOf(name) { var i = name.lastIndexOf("."); return i < 0 ? "" : name.slice(i).toLowerCase(); }
+  function renderRejected(list) {
+    var box = $("upload-rejected");
+    clear(box);
+    if (!list.length) { return; }
+    box.appendChild(h("h4", { text: "Files not sent or not accepted (" + list.length + ")" }));
+    var ul = h("ul", { class: "issues" });
+    list.forEach(function (r) { ul.appendChild(h("li", {}, h("strong", { text: r.path || "(no name)" }), h("span", { text: ": " + r.reason }))); });
+    box.appendChild(ul);
+  }
+  function onFolderChosen() {
+    var files = Array.prototype.slice.call($("imp-folder").files || []);
+    picked = []; skipped = [];
+    files.forEach(function (f) {
+      var parts = (f.webkitRelativePath || f.name).split("/");
+      if (f.webkitRelativePath) { parts.shift(); }   // drop the chosen folder's own name
+      var rel = parts.join("/");
+      if (parts.some(function (p) { return p.charAt(0) === "."; })) { skipped.push({ path: rel, reason: "Hidden files and folders are not sent." }); return; }
+      if (ALLOWED_EXT.indexOf(extOf(f.name)) < 0) { skipped.push({ path: rel, reason: "Not a model, mesh or texture file type NAVTRACE reads, so it was not sent." }); return; }
+      picked.push({ file: f, rel: rel });
+    });
+    var mains = picked.filter(function (x) { var e = extOf(x.rel); return e === ".xml" || e === ".urdf"; })
+      .sort(function (a, b) { return a.rel.split("/").length - b.rel.split("/").length || (a.rel < b.rel ? -1 : 1); });
+    var sel = $("imp-main-select");
+    clear(sel);
+    mains.forEach(function (m) { sel.appendChild(h("option", { value: m.rel, text: m.rel })); });
+    $("upload-main-row").hidden = mains.length < 2;
+    renderRejected(skipped);
+    $("btn-upload").disabled = mains.length === 0;
+    $("upload-progress").textContent = mains.length === 0
+      ? (files.length ? "No .xml or .urdf model file was found in that folder." : "")
+      : picked.length + " file(s) will be sent, " + skipped.length + " skipped. The main model file is " + mains[0].rel + (mains.length > 1 ? " (change it above)." : ".");
+  }
+  function putFile(uid, item) {
+    return fetch("/api/uploads/" + uid + "/file?path=" + encodeURIComponent(item.rel), {
+      method: "PUT", headers: { "Content-Type": "application/octet-stream" }, body: item.file
+    }).then(function (r) { return r.json().then(function (d) { return d; }, function () { return { ok: false, issues: [{ reason: "The server sent an unreadable answer." }] }; }); },
+      function () { return { ok: false, issues: [{ reason: "NAVTRACE could not reach the local service." }] }; });
+  }
+  function uploadAndCheck() {
+    var main = $("imp-main-select").value;
+    if (!main) { return; }
+    $("btn-upload").disabled = true;
+    clear($("preflight-view"));
+    var rejected = skipped.slice();
+    var prev = currentUpload; currentUpload = null;
+    (prev ? api("DELETE", "/api/uploads/" + prev) : Promise.resolve()).then(function () { return api("POST", "/api/uploads"); }).then(function (res) {
+      if (!res.data.ok) { say("The upload could not be started.", true); $("btn-upload").disabled = false; return; }
+      var uid = res.data.upload_id; currentUpload = uid;
+      var i = 0;
+      function next() {
+        if (i >= picked.length) { return Promise.resolve(); }
+        var item = picked[i++];
+        $("upload-progress").textContent = "Sending file " + i + " of " + picked.length + ": " + item.rel;
+        if (item.file.size > res.data.max_file_bytes) {
+          rejected.push({ path: item.rel, reason: "The file is over the size limit of " + res.data.max_file_bytes + " bytes, so it was not sent." });
+          return next();
+        }
+        return putFile(uid, item).then(function (d) {
+          if (!d.ok) { (d.issues || []).forEach(function (is) { rejected.push({ path: item.rel, reason: is.reason || "Not accepted." }); }); }
+          return next();
+        });
+      }
+      return next().then(function () {
+        renderRejected(rejected);
+        var sent = picked.length - (rejected.length - skipped.length);
+        $("upload-progress").textContent = sent + " file(s) uploaded. Checking the model...";
+        if (rejected.some(function (r) { return r.path === main; })) {
+          $("upload-progress").textContent = "The main model file was not accepted, so the model was not checked. See the list above.";
+          $("btn-upload").disabled = false;
+          return null;
+        }
+        return api("POST", "/api/uploads/" + uid + "/preflight", { main_file: main });
+      });
+    }).then(function (res) {
+      $("btn-upload").disabled = false;
+      if (!res) { return; }
+      if (!res.data.ok) { say("The model was not checked.", true); $("preflight-view").appendChild(issueList(res.data.issues)); return; }
+      say("");
+      $("upload-progress").textContent = "";
+      renderReport(res.data);
+      if (res.data.upload_discarded) {
+        currentUpload = null;
+        $("preflight-view").appendChild(h("p", { class: "note", text: "NAVTRACE removed the uploaded copy. After you fix the files, choose the folder again." }));
+      }
+    });
+  }
+
   /* ---------------------------------------------------------------- wiring */
   $("up-folder").addEventListener("change", function () { readPick(true); });
   $("up-files").addEventListener("change", function () { readPick(false); });
@@ -447,6 +541,8 @@
   $("btn-import").addEventListener("click", function () { $("import-panel").hidden = false; $("up-folder").focus(); });
   $("btn-examples").addEventListener("click", function () { $("examples-panel").scrollIntoView(); });
   $("btn-preflight").addEventListener("click", runPreflight);
+  $("imp-folder").addEventListener("change", onFolderChosen);
+  $("btn-upload").addEventListener("click", uploadAndCheck);
   loadExamples();
   loadProjects();
 })();

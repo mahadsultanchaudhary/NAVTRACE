@@ -309,3 +309,25 @@ def test_creating_the_app_creates_no_upload_folder(data_root: Path) -> None:
     create_app(port=PORT, data_root=data_root)
     assert not data_root.exists()
     shutil.rmtree(data_root, ignore_errors=True)
+
+
+# ------------------------------------------------------------------ UI wording and wiring (checked by string; the picker itself needs a browser)
+def test_page_offers_the_folder_picker_and_keeps_the_typed_path(client: TestClient) -> None:
+    html = client.get("/").text
+    for phrase in ("Option 1: choose a model folder", "Option 2: type the path of a model file", 'id="imp-folder"', "webkitdirectory",
+                   'id="imp-main"', 'id="btn-preflight"', 'id="btn-upload"', "Your original files are never changed"):
+        assert phrase in html, phrase
+    flat = " ".join(html.split())
+    assert "sends the contents of the files to NAVTRACE. It does not send where the files are on your computer" in flat
+    assert "removes it after one hour" in flat
+    for word in ("sandboxed", "isolated", "secure"):
+        assert word not in html.lower()
+
+
+def test_script_sends_contents_one_file_at_a_time_and_lists_rejected_files() -> None:
+    js = (Path(__file__).resolve().parents[2] / "navtrace/app/static/projects.js").read_text(encoding="utf-8")
+    for phrase in ("application/octet-stream", "encodeURIComponent(item.rel)", 'method: "PUT"', "parts.shift()", "Hidden files and folders are not sent",
+                   "Files not sent or not accepted", "is.reason", "uploadAndCheck", "NAVTRACE removed the uploaded copy", "/preflight"):
+        assert phrase in js, phrase
+    assert "webkitRelativePath" in js and "innerHTML" not in js
+    assert "runPreflight" in js and "/api/imports/preflight" in js, "the typed path is still wired"
