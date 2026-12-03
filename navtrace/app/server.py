@@ -20,6 +20,7 @@ from fastapi.staticfiles import StaticFiles
 from navtrace.app.guard import HostOriginGuard
 from navtrace.app.routes_projects import build_router
 from navtrace.app.routes_runs import build_runs_router
+from navtrace.app.routes_settings import build_settings_router
 from navtrace.sim.run_manager import RunManager
 from navtrace.importer.limits import DEFAULT_LIMITS, ImportLimits
 from navtrace.importer.uploads import UPLOAD_TTL_S
@@ -71,6 +72,7 @@ def create_app(port: int = DEFAULT_PORT, data_root: Path | None = None, limits: 
     def incidents_dir() -> Path:
         return get_manager().paths.incidents_dir
     app.include_router(build_runs_router(get_runs, incidents_dir))
+    app.include_router(build_settings_router(lambda: get_manager().paths, port, limits))
 
     @app.get("/", include_in_schema=False)
     def index() -> FileResponse:

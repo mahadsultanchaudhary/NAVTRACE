@@ -131,3 +131,28 @@ def test_no_stale_placeholder_text_in_static_files() -> None:
     assert "arrives in a later batch" not in text
     assert "Open in Simulation Lab" in (STATIC_DIR / "projects.js").read_text(encoding="utf-8")
 
+
+def test_settings_info_route_lists_read_only_facts(tmp_path: Path) -> None:
+    client = TestClient(create_app(port=DEFAULT_PORT, data_root=tmp_path), base_url=f"http://127.0.0.1:{DEFAULT_PORT}")
+    body = client.get("/api/settings-info").json()
+    assert body["ok"] is True
+    assert body["data_folder"] == str(tmp_path)
+    assert body["exports_folder"] and body["port"] == DEFAULT_PORT
+    assert body["mujoco_version"] and body["os"] and body["cpu"]
+    assert body["replay_tolerances"]["position_m"] == 1e-6
+    assert body["detector_a"]["movement_threshold_m_s"] == 0.02
+    assert body["import_limits"]["max_files"] == 500
+    assert body["queue_bounds"]["TELEMETRY"] == 500
+    assert "pending" in body["pending_notice"]
+    assert "basic validation does not make hostile files safe" in body["trust_warning"].lower()
+    assert body["license"] == "Apache-2.0"
+    assert client.post("/api/settings-info").status_code in (404, 405)
+
+
+def test_settings_page_uses_text_content_only() -> None:
+    html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+    assert "Placeholder." not in html
+    for ident in ("set-env", "set-tol", "set-det", "set-limits", "set-queues", "set-trust", "set-pending", "set-license"):
+        assert f'id="{ident}"' in html
+    js = (STATIC_DIR / "runs.js").read_text(encoding="utf-8")
+    assert "innerHTML" not in js and "insertAdjacentHTML" not in js

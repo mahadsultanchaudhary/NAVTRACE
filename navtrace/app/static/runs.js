@@ -212,6 +212,22 @@
     $("lab-message").textContent = "Example selected. Choose a speed and click Start.";
     showArea("simulation-lab");
   };
+  function initSettings() {
+    api("GET", "/api/settings-info").then(function (d) {
+      if (!d.ok) { $("set-trust").textContent = firstIssue(d); return; }
+      $("set-trust").textContent = d.trust_warning;
+      $("set-pending").textContent = d.pending_notice;
+      rows($("set-env"), [["Data folder", d.data_folder], ["Exports folder", d.exports_folder], ["Port", d.port],
+        ["MuJoCo version", d.mujoco_version], ["Operating system", d.os], ["CPU", d.cpu]]);
+      function pairs(o) { return Object.keys(o).map(function (k) { return [k, o[k]]; }); }
+      rows($("set-tol"), pairs(d.replay_tolerances));
+      rows($("set-det"), pairs(d.detector_a));
+      rows($("set-limits"), pairs(d.import_limits));
+      rows($("set-queues"), pairs(d.queue_bounds));
+      $("set-license").textContent = "License: " + d.license;
+    });
+  }
   initLab();
   initIncidents();
+  initSettings();
 })();

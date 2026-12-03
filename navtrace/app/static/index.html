@@ -125,7 +125,18 @@
         <div id="inc-replay-result" aria-live="polite"></div>
       </div>
     </section>
-    <section id="settings" class="area"><h2>Settings</h2><p>Placeholder.</p></section>
+    <section id="settings" class="area">
+      <h2>Settings</h2>
+      <p class="note">Read-only information. Settings cannot be edited in this version.</p>
+      <p class="warning" id="set-trust"></p>
+      <p class="note" id="set-pending"></p>
+      <div class="panel"><h3>Environment</h3><table id="set-env"></table></div>
+      <div class="panel"><h3>Replay tolerances</h3><table id="set-tol"></table></div>
+      <div class="panel"><h3>Detector_A thresholds (incident example)</h3><table id="set-det"></table></div>
+      <div class="panel"><h3>Import limits</h3><table id="set-limits"></table></div>
+      <div class="panel"><h3>Queue bounds (messages)</h3><table id="set-queues"></table></div>
+      <p id="set-license"></p>
+    </section>
   </main>
   <script src="/static/app.js"></script>
   <script src="/static/projects.js"></script>
