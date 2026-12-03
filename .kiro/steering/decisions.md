@@ -73,7 +73,7 @@ Rootless Podman, strict container or security hardening, pip-audit, Trivy, GitHu
 
 ## Batch 2 known limitations
 
-- No Host/Origin check yet. It must be added with the first route that changes state.
+- Host/Origin check: added in Batch 4 Run B part 2 (`navtrace/app/guard.py`, task 9.14). It is not authentication; any local program can still call the API.
 - No test for a failed settings write or for load_settings returning ok=False.
 - Default port 8765 is a placeholder.
 - Data and export paths are still pending (OQ-11).
@@ -96,3 +96,12 @@ Rootless Podman, strict container or security hardening, pip-audit, Trivy, GitHu
 - An MJCF without wheel actuators gets Passive only through `gate_not_urdf`. Actuators are added to URDF models only.
 - `wheel_ctrl` was not ported from the spike. It belongs to task 11.2.
 - Basic validation does not make hostile files safe.
+
+## Batch 4 Run B part 2 known limitations
+
+- The import path is typed by the user (full local path). A browser upload is proposed under task 9.14 notes and not built.
+- Import sessions (preflight results) are held in memory; a server restart drops them, and `staging/` folders left by a crash are not cleaned up.
+- The incident library does not exist yet, so the Welcome screen shows no Incident counts (Requirement 1.4). Removal with "keep" retains `model/` and `derived/` and writes `retained.json`; the Incident store (later batch) must read it. OQ-20 (default "keep") is still pending.
+- MJCF wheel confirmation takes control limits from the model's own velocity actuators and requires a `ctrlrange` on them. NAVTRACE never adds or changes actuators in an MJCF model. Evidence is for the tiny fixtures and small variants only.
+- The URDF driving check is wheel response only (the fixture has no floor). The browser UI (`projects.js`) is checked by syntax and string tests plus manual browser checks, not by an automated browser test.
+- The Host/Origin guard allows a request with no Origin header (curl, tests).

@@ -214,7 +214,7 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
   - Run `pytest -q`; report changed files and limitations; do not proceed if core tests fail.
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 9. Batch 4: import, validation and managed storage (adds defusedxml)
+- [x] 9. Batch 4: import, validation and managed storage (adds defusedxml)
   - [x] 9.1 Implement the file-type allowlist in `navtrace/importer/filetypes.py`
     - `.xml` is MJCF, `.urdf` is URDF; mesh formats: binary STL and OBJ only, ASCII STL rejected with a NAVTRACE message, every `package://`, `file://` and `http://` URI rejected (D2, P1), plus NAVTRACE mesh preflight (path confinement, extension against content, size and mesh count); reject MJZ, scripts (extension and shebang), executables and shared libraries (extension and magic bytes), unsupported asset formats, each with a reason; read bytes only
     - _Requirements: 7.2, 7.3, 7.5, 7.6, 7.8, 7.9, 7.10_
@@ -268,25 +268,36 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
     - Texture formats `.png` and `.jpg` are rejected as unsupported assets in Run A (clear reason, code `unsupported_asset_format`). Revisit after Run B (see decisions.md).
     - _Requirements: 9.1, 9.2, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7_
 
-  - [ ] 9.13 Implement managed storage and the Project_Manager in `navtrace/projects/manager.py`
+  - [x] 9.13 Implement managed storage and the Project_Manager in `navtrace/projects/manager.py`
     - `create_from_example`, `create_from_import` (only when ready; copy the main model file and every accepted asset into managed storage), `list`, `reopen`, `remove(incidents="keep"|"delete")`; Runs, replays and reports use the managed copy; Original_Files keep content, permissions and modification time; keep managed copies needed by retained Incidents
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 28.9, 28.10, 28.11, 28.12_
     - Note (Run B part 1): `run_preflight(main_file, project_dir, staging_dir, limits)` needs a `staging_dir` that is empty or new and outside the project directory. MuJoCo compiles only the staged copy; reuse or re-copy it when creating the managed copy.
 
-  - [ ] 9.14 Add project and import API routes and UI
+  - [x] 9.14 Add project and import API routes and UI
     - `navtrace/app/routes_projects.py`; static `projects.js`; Welcome screen import action, example cards, recent projects, preflight view with trust warning, project removal prompt, and the URDF wheel-confirmation screen (suggested joints, confirm left and right, enter radius, separation and limits, show validation result)
     - _Requirements: 1.1, 1.2, 1.3, 6.4, 6.6, 10.6, 11.4, 33.4, 33.5, 33.10_
     - Note (Run B part 1): the first state-changing routes added here must include the Host/Origin check listed under the Batch 2 known limitations in decisions.md. `run_preflight` needs a `staging_dir` (empty or new, outside the project directory).
+    - Note (Run B part 2, done): Host/Origin guard is in `navtrace/app/guard.py`. The wheel confirmation screen serves URDF (NAVTRACE adds actuators) and MJCF (the model's own velocity actuators on the confirmed joints; no injection; control limits read from those actuators). Browser testing found MJCF projects never reached the compatibility gate, so differential drive stayed withheld with a wrong reason; fixed and covered by tests and mutation checks.
+    - PROPOSAL, NOT APPROVED, NOT BUILT: browser file or folder upload instead of typing a path (candidate task 9.17). Needs your decision before any code.
+      - Goal: pick a model folder in the browser (`<input type="file" webkitdirectory multiple>`), keep the typed-path import as a second option on the same panel.
+      - No new dependency. `python-multipart` is not installed and FastAPI needs it for multipart forms, so this design avoids multipart. Option A (recommended): one request per file with a raw body. `POST /api/uploads` returns an `upload_id`; `PUT /api/uploads/{upload_id}/file?path=<relative path>` sends the file bytes (`application/octet-stream`); `POST /api/uploads/{upload_id}/preflight` runs the existing preflight on the uploaded folder. Option B: JSON with base64 content (about 33 percent larger, whole file in memory). Option C: multipart with `python-multipart` (needs your approval as a dependency). The existing Host/Origin guard already covers PUT.
+      - Relative paths are treated like path confinement: take the browser's relative path, drop the top folder name, then reject an empty path, an absolute path, a backslash, a NUL or control character, a `.` or `..` segment, a drive prefix, a segment over 255 bytes, a path over 1024 bytes, and a case-insensitive duplicate. Files are written with `O_CREAT|O_EXCL|O_NOFOLLOW` as regular files only, so no symlink can exist in the upload folder, and the resolved path must lie inside `data_root/uploads/<upload_id>/`. The upload id is a server-issued 32-character hex token, as for imports.
+      - Limits are enforced while streaming, from the existing Import_Limits (50 MiB per file, 200 MiB total, 500 files by default): the `Content-Length` header is checked first and the stream is cut off at the limit, then the partial file is deleted.
+      - After upload the existing preflight runs with the upload folder as the project folder, so path confinement, the allowlist, XML safety and limits are unchanged. The managed copy is made from the staged copy as today. The upload folder is deleted after create, discard or a one-hour expiry (cleaned at start-up and on each new upload).
+      - Original files: the browser reads the user's files and never changes them; the server only holds a temporary copy. Permissions and modification time of the originals are not sent, so there is nothing to preserve.
+      - Known limits of the browser approach: the browser decides what the folder contains and follows symlinks itself; very large folders need many requests; `webkitdirectory` is supported by Firefox and Chromium-based browsers.
+      - Tests planned: path sanitising table (each rejection above), two uploads cannot write outside their folder, limit cut-off deletes the partial file, foreign Origin and Host rejected, typed-path import still works, originals unchanged, no file left after discard. Mutation checks: sanitiser removed, limit check removed, `O_NOFOLLOW` removed, Origin check removed.
+      - Questions for you: (1) Option A, or do you prefer to approve `python-multipart` (option C)? (2) Is the one-hour expiry and the 200 MiB total acceptable? (3) Should the upload be a new task 9.17 inside Batch 4, or a later batch?
 
   - [ ]* 9.15 Write property test for the compatibility gate in `tests/importer/test_prop_diffdrive_gate.py`
     - **Property 22: Differential-drive compatibility gate**
     - **Validates: Requirements 33.3, 33.4, 33.5, 33.6, 33.7, 33.9, 11.3**
 
-  - [ ] 9.16 Write import and project integration tests in `tests/importer/test_import_integration.py` and `tests/projects/test_manager.py`
+  - [x] 9.16 Write import and project integration tests in `tests/importer/test_import_integration.py` and `tests/projects/test_manager.py`
     - Valid MJCF and URDF fixtures import; compile errors are readable; preflight fields populated; imported files copied to managed storage and used for later steps; originals byte-identical with unchanged permissions and modification time; project removal and reopen behave as specified; API smoke tests
     - _Requirements: 6.3, 6.5, 9.3, 10.1, 10.2, 10.3, 10.4, 10.5, 28.9, 28.10, 28.11, 28.12_
 
-- [ ] 10. Checkpoint: import and validation
+- [x] 10. Checkpoint: import and validation
   - Run `pytest -q`; report changed files and limitations. Import safety tests (9.5, 9.6, 9.7) must pass before continuing.
   - Ensure all tests pass, ask the user if questions arise.
 
