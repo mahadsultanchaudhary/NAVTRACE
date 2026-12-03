@@ -111,7 +111,8 @@ def test_only_data_root_is_written_and_only_below_uploads_during_upload(client: 
     put(client, uid, "robot.xml", (mjcf_src / "robot.xml").read_bytes())
     put(client, uid, "../escape.xml", b"x")
     put(client, uid, "a/../../escape2.xml", b"x")
-    put(client, uid, "%2e%2e/escape3.xml", b"x")
+    assert client.put(f"/api/uploads/{uid}/file?path=..%2Fescape3.xml", content=b"x", headers=OCTET).status_code == 400  # encoded '../'
+    assert client.put(f"/api/uploads/{uid}/file?path=%2e%2e%2f%2e%2e%2fescape4.xml", content=b"x", headers=OCTET).status_code == 400
     put(client, uid, "/tmp/abs.xml", b"x")
     now = {str(p.relative_to(tmp_path)) for p in tmp_path.rglob("*") if data_root not in p.parents and p != data_root}
     assert now == outside, "nothing outside the data root was written"
