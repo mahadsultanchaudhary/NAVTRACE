@@ -8,12 +8,14 @@ NAVTRACE is a local-first tool for watching a MuJoCo simulation, saving evidence
 
 1. Runs a built-in MuJoCo example in a separate worker process, using a built-in differential-drive control profile.
 2. Streams telemetry, physics checkpoints and every control input to the main process, which keeps a rolling buffer (like a dashcam).
-3. Detector_A ("Possible robot stall") watches for commanded motion with no measured motion. When it triggers at Critical severity, NAVTRACE saves one incident: a description (JSON), the numbers (NumPy `.npz`), a physics checkpoint from before the event, every control row, and a copy of the model files with hashes.
+3. Detector_A ("Possible robot stall") watches for commanded motion with no measured motion. Measured speed is the mean over the last 0.3 s (`smoothing_s`), so single noisy samples do not count. When it triggers at Critical severity, NAVTRACE saves one incident: a description (JSON), the numbers (NumPy `.npz`), a physics checkpoint from before the event, every control row, and a copy of the model files with hashes.
 4. After the original process has ended, you can replay the incident. A new process compiles the stored model, restores the checkpoint, steps the recorded controls and compares the result with the record.
 
 Replay is **tolerance-checked reproduction** (position 1e-6 m, angles 1e-6 rad with wrapped yaw, velocities 1e-5, time 1e-9 s). The result is one of: Matched, Different, "Environment differs — comparison only", or Replay unavailable. Matched or Different is reported only when the MuJoCo version, operating system and CPU architecture equal the record. NAVTRACE does not claim bit-identical replay across versions, CPUs or operating systems.
 
 A detector reports an observed condition. It does not determine a cause.
+
+The **Settings** page shows the data folder, port, MuJoCo version, operating system, CPU, replay tolerances, Detector_A thresholds (placeholders), import limits and queue bounds. The Live Monitor draws the robot as a top-down shape that shows its heading.
 
 If the worker dies, the incident is saved from the evidence already received, marked Partial, and it still replays up to the last step received.
 
@@ -36,11 +38,12 @@ Open http://127.0.0.1:8765 in a browser. The service listens on 127.0.0.1 only a
 ## Try it (about two minutes)
 
 1. Open **Simulation Lab**. Choose "Blocked corridor incident" and speed "5x". Click **Start**.
-2. In **Live Monitor** the robot drives toward a barrier and stops. After about two seconds of no movement, Detector_A triggers and the event log shows it.
+2. In **Live Monitor** the robot drives toward a barrier and stops. The incident is triggered a couple of seconds after the stop, once Detector_A has seen commanded motion with no measured motion for its hold time. The event log shows it.
 3. When the run ends (Timed Out, because the goal is behind the barrier), open **Incidents** and click the incident.
 4. Click **Replay from saved checkpoint**. A new process replays it. The result table shows each signal's difference and tolerance.
 
-The "Nominal navigation" and "Robust navigation" examples finish without an incident.
+The "Nominal navigation" and "Robust navigation" examples finish without an incident, and their robots have no obstacle contact in the runs checked.
+5. Optional: import a model in **Projects**. If it is in the supported subset described above, fill in **Run options** on its Project page and start a run. Other models can be imported and validated but not run.
 
 ## Tests
 
@@ -53,7 +56,7 @@ Tests write only inside the project (`.tmp/pytest`) and never touch your real da
 
 ## What is not built
 
-Planned in the spec but not in this build: Detectors B (contact) and C (instability), incident grouping and recovery rules, portable incident export and package import, running imported models beyond the subset above, a full incident library, and most property tests. Waypoints and detector thresholds for the examples are placeholders that have been checked only by the runs above.
+Planned in the spec but not in this build: Detectors B (contact) and C (instability), incident grouping and recovery rules, portable incident export and package import, running imported models beyond the subset above (the Run options form covers that subset only), a full incident library, and most property tests. Waypoints and detector thresholds for the examples are placeholders that have been checked only by the runs above.
 
 ## Limits
 
