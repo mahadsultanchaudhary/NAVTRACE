@@ -230,10 +230,15 @@ def discover(
             return
         files.append(DiscoveredFile(label, depth))
         if root.tag == "robot":
+            # MuJoCo's URDF extension <mujoco><compiler meshdir="..."/></mujoco> sets the mesh folder.
+            for el in root.iter("compiler"):
+                for key in state:
+                    if el.get(key) is not None:
+                        state[key] = el.get(key) or ""
             for el in root.iter("mesh"):
                 filename = el.get("filename")
                 if filename:
-                    add_asset(filename, "mesh", "", label, depth)
+                    add_asset(filename, "mesh", state["meshdir"] or state["assetdir"], label, depth)
             return
         for el in root.iter():
             tag = el.tag

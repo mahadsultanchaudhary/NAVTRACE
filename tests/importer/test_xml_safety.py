@@ -156,6 +156,29 @@ def test_urdf_mesh_discovery_and_package_rejected(tmp_path):
     assert [i.code for i in result.issues] == ["uri_rejected"]
 
 
+def test_urdf_mujoco_compiler_meshdir_is_applied(tmp_path):
+    (tmp_path / "meshes").mkdir()
+    (tmp_path / "meshes" / "a.stl").write_bytes(b"x")
+    body = "<link name='l'><visual><geometry><mesh filename='a.stl'/></geometry></visual></link>"
+    (tmp_path / "r.urdf").write_text(
+        f"<robot name='r'><mujoco><compiler meshdir='meshes'/></mujoco>{body}</robot>")
+    result = discover(tmp_path / "r.urdf", tmp_path)
+    assert result.ok and [(a.path, a.kind) for a in result.assets] == [("meshes/a.stl", "mesh")]
+    # without the extension the file is looked up beside the URDF and reported missing
+    (tmp_path / "n.urdf").write_text(f"<robot name='n'>{body}</robot>")
+    assert [i.code for i in discover(tmp_path / "n.urdf", tmp_path).issues] == ["file_missing"]
+
+
+def test_urdf_meshdir_cannot_leave_the_project(tmp_path):
+    (tmp_path / "proj").mkdir()
+    (tmp_path / "a.stl").write_bytes(b"x")
+    (tmp_path / "proj" / "r.urdf").write_text(
+        "<robot name='r'><mujoco><compiler meshdir='..'/></mujoco><link name='l'><visual><geometry>"
+        "<mesh filename='a.stl'/></geometry></visual></link></robot>")
+    result = discover(tmp_path / "proj" / "r.urdf", tmp_path / "proj")
+    assert [i.code for i in result.issues] == ["path_escapes"]
+
+
 # Review fixes (basic validation; results are data).
 
 
