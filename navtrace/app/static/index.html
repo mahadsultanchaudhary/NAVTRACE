@@ -87,12 +87,48 @@
         <div id="remove-panel" hidden></div>
       </div>
     </section>
-    <section id="simulation-lab" class="area"><h2>Simulation Lab</h2><p>Placeholder.</p></section>
-    <section id="live-monitor" class="area"><h2>Live Monitor</h2><p>Placeholder.</p></section>
-    <section id="incidents" class="area"><h2>Incidents</h2><p>Placeholder.</p></section>
+    <section id="simulation-lab" class="area">
+      <h2>Simulation Lab</h2>
+      <p class="note">Runs one of the built-in examples in a separate worker process. NAVTRACE keeps the last stretch of
+        history in memory and saves an incident when Detector_A triggers. Control profiles are built in; no external controller is run.</p>
+      <div class="panel">
+        <label>Example <select id="lab-example"></select></label>
+        <label>Speed <select id="lab-speed"></select></label>
+        <button id="lab-start" type="button">Start</button>
+        <button id="lab-pause" type="button" disabled>Pause</button>
+        <button id="lab-resume" type="button" disabled>Resume</button>
+        <button id="lab-stop" type="button" disabled>Stop</button>
+        <p id="lab-message" aria-live="polite"></p>
+        <p>Status: <strong id="lab-status">Ready</strong></p>
+      </div>
+    </section>
+    <section id="live-monitor" class="area">
+      <h2>Live Monitor</h2>
+      <div class="panel">
+        <canvas id="mon-map" width="640" height="320" aria-label="Top-down map of the robot path"></canvas>
+        <table id="mon-numbers"></table>
+        <p class="note" id="mon-note">Achieved real-time factor is shown as measured; no real-time promise is made when the machine cannot sustain it.</p>
+      </div>
+      <div class="panel"><h3>Event log</h3><ul id="mon-events"></ul>
+        <p id="mon-incident-link"></p></div>
+    </section>
+    <section id="incidents" class="area">
+      <h2>Incidents</h2>
+      <div class="panel"><ul id="inc-list"></ul><p id="inc-empty" class="note">No incidents saved yet. Run the Blocked corridor example in the Simulation Lab.</p></div>
+      <div class="panel" id="inc-detail" hidden>
+        <h3 id="inc-title"></h3>
+        <table id="inc-facts"></table>
+        <p class="note" id="inc-cause"></p>
+        <canvas id="inc-chart" width="640" height="220" aria-label="Commanded and measured speed over time"></canvas>
+        <canvas id="inc-map" width="640" height="220" aria-label="Recorded path"></canvas>
+        <p><button id="inc-replay" type="button">Replay from saved checkpoint</button></p>
+        <div id="inc-replay-result" aria-live="polite"></div>
+      </div>
+    </section>
     <section id="settings" class="area"><h2>Settings</h2><p>Placeholder.</p></section>
   </main>
   <script src="/static/app.js"></script>
   <script src="/static/projects.js"></script>
+  <script src="/static/runs.js"></script>
 </body>
 </html>

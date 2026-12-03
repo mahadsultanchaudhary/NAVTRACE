@@ -102,3 +102,28 @@ def test_changed_controls_give_different(finished, tmp_path) -> None:
     res = run_replay(copy)
     assert res["result"] == ComparisonResult.DIFFERENT.value, res
     assert res["exceeding"]
+
+
+def test_worker_killed_during_capture_saves_partial_incident_that_still_replays(tmp_path) -> None:
+    import time
+    root = tmp_path / "inc_crash"
+    rm = RunManager(root)
+    ok, why = rm.start("incident", speed=5.0)
+    assert ok, why
+    deadline = time.time() + 60
+    while time.time() < deadline and not rm.snapshot()["capturing"]:
+        time.sleep(0.05)
+    assert rm.snapshot()["capturing"], "capture never opened"
+    time.sleep(0.3)
+    rm._proc.kill()          # the worker dies without sending WORKER_EXIT
+    assert rm.wait(60)
+    snap = rm.snapshot()
+    assert snap["status"] == SimulationStatus.FAILED.value
+    assert len(snap["incident_ids"]) == 1
+    meta = read_incident(root, snap["incident_ids"][0])
+    assert meta["capture_status"] == "Partial"
+    assert any("worker ended unexpectedly" in m for m in meta["missing_items"])
+    assert meta["post_event_window_actual_s"] < meta["post_event_window_nominal_s"]
+    assert meta["replay_availability"] == "Available"      # evidence received is gap-free up to the last step
+    res = run_replay(root / snap["incident_ids"][0])
+    assert res["result"] == ComparisonResult.MATCHED.value, res
