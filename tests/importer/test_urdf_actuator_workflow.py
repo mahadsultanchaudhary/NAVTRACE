@@ -104,6 +104,10 @@ def test_adds_two_velocity_actuators_in_memory_only(urdf_proj: Path) -> None:
     assert names == [ua.LEFT_ACTUATOR_NAME, ua.RIGHT_ACTUATOR_NAME]
     assert np.allclose(r.model.actuator_gainprm[:, 0], 0.2) and np.allclose(r.model.actuator_biasprm[:, 2], -0.2)
     assert np.allclose(r.model.actuator_ctrlrange, [[-20, 20], [-20, 20]])
+    assert list(r.model.actuator_ctrllimited) == [1, 1]  # the limits are enforced, not just stored
+    assert list(r.model.actuator_forcelimited) == [0, 0]  # no force limit unless given
+    bodies = {mujoco.mj_id2name(r.model, mujoco.mjtObj.mjOBJ_BODY, i) for i in range(r.model.nbody)}
+    assert {"base_link", "left_wheel", "right_wheel", "caster"} <= bodies  # static bodies are kept (fusestatic off)
     # files: bytes, mode and mtime unchanged, and nothing was written next to them
     assert [snap(urdf), snap(stl)] == before
     assert sorted(p.name for p in urdf_proj.rglob("*")) == listing
@@ -127,6 +131,12 @@ def test_metadata_records_actuators_joints_limits_and_subset(urdf_proj: Path) ->
     assert dm["source_sha256"].startswith("sha256:")
     text = json.dumps(r.metadata).lower()  # serialisable, and no banned wording
     assert not any(w in text for w in BANNED)
+
+
+def test_force_limit_is_applied_to_both_actuators(urdf_proj: Path) -> None:
+    r = build(urdf_proj, force_limit=3.0)
+    assert list(r.model.actuator_forcelimited) == [1, 1]
+    assert np.allclose(r.model.actuator_forcerange, [[-3, 3], [-3, 3]])
 
 
 def test_default_kv_is_0_2() -> None:
@@ -233,6 +243,29 @@ def test_kv_boundary_matches_the_ratio(urdf_proj: Path) -> None:
     assert build(urdf_proj, kv=limit_kv * 0.97).ok
     for kv in (limit_kv * 1.001, limit_kv * 1.5, limit_kv * 10):
         assert_passive_only(build(urdf_proj, kv=kv), "kv_unstable")
+
+
+def _model_with_ratio(urdf_proj: Path, left_invw: float, right_invw: float):
+    """The probe model with dt=0.5 and chosen inverse inertias so kv=1.0 gives an exact ratio."""
+    model = build(urdf_proj).model
+    model.opt.timestep = 0.5
+    for name, invw in (("left_wheel_joint", left_invw), ("right_wheel_joint", right_invw)):
+        jid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, name)
+        model.dof_invweight0[int(model.jnt_dofadr[jid])] = invw
+    return model
+
+
+def test_kv_ratio_of_exactly_one_is_rejected_and_just_below_is_accepted(urdf_proj: Path) -> None:
+    model = _model_with_ratio(urdf_proj, 2.0, 2.0)  # kv * dt / inertia = 1.0 * 0.5 / 0.5 = 1.0
+    issue = ua.kv_stability_problem(model, inputs(kv=1.0))
+    assert issue is not None and issue.code == "kv_unstable" and "1.00" in issue.reason
+    assert ua.kv_stability_problem(model, inputs(kv=0.999)) is None
+
+
+@pytest.mark.parametrize(("left", "right", "named"), [(0.001, 2.0, "right_wheel_joint"), (2.0, 0.001, "left_wheel_joint")])
+def test_kv_check_covers_each_wheel(urdf_proj: Path, left: float, right: float, named: str) -> None:
+    issue = ua.kv_stability_problem(_model_with_ratio(urdf_proj, left, right), inputs(kv=1.0))
+    assert issue is not None and f"'{named}'" in issue.reason
 
 
 def test_kv_rejects_non_euler(urdf_proj: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -357,6 +390,23 @@ def test_stored_derived_model_matches_in_memory_model_within_tolerance(urdf_proj
         mujoco.mj_step(r.model, a)
         mujoco.mj_step(stored, b)
     assert np.max(np.abs(a.qpos - b.qpos)) < 1e-6 and np.max(np.abs(a.qvel - b.qvel)) < 1e-5
+
+
+def test_stored_file_that_does_not_recompile_or_differs_is_reported(urdf_proj: Path, tmp_path: Path,
+                                                                    monkeypatch: pytest.MonkeyPatch) -> None:
+    from navtrace.importer.compile import CompileResult, translate_error
+
+    r = build(urdf_proj)
+    bad = CompileResult(False, issue=translate_error(ValueError("Error: boom"), "derived.mjcf.xml"), file="derived.mjcf.xml")
+    monkeypatch.setattr(ua, "compile_model", lambda p: bad)
+    d = write_derived(r, tmp_path / "a")
+    assert not d.ok and d.issues[0].code == "derived_recompile_failed" and "derived.mjcf.xml" in d.issues[0].reason
+    assert "derived_model" in r.metadata and r.metadata["derived_model"]["file"] is None  # not recorded as stored
+    other = compile_model(urdf_proj / "robot.urdf")  # a model with a different shape (no actuators)
+    monkeypatch.setattr(ua, "compile_model", lambda p: other)
+    d2 = write_derived(r, tmp_path / "b")
+    assert not d2.ok and d2.issues[0].code == "derived_recompile_failed"
+    assert r.metadata["derived_model"]["file"] is None
 
 
 def test_write_derived_refusals(urdf_proj: Path, tmp_path: Path) -> None:
