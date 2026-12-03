@@ -8,14 +8,14 @@ NAVTRACE is a local-first tool for watching a MuJoCo simulation, saving evidence
 
 1. Runs a built-in MuJoCo example in a separate worker process, using a built-in differential-drive control profile.
 2. Streams telemetry, physics checkpoints and every control input to the main process, which keeps a rolling buffer (like a dashcam).
-3. Detector_A ("Possible robot stall") watches for commanded motion with no measured motion. Measured speed is the mean over the last 0.3 s (`smoothing_s`), so single noisy samples do not count. When it triggers at Critical severity, NAVTRACE saves one incident: a description (JSON), the numbers (NumPy `.npz`), a physics checkpoint from before the event, every control row, and a copy of the model files with hashes.
+3. Detector_A ("Possible robot stall") watches for commanded motion with no measured motion. Measured speed is the mean over the last 0.3 s (`smoothing_s`), so contact jitter does not reset the stall timer. When it triggers at Critical severity, NAVTRACE saves one incident: a description (JSON), the numbers (NumPy `.npz`), a physics checkpoint from before the event, every control row, and a copy of the model files with hashes.
 4. After the original process has ended, you can replay the incident. A new process compiles the stored model, restores the checkpoint, steps the recorded controls and compares the result with the record.
 
 Replay is **tolerance-checked reproduction** (position 1e-6 m, angles 1e-6 rad with wrapped yaw, velocities 1e-5, time 1e-9 s). The result is one of: Matched, Different, "Environment differs — comparison only", or Replay unavailable. Matched or Different is reported only when the MuJoCo version, operating system and CPU architecture equal the record. NAVTRACE does not claim bit-identical replay across versions, CPUs or operating systems.
 
 A detector reports an observed condition. It does not determine a cause.
 
-The **Settings** page shows the data folder, port, MuJoCo version, operating system, CPU, replay tolerances, Detector_A thresholds (placeholders), import limits and queue bounds. The Live Monitor draws the robot as a top-down shape that shows its heading.
+The **Settings** page shows the data folder, port, MuJoCo version, operating system, CPU, replay tolerances, Detector_A thresholds (placeholders), import limits and queue bounds. The Live Monitor draws the robot as a top-down shape with a heading arrow.
 
 If the worker dies, the incident is saved from the evidence already received, marked Partial, and it still replays up to the last step received.
 
