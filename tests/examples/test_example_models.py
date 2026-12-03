@@ -288,3 +288,54 @@ def test_registry_loads_model_from_given_directory(tmp_path):
     assert load_example_model("nominal", d).ok
     (d / "diffdrive_robot.xml").unlink()
     assert load_example_model("nominal", d).issues[0].code == "file_missing"
+
+
+# --- headless outcome (contacts with obstacle geoms) -------------------------
+
+
+def _run_headless(example_id):
+    """Run an example without the app. Returns (follower_complete, sim_time, per-obstacle contact stats, final xy)."""
+    from navtrace.control.diff_drive import DiffDriveConfig
+    from navtrace.sim.session import SimSession
+
+    config = _config(example_id)
+    profile = DiffDriveConfig.from_example(config["control_profile"]["config"], config["robot"])
+    session = SimSession.open(EXAMPLES_DIR / config["model_file"], config["robot"], profile)
+    model, data = session.model, session.data
+    limit = float(config["run_configuration"]["max_duration_s"])
+    stats = {}
+    force = np.zeros(6)
+    while session.sim_time < limit and not session.follower.complete:
+        session.step(session.compute_ctrl())
+        for i in range(data.ncon):
+            contact = data.contact[i]
+            for g in (int(contact.geom1), int(contact.geom2)):
+                name = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_GEOM, g)
+                if name and name.startswith("obstacle_"):
+                    mujoco.mj_contactForce(model, data, i, force)
+                    entry = stats.setdefault(name, {"steps": 0, "first_s": session.sim_time, "peak_n": 0.0})
+                    entry["steps"] += 1
+                    entry["peak_n"] = max(entry["peak_n"], abs(float(force[0])))
+    return session.follower.complete, session.sim_time, stats, data.qpos[:2].copy()
+
+
+def test_nominal_headless_run_completes_with_zero_obstacle_contacts():
+    complete, _, stats, _ = _run_headless("nominal")
+    assert complete
+    assert stats == {}
+
+
+def test_robust_headless_run_completes_with_no_significant_contact():
+    complete, _, stats, _ = _run_headless("robust")
+    threshold = _config("robust")["detector_profile"]["detector_b"]["threshold_n"]
+    assert complete
+    assert all(s["peak_n"] < 0.25 * threshold for s in stats.values())
+    assert stats == {}  # the hand-placed waypoints keep the route clear of every obstacle
+
+
+def test_incident_headless_run_is_stopped_by_the_barrier():
+    complete, _, stats, xy = _run_headless("incident")
+    assert not complete  # the goal lies behind the barrier
+    assert set(stats) == {"obstacle_blockage"}
+    assert stats["obstacle_blockage"]["steps"] > 100
+    assert 2.5 < xy[0] < 2.9 and abs(xy[1]) < 0.3

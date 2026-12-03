@@ -7,7 +7,7 @@
   "shared_model_files": [
     "diffdrive_robot.xml"
   ],
-  "placement_status": "First placement. Waypoints, limits and thresholds are tuned in task 11.7 and are not yet verified by a run.",
+  "placement_status": "Waypoints checked by a headless run: see the outcome tests in tests/examples. Detector thresholds remain placeholders.",
   "randomness": {
     "mode": "none",
     "note": "No random inputs. The seed below is fixed and unused."
@@ -44,6 +44,10 @@
         ],
         [
           3.4,
+          1.4
+        ],
+        [
+          3.0,
           1.4
         ],
         [

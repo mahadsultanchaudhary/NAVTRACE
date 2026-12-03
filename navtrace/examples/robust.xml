@@ -1,7 +1,7 @@
 <mujoco model="robust_example">
   <!-- Narrow passage (0.8 m wide, robot about 0.26 m wide), two tight 90 degree turns,
        a pillar and a gate (0.7 m wide). Collision stays enabled for every robot-obstacle pair.
-       Route (see robust.json): (0.6,0) -> (2.0,0) -> (3.4,0) -> (3.4,1.4) -> (2.4,1.4) -> (0.8,1.4). -->
+       Route (see robust.json): (0.6,0) -> (2.0,0) -> (3.4,0) -> (3.4,1.4) -> (3.0,1.4) -> (2.4,1.4) -> (0.8,1.4). -->
   <include file="diffdrive_robot.xml"/>
 
   <worldbody>
