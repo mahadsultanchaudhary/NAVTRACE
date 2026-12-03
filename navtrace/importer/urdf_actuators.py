@@ -288,10 +288,16 @@ def run_gate(model: Any, inp: WheelInputs, spec: Any, path: str = "", is_urdf: b
                     f"The existing actuator on '{name}' is not a single velocity actuator; the "
                     "differential-drive profile commands wheel velocities.", fld, path))
     elif not is_urdf:
-        reasons.append(_issue(
-            "gate_not_urdf",
-            "This MJCF model has no wheel actuators. NAVTRACE adds wheel actuators to URDF models only.",
-            "left_joint", path))
+        driven = sorted(existing)
+        if driven:
+            why = (f"The confirmed wheel joints '{inp.left_joint}' and '{inp.right_joint}' have no actuators in this "
+                   f"MJCF model. Its actuators drive: {', '.join(driven)}. Confirm the joints those actuators "
+                   "drive, or add wheel actuators for the confirmed joints to the MJCF file.")
+        else:
+            why = (f"The confirmed wheel joints '{inp.left_joint}' and '{inp.right_joint}' have no actuators: this MJCF "
+                   "model has no joint actuators. NAVTRACE adds wheel actuators to URDF models only, so add them to "
+                   "the MJCF file.")
+        reasons.append(_issue("gate_not_urdf", why, "left_joint", path))
     facts["signs"] = signs
     return GateResult(not reasons, reasons), facts
 

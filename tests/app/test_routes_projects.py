@@ -154,7 +154,7 @@ def test_welcome_ui_shows_required_actions_and_supported_text(client: TestClient
     html = client.get("/").text
     for phrase in ("Import your simulation", "Explore built-in examples", "Recent projects", "two driven wheels about the base y axis",
                    "Textures", "not supported in this version", "basic validation", "does not make a hostile file safe",
-                   "have their own wheel actuators", "/static/projects.js"):
+                   "have their own velocity actuators", "/static/projects.js"):
         assert phrase.lower() in html.lower(), phrase
 
 
@@ -392,10 +392,63 @@ def test_urdf_wheel_flow(client: TestClient, urdf_src: Path, data_root: Path) ->
     assert r.status_code == 200
 
 
-def test_wheel_routes_on_mjcf_say_it_needs_own_actuators(client: TestClient, mjcf_src: Path) -> None:
+MJCF_BODY = {**GOOD_WHEELS, "base_body": "base"}
+
+
+def test_mjcf_wheel_confirmation_flow(client: TestClient, mjcf_src: Path, data_root: Path) -> None:
+    before = tree_snapshot(mjcf_src)
+    proj = import_project(client, mjcf_src / "robot.xml")
+    pid = proj["project_id"]
+    assert proj["wheel_setup_available"] and proj["wheel_setup_mode"] == "mjcf_native_actuators"
+    assert proj["differential_drive_available"] is False, "withheld until the joints are confirmed"
+    info = client.get(f"/api/projects/{pid}/inspection").json()
+    assert info["compile_ok"] and info["summary"]["suggested_pair"] == ["left_wheel_joint", "right_wheel_joint"]
+    assert {j["name"] for j in info["summary"]["joints"] if j["type"] == "hinge"} == {"left_wheel_joint", "right_wheel_joint"}
+    # a suggestion is not a confirmation (Requirement 11.4)
+    r = client.post(f"/api/projects/{pid}/wheels/apply", json={k: v for k, v in {"confirmed": True, **MJCF_BODY}.items() if k != "confirmed"})
+    assert r.status_code == 400 and r.json()["issues"][0]["code"] == "confirmation_required"
+    assert client.get(f"/api/projects/{pid}").json()["project"]["differential_drive_available"] is False
+    # the gate still rejects the same joint on both sides and a missing radius
+    r = client.post(f"/api/projects/{pid}/wheels/apply", json={"confirmed": True, **MJCF_BODY, "right_joint": "left_wheel_joint"})
+    assert r.status_code == 422 and any(i["code"] == "gate_same_joint" for i in r.json()["issues"])
+    r = client.post(f"/api/projects/{pid}/wheels/apply", json={"confirmed": True, **MJCF_BODY, "wheel_radius_m": None})
+    assert r.status_code == 422 and any(i["field"] == "wheel_radius_m" for i in r.json()["issues"])
+    assert client.get(f"/api/projects/{pid}").json()["project"]["differential_drive_available"] is False
+    # confirm: validate then apply; no actuators are added, limits come from the MJCF
+    r = client.post(f"/api/projects/{pid}/wheels/validate", json={"confirmed": True, **MJCF_BODY})
+    assert r.status_code == 200 and r.json()["ok"] and not r.json()["stored"] and r.json()["added_actuators"] == []
+    r = client.post(f"/api/projects/{pid}/wheels/apply", json={"confirmed": True, **MJCF_BODY})
+    assert r.status_code == 200 and r.json()["stored"] is True and r.json()["added_actuators"] == []
+    got = client.get(f"/api/projects/{pid}").json()["project"]
+    assert got["differential_drive_available"] is True and got["derived_model"]["present"] is False
+    assert got["derived_model"]["confirmed_right_joint"] == "right_wheel_joint"
+    assert not (data_root / "projects" / pid / "derived").exists()
+    assert tree_snapshot(mjcf_src) == before
+
+
+def test_mjcf_without_actuators_gets_a_reason_that_names_the_gap(client: TestClient, mjcf_src: Path) -> None:
+    text = (mjcf_src / "robot.xml").read_text()
+    (mjcf_src / "robot.xml").write_text(re.sub(r"\s*<actuator>.*?</actuator>", "", text, flags=re.S))
     pid = import_project(client, mjcf_src / "robot.xml")["project_id"]
-    r = client.post(f"/api/projects/{pid}/wheels/validate", json=wheel_body())
-    assert r.status_code == 422 and "MJCF" in r.json()["error"]
+    info = client.get(f"/api/projects/{pid}/inspection").json()
+    assert info["summary"]["differential_drive"]["status"] == "unavailable"
+    r = client.post(f"/api/projects/{pid}/wheels/validate", json={"confirmed": True, **MJCF_BODY})
+    assert r.status_code == 422 and r.json()["profiles_offered"] == ["passive"] and r.json()["added_actuators"] == []
+    assert "no joint actuators" in r.json()["issues"][0]["reason"]
+
+
+def test_wheel_routes_refuse_examples(client: TestClient) -> None:
+    pid = client.post("/api/projects/from-example", json={"example_id": "nominal"}).json()["project"]["project_id"]
+    r = client.post(f"/api/projects/{pid}/wheels/apply", json={"confirmed": True, **MJCF_BODY})
+    assert r.status_code == 422 and r.json()["issues"][0]["code"] == "wheel_setup_not_applicable"
+
+
+def test_ui_has_no_stale_mjcf_message_and_names_the_mjcf_steps() -> None:
+    js = (STATIC_DIR / "projects.js").read_text(encoding="utf-8")
+    assert "needs wheel actuators defined in the MJCF file itself" not in js
+    for phrase in ("Wheel setup (MJCF)", "confirm the left and right wheel joints", "choose the base body", "does not add or change actuators in an MJCF"):
+        assert phrase.lower() in js.lower(), phrase
+    assert 'urdf ? "Wheel setup (URDF)"' in js
 
 
 def test_wheel_inputs_with_wrong_types_are_reported(client: TestClient, urdf_src: Path) -> None:

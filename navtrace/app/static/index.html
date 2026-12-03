@@ -24,7 +24,8 @@
         <button id="btn-import" type="button">Import your simulation</button>
         <button id="btn-examples" type="button">Explore built-in examples</button>
         <p class="note" id="supported-note">
-          Supported in this version: MJCF models (.xml) that have their own wheel actuators, and URDF models (.urdf)
+          Supported in this version: MJCF models (.xml) that have their own velocity actuators on two wheel joints
+          (you confirm the joints; NAVTRACE does not add actuators to MJCF), and URDF models (.urdf)
           with two driven wheels about the base y axis, where NAVTRACE adds the wheel actuators after you confirm
           the joints. Meshes: binary STL and OBJ. Textures (.png, .jpg) are not supported in this version.
           Other models may compile, but then only the Passive profile is offered.

@@ -510,41 +510,60 @@ class ProjectManager:
     def wheel_setup(self, project_id: str, inputs: WheelInputs, store: bool) -> WheelResult:
         """Validate the confirmed wheel inputs on the managed copy; with store=True keep a valid result.
 
-        The managed URDF copy is never modified. The derived MJCF goes to `derived/`. Until this
-        succeeds the Project offers the Passive_Profile only.
+        URDF: wheel actuators are added to an in-memory copy and the derived MJCF goes to `derived/`.
+        MJCF: NAVTRACE never adds actuators. The model's own velocity actuators on the confirmed
+        joints must pass the same compatibility gate, the control limits come from those actuators,
+        and only the confirmation is recorded (no derived model). The managed copy is never modified.
+        Until this succeeds the Project does not offer the Differential_Drive_Profile.
         """
         opened = self.reopen(project_id)
         if not opened.ok or opened.project is None:
             return WheelResult(False, error="That project could not be opened.", issues=opened.issues)
         project = opened.project
-        if project.source.get("format") != "URDF" or project.source.get("kind") != "import":
-            return WheelResult(False, error="Wheel setup applies to imported URDF models only. An MJCF model needs its own wheel actuators.",
-                               issues=[_issue("wheel_setup_not_applicable", "Wheel setup applies to imported URDF models only.", "format")])
+        fmt = project.source.get("format")
+        if project.source.get("kind") != "import" or fmt not in ("URDF", "MJCF"):
+            return WheelResult(False, error="Wheel setup applies to imported models only. Built-in examples already have their drive set up.",
+                               issues=[_issue("wheel_setup_not_applicable", "Wheel setup applies to imported models only.", "format")])
         if opened.integrity:
             return WheelResult(False, error="A managed model file is missing or changed.", issues=opened.integrity)
         main = self.managed_main_path(project)
         assert main is not None
+        native_actuators: list[str] = []
+        if fmt == "MJCF":
+            problems, native_actuators = _fill_native_limits(main, inputs)
+            if problems:
+                return WheelResult(False, error=problems[0].reason, issues=problems)
         built = build_actuated_model(main, inputs, main.parent)
         result = WheelResult(
             ok=built.ok, start_enabled=built.start_enabled and built.ok, profiles_offered=list(built.profiles_offered),
             error=built.error, issues=list(built.issues), metadata=built.metadata,
             gate_reasons=built.gate.messages if built.gate else [])
+        if built.ok and fmt == "MJCF" and (built.actuators_added or not built.native_actuators_used):
+            return WheelResult(False, error="NAVTRACE does not add actuators to MJCF models.",
+                               issues=[_issue("mjcf_injection_refused", "NAVTRACE does not add actuators to MJCF models.", "format")])
         if not built.ok or not store:
             return result
-        pdir = self.project_dir(project_id)
-        new_dir = pdir / f"{DERIVED_DIR}.new"
-        _rmtree_inside(new_dir, pdir)
-        written = write_derived(built, new_dir)
-        if not written.ok:
-            _rmtree_inside(new_dir, pdir)
-            return WheelResult(False, error="The derived model could not be stored.", issues=written.issues)
-        _rmtree_inside(pdir / DERIVED_DIR, pdir)
-        os.replace(new_dir, pdir / DERIVED_DIR)
         assert built.metadata is not None
+        pdir = self.project_dir(project_id)
         dm = dict(built.metadata["derived_model"])
+        if fmt == "URDF":
+            new_dir = pdir / f"{DERIVED_DIR}.new"
+            _rmtree_inside(new_dir, pdir)
+            written = write_derived(built, new_dir)
+            if not written.ok:
+                _rmtree_inside(new_dir, pdir)
+                return WheelResult(False, error="The derived model could not be stored.", issues=written.issues)
+            _rmtree_inside(pdir / DERIVED_DIR, pdir)
+            os.replace(new_dir, pdir / DERIVED_DIR)
+            dm = dict(built.metadata["derived_model"])
+        else:
+            dm["native_actuators"] = native_actuators
+            dm["limits_source"] = "mjcf_actuators"
         project.derived_model = dm
         project.control_profile = {"kind": PROFILE_PASSIVE, "config": {}}
-        project.supported_features = {**project.supported_features, "control_profiles": list(built.profiles_offered)}
+        have = list(project.supported_features.get("control_profiles", []))
+        project.supported_features = {**project.supported_features,
+                                      "control_profiles": have + [p for p in built.profiles_offered if p not in have]}
         self._write_project(project)
         result.stored = True
         return result
@@ -574,6 +593,43 @@ class _CopyError(Exception):
     def __init__(self, issue: ImportIssue):
         super().__init__(issue.reason)
         self.issue = issue
+
+
+def _fill_native_limits(main: Path, inp: WheelInputs) -> tuple[list[ImportIssue], list[str]]:
+    """MJCF: take the control limits from the model's own actuators on the confirmed joints.
+
+    Fills inp.ctrl_min and inp.ctrl_max (anything the browser sent for them is ignored) and returns
+    the names of those actuators. A joint with no actuator leaves a placeholder range so the
+    compatibility gate can name what is missing. A native actuator without a control range is a problem.
+    """
+    import mujoco
+
+    res = compile_model(main)
+    if not res.ok or res.model is None:
+        return ([res.issue.to_import_issue()] if res.issue else [_issue("compile_failed", "The managed model does not compile.", "compile")]), []
+    model = res.model
+    lows: list[float] = []
+    highs: list[float] = []
+    names: list[str] = []
+    for fld in ("left_joint", "right_joint"):
+        joint = getattr(inp, fld)
+        jid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, joint) if isinstance(joint, str) else -1
+        if jid < 0:
+            continue
+        for a in range(int(model.nu)):
+            if int(model.actuator_trntype[a]) != int(mujoco.mjtTrn.mjTRN_JOINT) or int(model.actuator_trnid[a][0]) != jid:
+                continue
+            name = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_ACTUATOR, a) or f"<unnamed actuator {a}>"
+            if not int(model.actuator_ctrllimited[a]):
+                return [_issue("native_ctrlrange_missing",
+                               f"The actuator '{name}' on '{joint}' has no ctrlrange. Differential drive needs control "
+                               "limits: add ctrlrange to the actuator in the MJCF file.", fld)], []
+            lows.append(float(model.actuator_ctrlrange[a][0]))
+            highs.append(float(model.actuator_ctrlrange[a][1]))
+            names.append(name)
+    inp.ctrl_min, inp.ctrl_max = (min(lows), max(highs)) if lows else (-1.0, 1.0)
+    inp.kv, inp.force_limit = 0.2, None  # unused: MJCF actuators are never created or changed
+    return [], names
 
 
 def _empty_derived() -> dict[str, Any]:

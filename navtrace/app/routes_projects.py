@@ -31,7 +31,8 @@ from navtrace.projects.manager import (
 )
 
 SUPPORTED_MODELS_TEXT = (
-    "Supported in this version: MJCF models (.xml) that have their own wheel actuators, and URDF models "
+    "Supported in this version: MJCF models (.xml) that have their own velocity actuators on two wheel joints "
+    "(you confirm the joints; NAVTRACE does not add actuators to MJCF), and URDF models "
     f"(.urdf) with {SUPPORTED_SUBSET}, where NAVTRACE adds the wheel actuators after you confirm the joints. "
     "Meshes: binary STL and OBJ. Textures (.png, .jpg) are not supported in this version. "
     "Other models may compile, but then only the Passive profile is offered. "
@@ -58,7 +59,10 @@ def project_dict(p: Project) -> dict[str, Any]:
     d = p.to_dict()
     profiles = list(p.supported_features.get("control_profiles", []))
     d["differential_drive_available"] = "differential_drive" in profiles
-    d["wheel_setup_available"] = p.source.get("kind") == "import" and p.source.get("format") == "URDF"
+    fmt = p.source.get("format")
+    imported = p.source.get("kind") == "import"
+    d["wheel_setup_available"] = imported and fmt in ("URDF", "MJCF")
+    d["wheel_setup_mode"] = ("urdf_add_actuators" if fmt == "URDF" else "mjcf_native_actuators") if imported else None
     return d
 
 

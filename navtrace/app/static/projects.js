@@ -194,7 +194,7 @@
     var dd = p.differential_drive_available;
     opts.appendChild(h("p", { text: "Passive: available." }));
     opts.appendChild(h("p", { text: dd ? "Differential drive: available." :
-      "Differential drive: withheld" + (p.wheel_setup_available ? " until the wheel setup below validates." : ".") }));
+      "Differential drive: withheld" + (p.wheel_setup_available ? " until you confirm the left and right wheel joints and the wheel setup below validates." : ".") }));
     opts.appendChild(h("button", { type: "button", disabled: "disabled", text: "Start (the Simulation Lab arrives in a later batch)" }));
     box.appendChild(opts);
     box.appendChild(h("button", { type: "button", text: "Remove project", onclick: function () { showRemove(p); } }));
@@ -202,10 +202,6 @@
     wp.hidden = !p.wheel_setup_available;
     clear(wp);
     if (p.wheel_setup_available) { loadWheelPanel(p); }
-    else if (p.source.kind === "import") {
-      wp.hidden = false;
-      wp.appendChild(h("p", { class: "note", text: "This is an MJCF model. Differential drive needs wheel actuators defined in the MJCF file itself. NAVTRACE adds actuators to URDF models only." }));
-    }
   }
   function openProject(id, thenRemove) {
     $("remove-panel").hidden = true;
@@ -247,17 +243,30 @@
   /* ---------------------------------------------------------------- URDF wheel confirmation (task 9.14) */
   function loadWheelPanel(p) {
     var wp = $("wheel-panel");
-    wp.appendChild(h("h4", { text: "Wheel setup (URDF)" }));
-    wp.appendChild(h("p", { class: "note", text: "Supported: two driven wheels about the base y axis. NAVTRACE does not claim that arbitrary URDF files are supported. " +
-      "Wheel joint suggestions below are suggestions only. You must confirm the left and right wheel joints. " +
-      "NAVTRACE adds actuators to an in-memory copy and stores a separate derived model; your URDF and the managed copy are not modified." }));
+    var urdf = p.wheel_setup_mode === "urdf_add_actuators";
+    wp.appendChild(h("h4", { text: urdf ? "Wheel setup (URDF)" : "Wheel setup (MJCF)" }));
+    if (urdf) {
+      wp.appendChild(h("p", { class: "note", text: "Supported: two driven wheels about the base y axis. NAVTRACE does not claim that arbitrary URDF files are supported. " +
+        "Wheel joint suggestions below are suggestions only. You must confirm the left and right wheel joints. " +
+        "NAVTRACE adds actuators to an in-memory copy and stores a separate derived model; your URDF and the managed copy are not modified." }));
+    } else {
+      wp.appendChild(h("p", { class: "note", text: "Supported: two driven wheels about the base y axis, each with its own velocity actuator in the MJCF file. " +
+        "NAVTRACE does not add or change actuators in an MJCF model, and takes the control limits from those actuators. " +
+        "Wheel joint suggestions below are suggestions only. You must confirm the left and right wheel joints, enter the wheel radius and separation, and choose the base body." }));
+    }
     api("GET", "/api/projects/" + p.project_id + "/inspection").then(function (res) {
       if (!res.data.ok || !res.data.compile_ok) {
         wp.appendChild(h("p", { class: "error", text: "The managed model could not be inspected." }));
         if (res.data.issue) { wp.appendChild(h("p", { text: res.data.issue.reason + " " + (res.data.issue.next_step || "") })); }
         return;
       }
-      buildWheelForm(wp, p, res.data.summary);
+      var sum = res.data.summary;
+      if (!urdf && sum.differential_drive.status === "unavailable") {
+        wp.appendChild(h("p", { class: "error", text: "Differential drive is withheld: " + sum.differential_drive.reasons.join(" ") +
+          " NAVTRACE adds wheel actuators to URDF models only, so add velocity actuators for the two wheel joints to the MJCF file." }));
+        return;
+      }
+      buildWheelForm(wp, p, sum, urdf);
     });
   }
   function select(id, names, blankLabel) {
@@ -268,8 +277,8 @@
   function numField(id, label, value) {
     return h("label", {}, label + " ", h("input", { type: "number", step: "any", id: id, value: value === undefined ? "" : String(value) }));
   }
-  function buildWheelForm(wp, p, summary) {
-    var joints = summary.wheel_candidates.map(function (c) { return c.joint; });
+  function buildWheelForm(wp, p, summary, urdf) {
+    var joints = summary.joints.filter(function (j) { return j.type === "hinge"; }).map(function (j) { return j.name; });
     var bases = summary.base_body_candidates.map(function (c) { return c.name; });
     if (summary.suggested_pair) {
       wp.appendChild(h("p", { text: "Suggestion (not applied): left wheel joint " + summary.suggested_pair[0] + ", right wheel joint " + summary.suggested_pair[1] + "." }));
@@ -280,17 +289,21 @@
     var right = select("w-right", joints, "Choose the right wheel joint");
     var base = select("w-base", bases, "Choose the base body");
     var confirm = h("input", { type: "checkbox", id: "w-confirm" });
-    var form = h("div", { class: "wheel-form" },
+    var kids = [
       h("p", {}, h("label", {}, "Left wheel joint ", left)), h("p", {}, h("label", {}, "Right wheel joint ", right)),
       h("p", {}, h("label", {}, "Base body ", base)),
-      h("p", {}, numField("w-radius", "Wheel radius (m)")), h("p", {}, numField("w-sep", "Wheel separation (m)")),
-      h("p", {}, numField("w-cmin", "Wheel velocity limit, lower (rad/s)", -20)), h("p", {}, numField("w-cmax", "Wheel velocity limit, upper (rad/s)", 20)),
-      h("p", {}, numField("w-force", "Torque limit (N*m, optional)")), h("p", {}, numField("w-kv", "Velocity gain kv", 0.2)),
-      h("p", {}, h("label", {}, confirm, " I confirm these are the left and right wheel joints of my robot.")));
+      h("p", {}, numField("w-radius", "Wheel radius (m)")), h("p", {}, numField("w-sep", "Wheel separation (m)"))];
+    if (urdf) {
+      kids.push(h("p", {}, numField("w-cmin", "Wheel velocity limit, lower (rad/s)", -20)), h("p", {}, numField("w-cmax", "Wheel velocity limit, upper (rad/s)", 20)),
+        h("p", {}, numField("w-force", "Torque limit (N*m, optional)")), h("p", {}, numField("w-kv", "Velocity gain kv", 0.2)));
+    }
+    kids.push(h("p", {}, h("label", {}, confirm, " I confirm these are the left and right wheel joints of my robot.")));
+    var form = h("div", { class: "wheel-form" });
+    kids.forEach(function (k) { form.appendChild(k); });
     wp.appendChild(form);
     var out = h("div", { id: "wheel-result" });
     var save = h("button", { type: "button", id: "w-save", text: "Save wheel setup", disabled: "disabled" });
-    function num(id) { var v = $(id).value.trim(); return v === "" ? null : Number(v); }
+    function num(id) { var el = $(id); if (!el) { return null; } var v = el.value.trim(); return v === "" ? null : Number(v); }
     function body() {
       return { confirmed: confirm.checked, left_joint: left.value || null, right_joint: right.value || null, base_body: base.value || null,
         wheel_radius_m: num("w-radius"), wheel_separation_m: num("w-sep"), ctrl_min: num("w-cmin"), ctrl_max: num("w-cmax"),
@@ -304,9 +317,9 @@
       if ((d.gate_reasons || []).length) { out.appendChild(h("p", { text: "Why differential drive is withheld: " + d.gate_reasons.join("; ") })); }
       if ((d.issues || []).length) { out.appendChild(issueList(d.issues)); }
       out.appendChild(h("p", { text: "Control profiles offered now: " + (d.profiles_offered || ["passive"]).map(profileLabel).join(", ") }));
-      if (!d.ok) { out.appendChild(h("p", { class: "note", text: "Start-related options stay withheld. Only the Passive profile is offered until validation succeeds. Supported: " + (d.supported_subset || "two driven wheels about the base y axis") + "." })); }
+      if (!d.ok) { out.appendChild(h("p", { class: "note", text: "Start-related options stay withheld. Differential drive is not offered until validation succeeds. Supported: " + (d.supported_subset || "two driven wheels about the base y axis") + "." })); }
       if (d.ok && (d.added_actuators || []).length) {
-        out.appendChild(h("p", { text: "Actuators added to the derived model: " + d.added_actuators.map(function (a) { return a.name + " on " + a.target_joint; }).join(", ") }));
+        out.appendChild(h("p", { text: "Actuators added to a derived copy (your files are not changed): " + d.added_actuators.map(function (a) { return a.name + " on " + a.target_joint; }).join(", ") }));
       }
       save.disabled = !(d.ok && !stored);
     }

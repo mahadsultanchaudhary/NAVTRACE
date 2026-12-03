@@ -6,6 +6,7 @@ data directory is never touched. Originals are checked by content, permissions a
 from __future__ import annotations
 
 import json
+import re
 import os
 import shutil
 from pathlib import Path
@@ -400,12 +401,11 @@ def test_wheel_failure_keeps_passive_only_and_stores_nothing(manager: ProjectMan
     assert q is not None and q.supported_features["control_profiles"] == ["passive"] and not q.derived_model["present"]
 
 
-def test_wheel_setup_not_for_mjcf_or_examples(manager: ProjectManager, mjcf_src: Path) -> None:
-    p = do_import(manager, mjcf_src / "robot.xml")
-    r = manager.wheel_setup(p.project_id, WheelInputs(**GOOD_WHEELS), store=True)
-    assert not r.ok and r.issues[0].code == "wheel_setup_not_applicable" and "MJCF" in (r.error or "")
+def test_wheel_setup_not_for_examples(manager: ProjectManager) -> None:
     ex = manager.create_from_example("nominal").project
-    assert ex is not None and not manager.wheel_setup(ex.project_id, WheelInputs(**GOOD_WHEELS), True).ok
+    assert ex is not None
+    r = manager.wheel_setup(ex.project_id, WheelInputs(**GOOD_WHEELS), True)
+    assert not r.ok and r.issues[0].code == "wheel_setup_not_applicable"
 
 
 def test_wheel_setup_refuses_when_managed_copy_changed(manager: ProjectManager, urdf_src: Path) -> None:
@@ -420,3 +420,142 @@ def test_wording_never_claims_sandboxed_isolated_or_secure() -> None:
     text = Path(mgr.__file__).read_text(encoding="utf-8").lower()
     for word in ("sandboxed", "isolated", "secure"):
         assert word not in text
+
+
+# ------------------------------------------------------------------ MJCF wheel confirmation (Requirement 11.4)
+MJCF_WHEELS = {**GOOD_WHEELS, "base_body": "base"}  # the MJCF fixture names its base body "base"
+ACTUATORS = re.compile(r"\s*<actuator>.*?</actuator>", re.S)
+
+
+def mjcf_variant(src: Path, edit) -> Path:
+    f = src / "robot.xml"
+    f.write_text(edit(f.read_text()))
+    return f
+
+
+def mjcf_setup(manager: ProjectManager, src: Path, store: bool = False, **over: object):
+    p = do_import(manager, src / "robot.xml")
+    return p, manager.wheel_setup(p.project_id, WheelInputs(**{**MJCF_WHEELS, **over}), store=store)
+
+
+def codes(r) -> list[str]:
+    return [i.code for i in r.issues]
+
+
+def test_native_mjcf_is_offered_differential_drive_only_after_confirmation(manager: ProjectManager, mjcf_src: Path) -> None:
+    p = do_import(manager, mjcf_src / "robot.xml")
+    assert "differential_drive" not in p.supported_features["control_profiles"]  # withheld until confirmed
+    dry = manager.wheel_setup(p.project_id, WheelInputs(**MJCF_WHEELS), store=False)
+    assert dry.ok and not dry.stored and "differential_drive" in dry.profiles_offered
+    assert "differential_drive" not in manager.reopen(p.project_id).project.supported_features["control_profiles"]  # type: ignore[union-attr]
+
+
+def test_native_mjcf_apply_records_confirmation_without_injection(manager: ProjectManager, mjcf_src: Path) -> None:
+    p = do_import(manager, mjcf_src / "robot.xml")
+    pdir = manager.project_dir(p.project_id)
+    managed_before = tree_snapshot(pdir / "model")
+    before = tree_snapshot(mjcf_src)
+    r = manager.wheel_setup(p.project_id, WheelInputs(**{**MJCF_WHEELS, "ctrl_min": -1.0, "ctrl_max": 1.0, "kv": 99.0}), store=True)
+    assert r.ok and r.stored
+    assert tree_snapshot(pdir / "model") == managed_before and tree_snapshot(mjcf_src) == before
+    assert not (pdir / "derived").exists() and not (pdir / "derived.new").exists(), "no derived model for MJCF"
+    q = manager.reopen(p.project_id).project
+    assert q is not None and q.derived_model["present"] is False and q.derived_model["injected_actuators"] == []
+    assert q.derived_model["native_actuators_used"] is True
+    assert q.derived_model["confirmed_left_joint"] == "left_wheel_joint" and q.derived_model["confirmed_right_joint"] == "right_wheel_joint"
+    assert q.derived_model["wheel_radius_m"] == 0.05 and q.derived_model["wheel_separation_m"] == 0.22
+    assert q.derived_model["base_body"] == "base"
+    assert q.derived_model["actuator_limits"]["ctrl_min"] == -20.0 and q.derived_model["actuator_limits"]["ctrl_max"] == 20.0, \
+        "limits come from the MJCF actuators, not from the browser"
+    assert sorted(q.derived_model["native_actuators"]) == ["left_wheel_motor", "right_wheel_motor"]
+    profiles = q.supported_features["control_profiles"]
+    assert "differential_drive" in profiles and "passive" in profiles and "actuator_test" in profiles
+    assert manager.managed_model_path(q) == manager.managed_main_path(q) and manager.reopen(p.project_id).integrity == []
+    assert compile_model(manager.managed_model_path(q)).ok  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("over,code,field", [
+    ({"right_joint": "left_wheel_joint"}, "gate_same_joint", "right_joint"),
+    ({"left_joint": "base_free"}, "gate_joint_not_hinge", "left_joint"),
+    ({"left_joint": "nope"}, "gate_joint_missing", "left_joint"),
+    ({"base_body": "nope"}, "gate_base_missing", "base_body"),
+    ({"left_joint": "right_wheel_joint", "right_joint": "left_wheel_joint"}, "gate_sides_swapped", "left_joint"),
+    ({"wheel_radius_m": None}, "field_required", "wheel_radius_m"),
+    ({"wheel_radius_m": 0}, "field_invalid", "wheel_radius_m"),
+    ({"wheel_separation_m": None}, "field_required", "wheel_separation_m"),
+    ({"wheel_separation_m": -0.2}, "field_invalid", "wheel_separation_m"),
+    ({"wheel_radius_m": "0.05"}, "field_invalid", "wheel_radius_m"),
+    ({"base_body": None}, "field_required", "base_body"),
+])
+def test_native_mjcf_gate_and_inputs_reject_and_store_nothing(manager: ProjectManager, mjcf_src: Path, over: dict, code: str, field: str) -> None:
+    p, r = mjcf_setup(manager, mjcf_src, store=True, **over)
+    assert not r.ok and not r.stored and not r.start_enabled
+    assert code in codes(r) and any(i.field == field and i.code == code for i in r.issues), codes(r)
+    assert "differential_drive" not in r.profiles_offered
+    q = manager.reopen(p.project_id).project
+    assert q is not None and not q.derived_model["confirmed_left_joint"]
+    assert "differential_drive" not in q.supported_features["control_profiles"]
+
+
+def test_native_mjcf_without_actuators_names_what_is_missing_and_never_injects(manager: ProjectManager, mjcf_src: Path) -> None:
+    mjcf_variant(mjcf_src, lambda t: ACTUATORS.sub("", t))
+    p, r = mjcf_setup(manager, mjcf_src, store=True)
+    assert not r.ok and "gate_not_urdf" in codes(r) and not r.stored
+    text = " ".join(i.reason for i in r.issues)
+    assert "left_wheel_joint" in text and "right_wheel_joint" in text and "no joint actuators" in text
+    assert "wheel actuators to URDF models only" in text
+    assert compile_model(manager.managed_main_path(p)).model.nu == 0, "nothing was added"  # type: ignore[arg-type,union-attr]
+    assert not (manager.project_dir(p.project_id) / "derived").exists()
+
+
+def test_native_actuators_that_drive_other_joints_are_named(manager: ProjectManager, mjcf_src: Path) -> None:
+    def edit(t: str) -> str:
+        t = t.replace('<body name="left_wheel"', '<body name="aux1" pos="0 0.05 0.1"><joint name="aux_l" axis="0 1 0"/><geom size="0.01"/></body>\n      <body name="left_wheel"', 1)
+        t = t.replace('<body name="right_wheel"', '<body name="aux2" pos="0 -0.05 0.1"><joint name="aux_r" axis="0 1 0"/><geom size="0.01"/></body>\n      <body name="right_wheel"', 1)
+        return t.replace('joint="left_wheel_joint" kv', 'joint="aux_l" kv').replace('joint="right_wheel_joint" kv', 'joint="aux_r" kv')
+    mjcf_variant(mjcf_src, edit)
+    p, r = mjcf_setup(manager, mjcf_src, store=True)
+    assert not r.ok and codes(r) == ["gate_not_urdf"], codes(r)
+    reason = r.issues[0].reason
+    assert "aux_l" in reason and "aux_r" in reason and "left_wheel_joint" in reason and "Confirm the joints those actuators drive" in reason
+    assert "no wheel actuators" not in reason.lower()
+    ok = manager.wheel_setup(p.project_id, WheelInputs(**{**MJCF_WHEELS, "left_joint": "aux_l", "right_joint": "aux_r"}), store=False)
+    assert ok.ok, codes(ok)  # confirming the joints the actuators drive passes the same gate
+
+
+def test_native_mjcf_one_actuated_wheel_torque_motors_and_missing_ctrlrange(manager: ProjectManager, mjcf_src: Path, tmp_path: Path) -> None:
+    text = (mjcf_src / "robot.xml").read_text()
+    cases = {
+        "gate_mixed_actuators": re.sub(r'\s*<velocity name="right_wheel_motor"[^>]*/>', "", text),
+        "gate_native_not_velocity": re.sub(r"<velocity ([^>]*?) kv=\"2\"", r"<motor \1", text),
+        "native_ctrlrange_missing": text.replace(' ctrlrange="-20 20"', ""),
+    }
+    for want, variant in cases.items():
+        d = tmp_path / f"v_{want}"
+        d.mkdir()
+        (d / "robot.xml").write_text(variant)
+        m = ProjectManager(manager.paths)
+        _, r = mjcf_setup(m, d, store=True)
+        assert not r.ok and not r.stored and want in codes(r), (want, codes(r))
+        if want == "native_ctrlrange_missing":
+            assert "ctrlrange" in r.issues[0].reason and "left_wheel_motor" in r.issues[0].reason
+
+
+def test_native_mjcf_non_lateral_axis_is_withheld(manager: ProjectManager, mjcf_src: Path) -> None:
+    mjcf_variant(mjcf_src, lambda t: t.replace('name="left_wheel_joint" type="hinge" axis="0 1 0"', 'name="left_wheel_joint" type="hinge" axis="1 0 0"'))
+    _, r = mjcf_setup(manager, mjcf_src, store=True)
+    assert not r.ok and "gate_axis_not_lateral" in codes(r)
+
+
+def test_mjcf_injection_is_refused_even_if_the_gate_were_wrong(manager: ProjectManager, mjcf_src: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    real = mgr.build_actuated_model
+
+    def fake(path, inp, model_dir=None):
+        r = real(path, inp, model_dir)
+        r.actuators_added, r.native_actuators_used = True, False
+        return r
+
+    monkeypatch.setattr(mgr, "build_actuated_model", fake)
+    p, r = mjcf_setup(manager, mjcf_src, store=True)
+    assert not r.ok and codes(r) == ["mjcf_injection_refused"] and not r.stored
+    assert manager.reopen(p.project_id).project.derived_model["confirmed_left_joint"] is None  # type: ignore[union-attr]
