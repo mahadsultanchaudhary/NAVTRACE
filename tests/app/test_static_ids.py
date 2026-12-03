@@ -36,3 +36,12 @@ def test_incident_chart_has_axes_labels_and_a_dom_legend() -> None:
     legend = legend[:legend.index("</p>")]
     assert "commanded speed (m/s)" in legend and "measured speed (m/s)" in legend and "trigger time" in legend
     assert 'id="inc-legend-range"' in html and "innerHTML" not in js
+
+
+def test_project_page_has_run_options_for_imported_projects() -> None:
+    js = (STATIC / "projects.js").read_text(encoding="utf-8")
+    for token in ("function runForm", "/run-options", "project_id: p.project_id", "Add waypoint", "Initial heading is 0 rad",
+                  "no obstacle sensing and no path planning", "waypoints\\[(\\d+)\\]", "navtraceShowRun"):
+        assert token in js, token
+    assert "Run (built-in examples only" not in js and "innerHTML" not in js
+    assert "navtraceShowRun" in (STATIC / "runs.js").read_text(encoding="utf-8")

@@ -128,7 +128,7 @@
     $("lab-resume").disabled = run.status !== "Paused";
     drawMap($("mon-map"), run.trail || [], run.waypoints || [], null, run.obstacles || [], (run.trail || []).length ? [run.x, run.y, run.yaw || 0] : null);
     rows($("mon-numbers"), [
-      ["Status", run.status], ["Example", run.example_id || "-"], ["Simulated time (s)", fmt(run.sim_time, 2)], ["Step", run.step],
+      ["Status", run.status], [run.source_kind === "project" ? "Imported project" : "Example", run.title || run.example_id || "-"], ["Simulated time (s)", fmt(run.sim_time, 2)], ["Step", run.step],
       ["Position x, y (m)", fmt(run.x, 2) + ", " + fmt(run.y, 2)], ["Commanded speed (m/s)", fmt(run.commanded_speed_m_s, 2)],
       ["Measured speed (m/s)", fmt(run.speed_m_s, 3)], ["Achieved real-time factor", fmt(run.real_time_factor, 2)],
       ["Rolling buffer (MiB)", fmt(run.buffer_mib, 1)], ["Recorded gaps", run.gaps]
@@ -245,6 +245,7 @@
     });
     loadIncidents();
   }
+  window.navtraceShowRun = function (run) { applyRun(run); showArea("live-monitor"); };
   window.navtraceSelectExample = function (exampleId) {
     $("lab-example").value = exampleId;
     $("lab-message").className = "";

@@ -213,8 +213,8 @@
         if (window.navtraceSelectExample) { window.navtraceSelectExample(p.source.example_id); }
       } }));
     } else {
-      opts.appendChild(h("button", { type: "button", disabled: "disabled", text: "Run (built-in examples only in this version)" }));
-      opts.appendChild(h("p", { class: "note", text: "Your imported model was checked and stored, but running and recording imported models is not available in this version. The three built-in examples can be run in the Simulation Lab." }));
+      if (dd) { opts.appendChild(runForm(p)); }
+      else { opts.appendChild(h("p", { class: "note", text: "Running needs the wheel setup. Confirm the left and right wheel joints below and save the setup, then the run options appear here." })); }
     }
     box.appendChild(opts);
     box.appendChild(h("button", { type: "button", text: "Remove project", onclick: function () { showRemove(p); } }));
@@ -222,6 +222,68 @@
     wp.hidden = !p.wheel_setup_available;
     clear(wp);
     if (p.wheel_setup_available) { loadWheelPanel(p); }
+  }
+  /* ---------------------------------------------------------------- run options for an imported project */
+  function runForm(p) {
+    var wrap = h("div", { class: "run-form" });
+    var msg = h("div", { class: "run-form-messages" });
+    wrap.appendChild(h("p", { class: "note", text: "Runs the managed copy of your model with the differential-drive profile. Supported subset: two driven wheels about the base y axis. " +
+      "The controller follows your waypoints only: it has no obstacle sensing and no path planning. Imported models get basic validation only; that does not make hostile files safe." }));
+    wrap.appendChild(msg);
+    api("GET", "/api/projects/" + p.project_id + "/run-options").then(function (res) {
+      var d = res.data;
+      if (!d.ok || !d.can_run) { msg.appendChild(h("p", { class: "error", text: (d.issues && d.issues[0] && d.issues[0].reason) || d.reason || "This project cannot run yet." })); return; }
+      var def = d.defaults;
+      var rowsBox = h("div", { class: "wp-rows" });
+      function addRow(x, y) {
+        var xi = h("input", { type: "text", size: "8", "aria-label": "Waypoint x (m)", value: String(x) });
+        var yi = h("input", { type: "text", size: "8", "aria-label": "Waypoint y (m)", value: String(y) });
+        var row = h("p", { class: "wp-row" }, "x (m) ", xi, " y (m) ", yi, " ",
+          h("button", { type: "button", text: "Remove", onclick: function () { if (rowsBox.children.length > 1) { rowsBox.removeChild(row); } } }));
+        row.xi = xi; row.yi = yi;
+        rowsBox.appendChild(row);
+      }
+      def.waypoints.forEach(function (w) { addRow(w[0], w[1]); });
+      wrap.appendChild(h("h5", { text: "Waypoints (at least one, in metres, world frame)" }));
+      wrap.appendChild(rowsBox);
+      wrap.appendChild(h("button", { type: "button", text: "Add waypoint", onclick: function () { addRow(0, 0); } }));
+      function field(label, value) { var i = h("input", { type: "text", size: "8", value: String(value) }); wrap.appendChild(h("p", {}, h("label", {}, label + " ", i))); return i; }
+      var lin = field("Max linear speed (m/s)", def.max_linear_speed_m_s);
+      var ang = field("Max angular speed (rad/s)", def.max_angular_speed_rad_s);
+      var dur = field("Max duration (s)", def.max_duration_s);
+      wrap.appendChild(h("p", { class: "note", text: "Initial heading is 0 rad. The start position comes from the model. Defaults come from your saved wheel setup: wheel radius " +
+        def.wheel_radius_m + " m, separation " + def.wheel_separation_m + " m, wheel speed limit " + def.max_wheel_speed_rad_s + " rad/s." }));
+      var speed = h("select", {});
+      ["real-time", "5x", "as fast as possible"].forEach(function (s) { speed.appendChild(h("option", { value: s, text: s })); });
+      wrap.appendChild(h("p", {}, h("label", {}, "Speed ", speed)));
+      function num(el) { var t = el.value.trim(); return t === "" ? null : Number(t); }
+      wrap.appendChild(h("button", { type: "button", text: "Run in Simulation Lab", onclick: function () {
+        clear(msg);
+        Array.prototype.forEach.call(wrap.querySelectorAll("input"), function (el) { el.classList.remove("bad"); });
+        var wps = Array.prototype.map.call(rowsBox.children, function (r) { return [num(r.xi), num(r.yi)]; });
+        var body = { project_id: p.project_id, speed: speed.value, options: { waypoints: wps, max_linear_speed_m_s: num(lin), max_angular_speed_rad_s: num(ang), max_duration_s: num(dur) } };
+        api("POST", "/api/runs", body).then(function (r) {
+          if (r.data.ok) { if (window.navtraceShowRun) { window.navtraceShowRun(r.data.run); } return; }
+          var issues = r.data.issues || [];
+          msg.appendChild(h("p", { class: "error", text: "The run was not started. Fix these values:" }));
+          var ul = h("ul", { class: "issues" });
+          issues.forEach(function (i) {
+            ul.appendChild(h("li", {}, h("strong", { text: (i.field || "run") + ": " }), h("span", { text: i.reason || i.code || "Problem" })));
+            var m = /^waypoints\[(\d+)\](?:\.(x|y))?$/.exec(i.field || "");
+            if (m && rowsBox.children[Number(m[1])]) {
+              var row = rowsBox.children[Number(m[1])];
+              if (m[2] !== "y") { row.xi.classList.add("bad"); }
+              if (m[2] !== "x") { row.yi.classList.add("bad"); }
+            }
+            if (i.field === "max_linear_speed_m_s") { lin.classList.add("bad"); }
+            if (i.field === "max_angular_speed_rad_s") { ang.classList.add("bad"); }
+            if (i.field === "max_duration_s") { dur.classList.add("bad"); }
+          });
+          msg.appendChild(ul);
+        });
+      } }));
+    });
+    return wrap;
   }
   function openProject(id, thenRemove) {
     $("remove-panel").hidden = true;
