@@ -170,6 +170,19 @@
     if (id) { api("DELETE", "/api/imports/" + id); }
   }
 
+  /* ---------------------------------------------------------------- incident library counts */
+  var incidentCounts = {};
+  function countFor(exampleId) { return incidentCounts[exampleId] || 0; }
+  function loadLibraryNote() {
+    api("GET", "/api/incidents").then(function (res) {
+      if (!res.data.ok) { return; }
+      incidentCounts = {};
+      res.data.incidents.forEach(function (i) { incidentCounts[i.example_id] = (incidentCounts[i.example_id] || 0) + 1; });
+      var n = res.data.incidents.length;
+      $("library-note").textContent = "Incident library: " + n + (n === 1 ? " incident" : " incidents") + " saved. Open the Incidents tab to inspect and replay them.";
+    });
+  }
+  window.navtraceRefreshLibrary = loadLibraryNote;
   /* ---------------------------------------------------------------- project detail */
   function profileLabel(p) { return p === "differential_drive" ? "Differential drive" : p === "passive" ? "Passive" : p === "actuator_test" ? "Actuator test" : p; }
 
@@ -184,7 +197,7 @@
       ["Import status", p.import_status],
       ["Control profiles offered", p.supported_features.control_profiles.map(profileLabel).join(", ") || "none"],
       ["Detectors", p.supported_features.detectors.join(", ")],
-      ["Saved Incidents", p.incident_ids.length]
+      ["Saved Incidents", p.source.kind === "builtin" ? countFor(p.source.example_id) : p.incident_ids.length]
     ]));
     if ((data.integrity_issues || []).length) {
       box.appendChild(h("p", { class: "error", text: "A managed model file is missing or changed. Runs are blocked until this is fixed." }));
@@ -195,7 +208,14 @@
     opts.appendChild(h("p", { text: "Passive: available." }));
     opts.appendChild(h("p", { text: dd ? "Differential drive: available." :
       "Differential drive: withheld" + (p.wheel_setup_available ? " until you confirm the left and right wheel joints and the wheel setup below validates." : ".") }));
-    opts.appendChild(h("button", { type: "button", disabled: "disabled", text: "Start (the Simulation Lab arrives in a later batch)" }));
+    if (p.source.kind === "builtin") {
+      opts.appendChild(h("button", { type: "button", text: "Open in Simulation Lab", onclick: function () {
+        if (window.navtraceSelectExample) { window.navtraceSelectExample(p.source.example_id); }
+      } }));
+    } else {
+      opts.appendChild(h("button", { type: "button", disabled: "disabled", text: "Run (built-in examples only in this version)" }));
+      opts.appendChild(h("p", { class: "note", text: "Your imported model was checked and stored, but running and recording imported models is not available in this version. The three built-in examples can be run in the Simulation Lab." }));
+    }
     box.appendChild(opts);
     box.appendChild(h("button", { type: "button", text: "Remove project", onclick: function () { showRemove(p); } }));
     var wp = $("wheel-panel");
@@ -470,4 +490,5 @@
   $("btn-upload").addEventListener("click", uploadAndCheck);
   loadExamples();
   loadProjects();
+  loadLibraryNote();
 })();

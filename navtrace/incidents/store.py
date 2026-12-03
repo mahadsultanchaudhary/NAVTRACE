@@ -74,6 +74,7 @@ class IncidentSummary:
     capture_status: str
     replay_availability: str
     trigger_time_s: float
+    example_id: str = ""
 
 
 def write_incident(root: Path, incident_id: str, meta: dict[str, Any], arrays: dict[str, np.ndarray],
@@ -123,7 +124,7 @@ def list_incidents(root: Path) -> list[IncidentSummary]:
         trig = (meta.get("triggers") or [{}])[0]
         out.append(IncidentSummary(d.name, meta.get("title", d.name), meta.get("created", ""), trig.get("severity", ""),
                                    meta.get("capture_status", ""), meta.get("replay_availability", ""),
-                                   float(trig.get("sim_time", 0.0))))
+                                   float(trig.get("sim_time", 0.0)), str(meta.get("example_id", ""))))
     return out
 
 

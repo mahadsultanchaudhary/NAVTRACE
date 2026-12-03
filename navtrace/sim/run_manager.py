@@ -23,6 +23,7 @@ from navtrace.examples.registry import EXAMPLES_DIR, get_example, load_example_c
 from navtrace.recorder.capture import OpenCapture, finalise
 from navtrace.recorder.rolling_buffer import RollingBuffer
 from navtrace.sim import protocol as P
+from navtrace.sim.obstacles import obstacle_outlines
 from navtrace.sim.worker import worker_main
 
 # Column positions in a telemetry row (see MEASUREMENT_FIELDS).
@@ -61,6 +62,7 @@ class RunManager:
         self.wall_start = 0.0
         self.wall_end: float | None = None
         self.sim_config: dict[str, Any] = {}
+        self.obstacles: list[list[list[float]]] = []
         self.error = ""
         self.stop_requested = False
         self.paused = False
@@ -91,6 +93,7 @@ class RunManager:
             self.buf = RollingBuffer(pre_event_window_s=float(rc["pre_event_window_s"]))
             self.detector = StallDetector.from_config(self.cfg["detector_profile"]["detector_a"])
             m = mujoco.MjModel.from_xml_path(str(self.examples_dir / info.model_file))
+            self.obstacles = obstacle_outlines(m)
             self.sim_config = {"timestep_s": float(m.opt.timestep), "integrator": int(m.opt.integrator), "nu": int(m.nu)}
             self.status = SimulationStatus.RUNNING
             ctx = mp.get_context("spawn")
@@ -231,7 +234,7 @@ class RunManager:
                 self.incidents_dir, cap, self.buf, example_id=self.example_id, run_id=self.run_id, end_step=end_step,
                 end_time=end_time, ended_early_reason=early_reason, model_sources=sources, main_model_file=info.model_file,
                 sim_config=self.sim_config, run_config=dict(self.cfg["run_configuration"]), robot=dict(self.cfg["robot"]),
-                gaps=self.gaps, run_final=None, last_step_received=self.last_ctrl_step)
+                gaps=self.gaps, run_final=None, last_step_received=self.last_ctrl_step, obstacles=self.obstacles)
             self.incident_ids.append(d.name)
             self._event(end_time, "Info", f"Incident {d.name} saved ({status.value}).")
         except Exception as exc:
@@ -293,6 +296,7 @@ class RunManager:
                 "gaps": len(self.gaps), "capturing": self.cap is not None, "error": self.error,
                 "real_time_factor": (row[C_TIME] / wall) if row and wall else 0.0,
                 "buffer_mib": self.buf.approx_bytes() / 1048576.0,
+                "obstacles": self.obstacles,
                 "waypoints": self.cfg.get("control_profile", {}).get("config", {}).get("waypoints_m", []),
             }
 

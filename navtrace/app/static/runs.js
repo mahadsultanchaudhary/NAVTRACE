@@ -33,19 +33,22 @@
   function fmt(v, n) { return typeof v === "number" ? v.toFixed(n === undefined ? 3 : n) : String(v); }
 
   /* ------------------------------------------------------------ drawing */
-  function fitMap(canvas, pts, extra) {
+  function fitMap(canvas, pts, extra, obstacles) {
     var all = pts.concat(extra || []);
+    (obstacles || []).forEach(function (poly) { poly.forEach(function (p) { all.push(p); }); });
     var minx = -0.5, maxx = 1, miny = -1, maxy = 1;
     all.forEach(function (p) { minx = Math.min(minx, p[0]); maxx = Math.max(maxx, p[0]); miny = Math.min(miny, p[1]); maxy = Math.max(maxy, p[1]); });
     var pad = 0.4; minx -= pad; maxx += pad; miny -= pad; maxy += pad;
     var sx = canvas.width / (maxx - minx), sy = canvas.height / (maxy - miny), s = Math.min(sx, sy);
     return { s: s, tx: function (x) { return (x - minx) * s; }, ty: function (y) { return canvas.height - (y - miny) * s; } };
   }
-  function drawMap(canvas, trail, waypoints, marker) {
+  function drawMap(canvas, trail, waypoints, marker, obstacles) {
     var ctx = canvas.getContext("2d");
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = "#101418"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    var f = fitMap(canvas, trail, waypoints);
+    var f = fitMap(canvas, trail, waypoints, obstacles);
+    ctx.fillStyle = "#6a6a78";
+    (obstacles || []).forEach(function (poly) { ctx.beginPath(); poly.forEach(function (p, i) { if (i === 0) { ctx.moveTo(f.tx(p[0]), f.ty(p[1])); } else { ctx.lineTo(f.tx(p[0]), f.ty(p[1])); } }); ctx.closePath(); ctx.fill(); });
     ctx.strokeStyle = "#8a8"; ctx.lineWidth = 2; ctx.beginPath();
     trail.forEach(function (p, i) { if (i === 0) { ctx.moveTo(f.tx(p[0]), f.ty(p[1])); } else { ctx.lineTo(f.tx(p[0]), f.ty(p[1])); } });
     ctx.stroke();
@@ -85,7 +88,7 @@
     $("lab-stop").disabled = !active;
     $("lab-pause").disabled = !(run.status === "Running" || run.status === "Capturing incident");
     $("lab-resume").disabled = run.status !== "Paused";
-    drawMap($("mon-map"), run.trail || [], run.waypoints || [], null);
+    drawMap($("mon-map"), run.trail || [], run.waypoints || [], null, run.obstacles || []);
     rows($("mon-numbers"), [
       ["Status", run.status], ["Example", run.example_id || "-"], ["Simulated time (s)", fmt(run.sim_time, 2)], ["Step", run.step],
       ["Position x, y (m)", fmt(run.x, 2) + ", " + fmt(run.y, 2)], ["Commanded speed (m/s)", fmt(run.commanded_speed_m_s, 2)],
@@ -133,6 +136,7 @@
   function loadIncidents() {
     api("GET", "/api/incidents").then(function (d) {
       if (!d.ok) { return; }
+      if (window.navtraceRefreshLibrary) { window.navtraceRefreshLibrary(); }
       var ul = $("inc-list"); clear(ul);
       $("inc-empty").hidden = d.incidents.length > 0;
       d.incidents.forEach(function (i) {
@@ -165,7 +169,7 @@
       var trail = (s.x || []).map(function (x, i) { return [x, s.y[i]]; });
       var trigPt = null;
       (s.time || []).forEach(function (t, i) { if (trigPt === null && t >= tr.sim_time) { trigPt = [s.x[i], s.y[i]]; } });
-      drawMap($("inc-map"), trail, [], trigPt);
+      drawMap($("inc-map"), trail, [], trigPt, m.obstacles || []);
       $("inc-replay").disabled = m.replay_availability !== "Available";
       showReplay(d.replay);
     });
@@ -202,6 +206,12 @@
     });
     loadIncidents();
   }
+  window.navtraceSelectExample = function (exampleId) {
+    $("lab-example").value = exampleId;
+    $("lab-message").className = "";
+    $("lab-message").textContent = "Example selected. Choose a speed and click Start.";
+    showArea("simulation-lab");
+  };
   initLab();
   initIncidents();
 })();
