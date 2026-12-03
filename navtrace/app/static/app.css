@@ -21,3 +21,5 @@ th, td { border: 1px solid #ddd; padding: 0.2rem 0.5rem; text-align: left; font-
 pre { white-space: pre-wrap; background: #f4f4f4; padding: 0.4rem; }
 .issues .where { color: #666; }
 input.bad, select.bad { outline: 2px solid #a40000; }
+.legend { font-size: 0.85rem; color: #444; margin: 0.2rem 0 0.6rem; }
+.legend .swatch { display: inline-block; width: 0.9em; height: 0.3em; margin: 0 0.3em 0.15em 0.8em; vertical-align: middle; }

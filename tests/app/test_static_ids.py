@@ -24,3 +24,15 @@ def test_runs_js_draws_a_to_scale_robot_in_both_maps() -> None:
     assert 'drawMap($("mon-map")' in js and "run.yaw" in js
     assert 'drawMap($("inc-map")' in js and "trigPose" in js
     assert "innerHTML" not in js
+
+
+def test_incident_chart_has_axes_labels_and_a_dom_legend() -> None:
+    js = (STATIC / "runs.js").read_text(encoding="utf-8")
+    html = (STATIC / "index.html").read_text(encoding="utf-8")
+    chart = js[js.index("function drawChart"):js.index("lab and monitor")]
+    assert '"time (s)"' in chart and '"speed (m/s)"' in chart and "niceStep" in chart
+    assert "blue:" not in chart and "green:" not in chart  # the legend is no longer drawn on the canvas
+    legend = html[html.index('id="inc-legend"'):]
+    legend = legend[:legend.index("</p>")]
+    assert "commanded speed (m/s)" in legend and "measured speed (m/s)" in legend and "trigger time" in legend
+    assert 'id="inc-legend-range"' in html and "innerHTML" not in js

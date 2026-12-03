@@ -75,26 +75,46 @@
     if (marker) { ctx.strokeStyle = "#f55"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(f.tx(marker[0]), f.ty(marker[1]), 12, 0, 6.3); ctx.stroke(); }
     if (pose) { drawRobot(ctx, f, pose); }
   }
+  function niceStep(span, target) {
+    var raw = span / target, pow = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), n = raw / pow;
+    return (n < 1.5 ? 1 : n < 3.5 ? 2 : n < 7.5 ? 5 : 10) * pow;
+  }
   function drawChart(canvas, t, series, triggerTime) {
     var ctx = canvas.getContext("2d");
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = "#101418"; ctx.fillRect(0, 0, canvas.width, canvas.height);
     if (!t.length) { return; }
+    var left = 54, right = 12, top = 10, bottom = 34;
     var t0 = t[0], t1 = t[t.length - 1] || t0 + 1, vmax = 0.05;
     series.forEach(function (s) { s.v.forEach(function (v) { vmax = Math.max(vmax, Math.abs(v)); }); });
-    function X(x) { return 40 + (x - t0) / Math.max(1e-9, t1 - t0) * (canvas.width - 50); }
-    function Y(y) { return canvas.height - 20 - y / vmax * (canvas.height - 40); }
-    ctx.strokeStyle = "#445"; ctx.beginPath(); ctx.moveTo(40, Y(0)); ctx.lineTo(canvas.width - 10, Y(0)); ctx.stroke();
+    var vstep = niceStep(vmax, 4), vtop = Math.ceil(vmax / vstep) * vstep;
+    var tstep = niceStep(Math.max(1e-9, t1 - t0), 6);
+    function X(x) { return left + (x - t0) / Math.max(1e-9, t1 - t0) * (canvas.width - left - right); }
+    function Y(y) { return canvas.height - bottom - y / vtop * (canvas.height - bottom - top); }
+    ctx.font = "11px sans-serif"; ctx.lineWidth = 1;
+    ctx.fillStyle = "#ccd"; ctx.strokeStyle = "#2b3340";
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    for (var v = 0; v <= vtop + vstep / 2; v += vstep) {
+      ctx.beginPath(); ctx.moveTo(left, Y(v)); ctx.lineTo(canvas.width - right, Y(v)); ctx.stroke();
+      ctx.fillText(fmt(v, vstep < 0.1 ? 2 : 1), left - 5, Y(v));
+    }
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    for (var x = Math.ceil(t0 / tstep) * tstep; x <= t1 + 1e-9; x += tstep) {
+      ctx.beginPath(); ctx.moveTo(X(x), canvas.height - bottom); ctx.lineTo(X(x), canvas.height - bottom + 4); ctx.stroke();
+      ctx.fillText(fmt(x, tstep < 1 ? 1 : 0), X(x), canvas.height - bottom + 6);
+    }
+    ctx.fillText("time (s)", left + (canvas.width - left - right) / 2, canvas.height - 13);
+    ctx.save(); ctx.translate(11, top + (canvas.height - bottom - top) / 2); ctx.rotate(-Math.PI / 2);
+    ctx.textBaseline = "middle"; ctx.fillText("speed (m/s)", 0, 0); ctx.restore();
+    ctx.strokeStyle = "#667"; ctx.beginPath(); ctx.moveTo(left, top); ctx.lineTo(left, canvas.height - bottom); ctx.lineTo(canvas.width - right, canvas.height - bottom); ctx.stroke();
     series.forEach(function (s) {
       ctx.strokeStyle = s.color; ctx.lineWidth = 2; ctx.beginPath();
-      s.v.forEach(function (v, i) { if (i === 0) { ctx.moveTo(X(t[i]), Y(v)); } else { ctx.lineTo(X(t[i]), Y(v)); } });
+      s.v.forEach(function (val, i) { if (i === 0) { ctx.moveTo(X(t[i]), Y(val)); } else { ctx.lineTo(X(t[i]), Y(val)); } });
       ctx.stroke();
     });
     if (triggerTime !== null && triggerTime !== undefined) {
-      ctx.strokeStyle = "#f55"; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(X(triggerTime), 5); ctx.lineTo(X(triggerTime), canvas.height - 15); ctx.stroke(); ctx.setLineDash([]);
+      ctx.lineWidth = 1; ctx.strokeStyle = "#f55"; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(X(triggerTime), top); ctx.lineTo(X(triggerTime), canvas.height - bottom); ctx.stroke(); ctx.setLineDash([]);
     }
-    ctx.fillStyle = "#ccd"; ctx.font = "11px sans-serif";
-    ctx.fillText("blue: commanded m/s   green: measured m/s   red line: trigger   x: simulated time s (" + fmt(t0, 1) + " to " + fmt(t1, 1) + ")", 42, 14);
   }
 
   /* ------------------------------------------------------------ lab and monitor */
@@ -182,6 +202,7 @@
         ["Telemetry gaps (do not affect replay)", m.telemetry_gaps.length], ["Control or checkpoint gaps", m.control_gaps.length]
       ]);
       $("inc-cause").textContent = tr.note;
+      $("inc-legend-range").textContent = "Simulated time " + fmt((d.series.time || [0])[0], 1) + " s to " + fmt((d.series.time || [0]).slice(-1)[0], 1) + " s.";
       var s = d.series;
       drawChart($("inc-chart"), s.time || [], [{ v: s.cmd_speed || [], color: "#4af" }, { v: s.speed || [], color: "#6c6" }], tr.sim_time);
       var trail = (s.x || []).map(function (x, i) { return [x, s.y[i]]; });
