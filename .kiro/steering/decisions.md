@@ -107,3 +107,12 @@ Rootless Podman, strict container or security hardening, pip-audit, Trivy, GitHu
 - The Host/Origin guard allows a request with no Origin header (curl, tests).
 - Plausibility check (wheel radius and separation against the model's geometry): tolerance 25 percent, a placeholder marked pending, configurable (`ProjectManager(plausibility_tolerance=...)`). It is a warning with a second confirmation ("Use my values anyway"), never a rejection, and a passing value is not "verified". Radius is measured only from cylinder, sphere or capsule geoms on the wheel body; otherwise the UI says it could not be measured and does not warn.
 - After a URDF wheel setup is saved, the project also offers the Actuator test profile (the model then has actuators). MJCF projects keep the profiles they had.
+
+## Kiroween 2026 scope decision (user, 3 December 2026)
+
+- Submission deadline: 4 December 2026, 2:00 pm Pacific. The full spec cannot be finished by then.
+- Approved: build a vertical slice only. Incident example in the worker with the differential-drive profile, simple rolling buffer in the main process, Detector_A only, capture of one incident (checkpoint, controls, telemetry) to JSON and `.npz`, replay in a fresh process with the approved tolerances and the four outcomes, minimal incident page.
+- Deferred and listed as planned in the submission: Detectors B and C, incident grouping and recovery, export and package import, full UX polish, most property tests.
+- Unchanged: tolerances, three examples, wording rules, no execution of imported files, removed requirements stay removed.
+- Browser file and folder upload approved as task 9.17, option A (raw-body PUT per file, no new dependency, one-hour expiry, 200 MiB total). Built in S0 to S3.
+- Licence: Apache-2.0 (`LICENSE`). Repository must be public on GitHub with `.kiro/` committed.
