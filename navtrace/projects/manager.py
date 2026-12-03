@@ -42,6 +42,7 @@ from navtrace.importer.issues import ImportIssue
 from navtrace.importer.limits import DEFAULT_LIMITS, ImportLimits
 from navtrace.importer.plausibility import DEFAULT_TOLERANCE, check_plausibility, tolerance_problem
 from navtrace.importer.preflight import PreflightReport, run_preflight
+from navtrace.importer.uploads import UPLOAD_TTL_S, UploadStore
 from navtrace.importer.urdf_actuators import (
     DERIVED_FILE_NAME,
     PROFILE_PASSIVE,
@@ -237,6 +238,7 @@ class ImportSession:
     staging_dir: Path
     original_path: str  # display only
     created_at: str = field(default_factory=_now)
+    upload_id: str | None = None  # set when the files came from a browser upload; that folder is removed with the session
 
 
 @dataclass
@@ -260,12 +262,14 @@ class ProjectManager:
     """All state lives under `paths.data_root`. Nothing is created until it is needed."""
 
     def __init__(self, paths: DataPaths, limits: ImportLimits = DEFAULT_LIMITS, examples_dir: Path = EXAMPLES_DIR,
-                 plausibility_tolerance: float = DEFAULT_TOLERANCE):
+                 plausibility_tolerance: float = DEFAULT_TOLERANCE, upload_ttl_s: float = UPLOAD_TTL_S, upload_clock=None):
         problem = tolerance_problem(plausibility_tolerance)
         if problem:
             raise ValueError(problem)
         self.plausibility_tolerance = plausibility_tolerance  # pending approval, configurable
         self.paths = paths
+        clock_args = {} if upload_clock is None else {"clock": upload_clock}
+        self.uploads = UploadStore(paths.data_root / "uploads", limits, upload_ttl_s, **clock_args)
         self.limits = limits
         self.examples_dir = examples_dir
         self._sessions: dict[str, ImportSession] = {}
@@ -329,6 +333,30 @@ class ProjectManager:
         self._sessions[import_id] = session
         return session, []
 
+    def begin_import_from_upload(self, upload_id: object, main_file: object) -> tuple[ImportSession | None, list[ImportIssue]]:
+        """Run the preflight on a browser upload. The upload folder is the only thing read.
+
+        The folder is checked for links and special files first; if anything is wrong, or the main file
+        is not one of the accepted uploads, nothing is read and the upload is discarded.
+        """
+        upload = self.uploads.get(upload_id)
+        if upload is None:
+            return None, [_issue("upload_not_found", "That upload is no longer available (it expires after an hour). Choose the folder again.", "upload_id")]
+        bad = self.uploads.verify_tree(upload)
+        if bad:
+            self.uploads.discard(upload.upload_id)
+            return None, bad
+        main, issue = self.uploads.resolve_main(upload, main_file)
+        if issue is not None or main is None:
+            return None, [issue] if issue else []
+        import_id = uuid.uuid4().hex
+        staging = self.paths.data_root / STAGING_DIR / import_id
+        report = run_preflight(main, upload.root, staging, self.limits)
+        session = ImportSession(import_id, report, staging, f"browser upload: {main.relative_to(upload.root).as_posix()} (file contents only)",
+                                upload_id=upload.upload_id)
+        self._sessions[import_id] = session
+        return session, []
+
     def get_session(self, import_id: str) -> ImportSession | None:
         return self._sessions.get(import_id) if is_valid_id(import_id) else None
 
@@ -338,6 +366,8 @@ class ProjectManager:
             return False
         self._sessions.pop(import_id, None)
         _rmtree_inside(session.staging_dir, self.paths.data_root / STAGING_DIR)
+        if session.upload_id:
+            self.uploads.discard(session.upload_id)
         return True
 
     def create_from_session(self, import_id: str, name: str | None = None) -> CreateResult:

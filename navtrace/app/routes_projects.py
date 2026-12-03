@@ -17,11 +17,12 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Request
 from fastapi.responses import JSONResponse
 
 from navtrace.importer.issues import ImportIssue
 from navtrace.importer.preflight import TRUST_WARNING
+from navtrace.importer.uploads import ALLOWED_EXTENSIONS, is_upload_id
 from navtrace.importer.urdf_actuators import DEFAULT_KV, SUPPORTED_SUBSET, WheelInputs
 from navtrace.projects.manager import (
     DEFAULT_INCIDENT_CHOICE,
@@ -132,6 +133,74 @@ def build_router(get_manager: Callable[[], ProjectManager]) -> APIRouter:
         if not is_valid_id(import_id):
             return _bad("import_id_invalid", "That is not a valid import id.", "import_id")
         return JSONResponse({"ok": get_manager().discard_import(import_id)})
+
+    # ---- browser folder upload: the browser sends file contents one request per file, never the original location
+    upload_status = {"file_too_large": 413, "upload_too_large": 413, "too_many_files": 413, "duplicate_path": 409,
+                     "duplicate_path_case": 409, "path_is_folder": 409, "path_under_file": 409, "path_blocked": 409,
+                     "path_unwritable": 409}
+
+    def _upload_limits(m: ProjectManager) -> dict[str, Any]:
+        lim = m.uploads.limits
+        return {"max_file_bytes": lim.max_file_bytes, "max_total_bytes": lim.max_total_bytes, "max_files": lim.max_files,
+                "expires_in_s": m.uploads.ttl_s, "allowed_extensions": list(ALLOWED_EXTENSIONS)}
+
+    @router.post("/uploads")
+    def create_upload() -> JSONResponse:
+        m = get_manager()
+        s = m.uploads.create()
+        return JSONResponse({"ok": True, "upload_id": s.upload_id, **_upload_limits(m)}, status_code=201)
+
+    @router.put("/uploads/{upload_id}/file")
+    async def put_upload_file(upload_id: str, request: Request, path: str = Query(default="")) -> JSONResponse:
+        m = get_manager()
+        session = m.uploads.get(upload_id)
+        if session is None:
+            return _fail(404, [ImportIssue("upload_not_found", "That upload is no longer available. Choose the folder again.", "upload_id", "")])
+        length = request.headers.get("content-length", "")
+        writer, issue = m.uploads.open_file(session, path, int(length) if length.isdigit() else None)
+        if issue is not None or writer is None:
+            assert issue is not None
+            return _fail(upload_status.get(issue.code, 400), [issue])
+        try:
+            async for chunk in request.stream():
+                bad = writer.write(chunk)
+                if bad is not None:
+                    return _fail(upload_status.get(bad.code, 400), [bad])
+            writer.finish()
+        except Exception as exc:  # a dropped connection or a disk error: nothing partial is kept
+            bad = writer.abort(ImportIssue("upload_interrupted", "The upload of this file was interrupted.", "path", writer.rel, str(exc)))
+            return _fail(400, [bad])
+        return JSONResponse({"ok": True, "path": writer.rel, "size": writer.written}, status_code=201)
+
+    @router.get("/uploads/{upload_id}")
+    def upload_status_route(upload_id: str) -> JSONResponse:
+        m = get_manager()
+        session = m.uploads.get(upload_id)
+        if session is None:
+            return _fail(404, [ImportIssue("upload_not_found", "That upload is no longer available. Choose the folder again.", "upload_id", "")])
+        return JSONResponse({"ok": True, **session.to_dict(), **_upload_limits(m)})
+
+    @router.post("/uploads/{upload_id}/preflight")
+    def upload_preflight(upload_id: str, body: dict[str, Any]) -> JSONResponse:
+        if not is_upload_id(upload_id):
+            return _bad("upload_id_invalid", "That is not a valid upload id.", "upload_id")
+        m = get_manager()
+        session, issues = m.begin_import_from_upload(upload_id, body.get("main_file"))
+        if session is None:
+            return _fail(404 if issues and issues[0].code == "upload_not_found" else 400, issues)
+        ready = session.report.ready_to_simulate
+        out = {"ok": True, "ready_to_simulate": ready, "import_id": session.import_id if ready else None,
+               "report": report_dict(session.report)}
+        if not ready:
+            m.discard_import(session.import_id)  # removes the staged copy and the uploaded folder
+            out["upload_discarded"] = True
+        return JSONResponse(out)
+
+    @router.delete("/uploads/{upload_id}")
+    def discard_upload(upload_id: str) -> JSONResponse:
+        if not is_upload_id(upload_id):
+            return _bad("upload_id_invalid", "That is not a valid upload id.", "upload_id")
+        return JSONResponse({"ok": get_manager().uploads.discard(upload_id)})
 
     # ---- projects
     @router.get("/projects/{project_id}")

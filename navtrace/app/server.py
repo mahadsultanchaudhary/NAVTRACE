@@ -10,6 +10,7 @@ nothing is created in it until a route needs it.
 from __future__ import annotations
 
 import os
+from collections.abc import Callable
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -18,6 +19,8 @@ from fastapi.staticfiles import StaticFiles
 
 from navtrace.app.guard import HostOriginGuard
 from navtrace.app.routes_projects import build_router
+from navtrace.importer.limits import DEFAULT_LIMITS, ImportLimits
+from navtrace.importer.uploads import UPLOAD_TTL_S
 from navtrace.projects.manager import ProjectManager
 from navtrace.storage.paths import DataPaths, default_data_root, resolve_paths
 from navtrace.storage.settings import DEFAULT_PORT, HOST, load_settings
@@ -37,13 +40,14 @@ def _resolve_data_paths(data_root: Path | None) -> DataPaths:
     return resolve_paths(env, home)
 
 
-def create_app(port: int = DEFAULT_PORT, data_root: Path | None = None) -> FastAPI:
+def create_app(port: int = DEFAULT_PORT, data_root: Path | None = None, limits: ImportLimits = DEFAULT_LIMITS,
+               upload_ttl_s: float = UPLOAD_TTL_S, upload_clock: Callable[[], float] | None = None) -> FastAPI:
     app = FastAPI(title="NAVTRACE")
     holder: dict[str, ProjectManager] = {}
 
     def get_manager() -> ProjectManager:
         if "m" not in holder:  # built on first use, so creating the app touches no folder
-            holder["m"] = ProjectManager(_resolve_data_paths(data_root))
+            holder["m"] = ProjectManager(_resolve_data_paths(data_root), limits, upload_ttl_s=upload_ttl_s, upload_clock=upload_clock)
         return holder["m"]
 
     app.include_router(build_router(get_manager))
