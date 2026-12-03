@@ -85,3 +85,14 @@ Rootless Podman, strict container or security hardening, pip-audit, Trivy, GitHu
 - Include and asset path resolution (relative to the main model file's directory) is unverified for nested directories.
 - The ElementTree pre-check (DOCTYPE and ENTITY rejection) is basic only until Batch 4 adds `defusedxml` and the full import checks.
 - The example registry checks required keys and the example id and model file match. It does not validate value ranges.
+
+## Batch 4 Run B part 1 known limitations
+
+- URDF evidence comes only from `tiny_diffdrive.urdf` and small edited variants (two driven wheels about the base y axis). No third-party URDF, xacro output, multi-tree model, other wheel layout, mimic wheel or other axis was tested. Wheel radius and separation are not checked against geometry.
+- OBJ and multi-mesh derived models were not compiled. Only one binary STL was used.
+- Driving was checked once (a short forward run) plus a 500-step derived-versus-in-memory comparison. No long or contact-heavy runs.
+- Body, joint, geometry and actuator limits are checked after compile, so an over-limit model is compiled before it is rejected. File size and count limits bound its size.
+- Compile-error wording was checked against about ten MuJoCo message shapes. Other messages get the generic `compile_failed` reason with the raw text as detail.
+- An MJCF without wheel actuators gets Passive only through `gate_not_urdf`. Actuators are added to URDF models only.
+- `wheel_ctrl` was not ported from the spike. It belongs to task 11.2.
+- Basic validation does not make hostile files safe.

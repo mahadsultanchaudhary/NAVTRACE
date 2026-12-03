@@ -249,20 +249,20 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
     - **Property 5: Import-limit enforcement**
     - **Validates: Requirements 8.6**
 
-  - [ ] 9.9 Implement compilation in `navtrace/importer/compile.py`
+  - [x] 9.9 Implement compilation in `navtrace/importer/compile.py`
     - Compile MJCF and URDF; translate MuJoCo errors into readable text naming file, element or line and a next step, raw message as secondary detail; internal errors keep the stack trace as secondary detail
     - _Requirements: 9.1, 9.2, 9.3, 9.4_
 
-  - [ ] 9.10 Implement the Model_Inspector in `navtrace/importer/inspector.py`
+  - [x] 9.10 Implement the Model_Inspector in `navtrace/importer/inspector.py`
     - List bodies, joints, actuators, sensors; propose candidate wheel joints as suggestions needing confirmation; report when Differential_Drive_Profile is unavailable and offer the other profiles; list base-body candidates (OQ-3)
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 33.10_
 
-  - [ ] 9.11 Implement the URDF wheel-actuator workflow in `navtrace/importer/urdf_actuators.py`
+  - [x] 9.11 Implement the URDF wheel-actuator workflow in `navtrace/importer/urdf_actuators.py`
     - Checkpoint 4 decision D1 (option U1): build as designed. Offer Differential_Drive only when the compatibility gate passes, otherwise Passive only with reasons; state the supported subset ("two driven wheels about the base y axis"); Euler integrator, default `kv` 0.2, reject `kv * dt / wheel_inertia` of 1 or more (D5); store mesh files with the derived model and add the URDF fields to the incident metadata
     - Require confirmed left and right wheel joints, wheel radius, wheel separation and actuator limits; add actuators to the in-memory MjSpec; recompile and validate; store the derived MJCF; record added actuators, joints and limits in the Project; leave the original URDF and the managed copy unmodified; offer only Passive_Profile until validation succeeds
     - _Requirements: 33.1, 33.2, 33.3, 33.4, 33.5, 33.6, 33.7, 33.8, 33.9, 33.11, 33.12, 33.13_
 
-  - [ ] 9.12 Implement the preflight orchestrator in `navtrace/importer/preflight.py`
+  - [x] 9.12 Implement the preflight orchestrator in `navtrace/importer/preflight.py`
     - Stages: allowlist, paths, XML safety, forbidden scan, limits, compile, inspect; build the report with counts, lists, limit status, `ready_to_simulate` and the trust warning; never use "sandboxed", "isolated" or "secure" for import
     - Known limitation from Run A (not wired yet): `discover` enforces only file size (when `limits` is passed) and include depth. The file count, total size and mesh count limits, `check_all` and `classify_asset` are not called from `discover`, so preflight must call them and must always pass `limits` to `discover`. Body, joint, geometry and actuator counts need the compile step (9.9).
     - Texture formats `.png` and `.jpg` are rejected as unsupported assets in Run A (clear reason, code `unsupported_asset_format`). Revisit after Run B (see decisions.md).
@@ -271,10 +271,12 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
   - [ ] 9.13 Implement managed storage and the Project_Manager in `navtrace/projects/manager.py`
     - `create_from_example`, `create_from_import` (only when ready; copy the main model file and every accepted asset into managed storage), `list`, `reopen`, `remove(incidents="keep"|"delete")`; Runs, replays and reports use the managed copy; Original_Files keep content, permissions and modification time; keep managed copies needed by retained Incidents
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 28.9, 28.10, 28.11, 28.12_
+    - Note (Run B part 1): `run_preflight(main_file, project_dir, staging_dir, limits)` needs a `staging_dir` that is empty or new and outside the project directory. MuJoCo compiles only the staged copy; reuse or re-copy it when creating the managed copy.
 
   - [ ] 9.14 Add project and import API routes and UI
     - `navtrace/app/routes_projects.py`; static `projects.js`; Welcome screen import action, example cards, recent projects, preflight view with trust warning, project removal prompt, and the URDF wheel-confirmation screen (suggested joints, confirm left and right, enter radius, separation and limits, show validation result)
     - _Requirements: 1.1, 1.2, 1.3, 6.4, 6.6, 10.6, 11.4, 33.4, 33.5, 33.10_
+    - Note (Run B part 1): the first state-changing routes added here must include the Host/Origin check listed under the Batch 2 known limitations in decisions.md. `run_preflight` needs a `staging_dir` (empty or new, outside the project directory).
 
   - [ ]* 9.15 Write property test for the compatibility gate in `tests/importer/test_prop_diffdrive_gate.py`
     - **Property 22: Differential-drive compatibility gate**
