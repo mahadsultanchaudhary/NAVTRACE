@@ -116,3 +116,12 @@ Rootless Podman, strict container or security hardening, pip-audit, Trivy, GitHu
 - Unchanged: tolerances, three examples, wording rules, no execution of imported files, removed requirements stay removed.
 - Browser file and folder upload approved as task 9.17, option A (raw-body PUT per file, no new dependency, one-hour expiry, 200 MiB total). Built in S0 to S3.
 - Licence: Apache-2.0 (`LICENSE`). Repository must be public on GitHub with `.kiro/` committed.
+
+## Task 9.17 (browser folder upload) decisions and limitations
+
+- User decisions (3 Dec 2026): option A, per-file raw PUT, no `python-multipart`; one-hour expiry and the Import_Limits totals (200 MiB, 50 MiB per file, 500 files) are accepted as configurable, pending values; it is a separate task inside Batch 4 on branch `batch4c`.
+- The browser sends file contents only. The stored project's `original_path` reads "browser upload: <file> (file contents only)" and is display only.
+- Only .xml, .urdf, .stl, .obj, .png, .jpg and .jpeg are stored; other files are rejected with a reason. Textures are stored only so the preflight can name them as unsupported.
+- Upload sessions are in memory; after a restart their folders are removed on the next upload. There is no cap on the number of concurrent upload sessions (a local program could fill the disk with many sessions; each is bounded by the limits).
+- The folder picker uses `webkitdirectory` (Firefox and Chromium-based browsers). It was not tested in an automated browser; the client script is checked by syntax and string tests plus manual checks.
+- A not-ready preflight removes the uploaded copy, so the folder must be chosen again after fixing the files.

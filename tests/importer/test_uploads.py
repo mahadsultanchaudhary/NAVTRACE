@@ -191,6 +191,18 @@ def test_total_size_limit(tmp_path: Path, clock: Clock) -> None:
     assert w is None and issue is not None and issue.code == "upload_too_large"
 
 
+def test_total_size_limit_is_enforced_while_streaming_without_a_declared_size(tmp_path: Path, clock: Clock) -> None:
+    st = UploadStore(tmp_path / "up", ImportLimits(max_file_bytes=10, max_total_bytes=15), clock=clock)
+    s = st.create()
+    assert put(st, s, "a.xml", b"0123456789")[1] is None
+    w, issue = st.open_file(s, "b.xml", None)
+    assert w is not None and issue is None
+    assert w.write(b"01234") is None, "5 more bytes still fit in the total of 15"
+    bad = w.write(b"5")
+    assert bad is not None and bad.code == "upload_too_large"
+    assert listing(s.root) == ["a.xml"] and s.total_bytes == 10 and s.rejected[-1]["code"] == "upload_too_large"
+
+
 def test_file_count_limit(tmp_path: Path, clock: Clock) -> None:
     st = UploadStore(tmp_path / "up", ImportLimits(max_files=2), clock=clock)
     s = st.create()
