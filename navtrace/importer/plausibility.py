@@ -71,7 +71,22 @@ def tolerance_problem(tolerance: object) -> str | None:
 
 
 def _pct(x: float) -> str:
-    return f"{x * 100:g}%"
+    return f"{x * 100:.3g}%"
+
+
+def _times(ratio: float) -> str:
+    """A ratio of 2 or more, rounded to two significant figures: 159 becomes '160'."""
+    v = float(f"{ratio:.2g}")
+    return f"{int(v):,}" if v >= 100 else f"{v:g}"
+
+
+def _gap_text(entered: float, measured: float, diff: float, reference: str) -> str:
+    """Readable gap. Under 100 percent: 'differs from ... by 25%'. From 100 percent up, the entered value is at
+    least twice the measured one: 'is about 160 times larger than ...' (a value below the measured one cannot
+    differ by 100 percent or more, so it always uses the percent form)."""
+    if diff < 1:
+        return f"differs from {reference} by {_pct(diff)}"
+    return f"is about {_times(entered / measured)} times larger than {reference}"
 
 
 def measure_wheel_radius(model: Any, joint_id: int) -> tuple[float | None, str]:
@@ -116,8 +131,9 @@ def check_plausibility(model: Any, left_joint: str, right_joint: str, base_body:
         if diff > tolerance:
             result.warnings.append(PlausibilityWarning(
                 "wheel_radius_m", side, float(radius_m), measured, diff,
-                f"The wheel radius you entered ({radius_m:g} m) differs from the radius of the {side} wheel's {why} "
-                f"geometry in the model ({measured:g} m) by {_pct(diff)}, more than the {_pct(tolerance)} this check allows."))
+                f"The wheel radius you entered ({radius_m:g} m) "
+                + _gap_text(radius_m, measured, diff, f"the radius of the {side} wheel's {why} geometry in the model ({measured:g} m)")
+                + f", more than the {_pct(tolerance)} this check allows."))
 
     data = mujoco.MjData(model)
     mujoco.mj_forward(model, data)
@@ -132,6 +148,7 @@ def check_plausibility(model: Any, left_joint: str, right_joint: str, base_body:
         if diff > tolerance:
             result.warnings.append(PlausibilityWarning(
                 "wheel_separation_m", None, float(separation_m), sep, diff,
-                f"The wheel separation you entered ({separation_m:g} m) differs from the distance between the two wheel "
-                f"joints along the base y axis in the model ({sep:g} m) by {_pct(diff)}, more than the {_pct(tolerance)} this check allows."))
+                f"The wheel separation you entered ({separation_m:g} m) "
+                + _gap_text(separation_m, sep, diff, f"the distance between the two wheel joints along the base y axis in the model ({sep:g} m)")
+                + f", more than the {_pct(tolerance)} this check allows."))
     return result

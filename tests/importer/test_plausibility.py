@@ -125,3 +125,37 @@ def test_urdf_fixture_is_measured_too() -> None:
     jid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, L)
     radius, _ = measure_wheel_radius(m, jid)
     assert radius is not None and radius > 0
+
+
+# ------------------------------------------------------------------ readable size of the gap
+def messages(text: str, radius: float, sep: float) -> dict[str, str]:
+    return {f"{w.field}:{w.side}": w.message for w in check(text, radius, sep).warnings}
+
+
+def test_large_gap_is_shown_as_times_larger_not_a_huge_percent(mjcf_text: str) -> None:
+    m = messages(mjcf_text, 8.0, 6.0)
+    assert "is about 160 times larger than the radius of the left wheel's cylinder geometry in the model (0.05 m)" in m["wheel_radius_m:left"]
+    assert "is about 25 times larger than the distance between the two wheel joints along the base y axis in the model (0.24 m)" in m["wheel_separation_m:None"]
+    for text in m.values():
+        assert "%" in text and "this check allows" in text  # only the tolerance keeps a percent
+        assert "15900%" not in text and "differs from" not in text and "2400%" not in text
+
+
+def test_gap_of_exactly_100_percent_switches_to_times(mjcf_text: str) -> None:
+    assert "is about 2 times larger" in messages(mjcf_text, 0.1, 0.24)["wheel_radius_m:left"]
+
+
+@pytest.mark.parametrize("radius,expected", [(0.0635, "by 27%"), (0.09, "by 80%"), (0.099, "by 98%")])
+def test_gap_under_100_percent_keeps_the_percent_form(mjcf_text: str, radius: float, expected: str) -> None:
+    msg = messages(mjcf_text, radius, 0.24)["wheel_radius_m:left"]
+    assert "differs from the radius of the left wheel" in msg and expected in msg and "times larger" not in msg
+
+
+def test_a_value_far_below_the_model_uses_the_percent_form(mjcf_text: str) -> None:
+    msg = messages(mjcf_text, 0.0005, 0.24)["wheel_radius_m:left"]
+    assert "differs from" in msg and "by 99%" in msg and "times" not in msg
+
+
+@pytest.mark.parametrize("radius,words", [(0.5, "about 10 times"), (5.0, "about 100 times"), (500.0, "about 10,000 times")])
+def test_times_are_rounded_to_two_figures(mjcf_text: str, radius: float, words: str) -> None:
+    assert words in messages(mjcf_text, radius, 0.24)["wheel_radius_m:left"]

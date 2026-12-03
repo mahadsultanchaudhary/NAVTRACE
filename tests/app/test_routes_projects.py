@@ -513,3 +513,16 @@ def test_ui_wording_for_plausibility_and_profiles() -> None:
         assert phrase in js, phrase
     assert "verified" not in js.lower()
     assert "Control profiles offered now" not in js, "the validation outcome no longer stands in for the saved profiles"
+
+
+def test_blank_fields_and_swapped_joints_over_the_api(client: TestClient, mjcf_src: Path) -> None:
+    pid = import_project(client, mjcf_src / "robot.xml")["project_id"]
+    body = {"confirmed": True, **MJCF_BODY, "left_joint": "right_wheel_joint", "right_joint": "left_wheel_joint",
+            "wheel_radius_m": None, "wheel_separation_m": None}
+    r = client.post(f"/api/projects/{pid}/wheels/validate", json=body)
+    reasons = [i["reason"] for i in r.json()["issues"]]
+    assert r.status_code == 422 and len(reasons) == 3
+    assert "Enter the wheel radius in metres." in reasons and "Enter the wheel separation in metres." in reasons
+    assert any("Left and right may be swapped" in x for x in reasons)
+    r = client.post(f"/api/projects/{pid}/wheels/validate", json={k: v for k, v in body.items() if not k.startswith("wheel_")})
+    assert [i["field"] for i in r.json()["issues"]].count("wheel_radius_m") == 1, "keys that are absent count as blank"

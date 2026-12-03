@@ -668,3 +668,22 @@ def test_messages_are_readable_and_keep_field_names_as_data(manager: ProjectMana
         for raw in ("wheel_radius_m", "wheel_separation_m", "left_joint", "right_joint", "base_body", "ctrl_min", "ctrl_max", ".xml", "robot"):
             assert raw not in i.reason, (raw, i.reason)
     assert "Enter the wheel radius in metres." in [i.reason for i in r.issues]
+
+
+# ------------------------------------------------------------------ blank radius and separation are never skipped
+@pytest.mark.parametrize("blank", [{"wheel_radius_m": None, "wheel_separation_m": None}, {"wheel_radius_m": None}, {"wheel_separation_m": None}])
+def test_blank_radius_and_separation_are_reported_with_a_gate_reason(manager: ProjectManager, mjcf_src: Path, blank: dict) -> None:
+    _, r = mjcf_setup(manager, mjcf_src, store=False, left_joint="right_wheel_joint", right_joint="left_wheel_joint", **blank)
+    assert not r.ok and "gate_sides_swapped" in codes(r), "the gate reason is still reported"
+    got = {(i.code, i.field): i.reason for i in r.issues}
+    if "wheel_radius_m" in blank:
+        assert got[("field_required", "wheel_radius_m")] == "Enter the wheel radius in metres."
+    if "wheel_separation_m" in blank:
+        assert got[("field_required", "wheel_separation_m")] == "Enter the wheel separation in metres."
+    assert len(r.issues) == len(blank) + 1
+
+
+def test_blank_radius_and_separation_alone_are_reported_and_save_nothing(manager: ProjectManager, mjcf_src: Path) -> None:
+    p, r = mjcf_setup(manager, mjcf_src, store=True, wheel_radius_m=None, wheel_separation_m=None)
+    assert not r.ok and not r.stored and sorted(codes(r)) == ["field_required", "field_required"]
+    assert manager.reopen(p.project_id).project.supported_features["control_profiles"] == ["passive", "actuator_test"]  # type: ignore[union-attr]
