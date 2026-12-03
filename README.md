@@ -17,7 +17,9 @@ A detector reports an observed condition. It does not determine a cause.
 
 If the worker dies, the incident is saved from the evidence already received, marked Partial, and it still replays up to the last step received.
 
-You can also import your own model (MJCF `.xml` or URDF `.urdf`, binary STL or OBJ meshes) by choosing a folder or files in the browser. NAVTRACE copies the accepted files into its own storage and never changes your originals. Import checks are basic validation only. They do not make a hostile file safe, so import models only from sources you trust. Imported files are never executed. In this build, running and incident capture work for the three built-in examples only.
+You can also import your own model (MJCF `.xml` or URDF `.urdf`, binary STL or OBJ meshes) by choosing a folder or files in the browser. NAVTRACE copies the accepted files into its own storage and never changes your originals. Import checks are basic validation only. They do not make a hostile file safe, so import models only from sources you trust. Imported files are never executed.
+
+Running an imported project is supported for a small subset only: an MJCF model with its own velocity actuators on two wheel joints, or a URDF with two driven wheels about the base y axis (NAVTRACE adds the actuators to a derived copy after you confirm the joints). The base body needs a free joint. On the Project page, "Run options" takes waypoints (x, y), maximum linear and angular speed and a maximum duration; the initial heading is 0 and defaults come from your saved wheel setup. The run uses the managed copy, the differential-drive profile and the incident example's Detector_A thresholds. The controller has no obstacle sensing and no path planning. A model without a floor, or one whose base falls more than 1 m, ends Failed with a readable message. Incident capture stores the managed model files and meshes with hashes so replay compiles the same model in a fresh process, as a tolerance-checked reproduction. This was checked with the tiny test fixtures and small variants only. NAVTRACE does not claim that arbitrary MJCF or URDF models run.
 
 ## Install and run
 
@@ -51,7 +53,7 @@ Tests write only inside the project (`.tmp/pytest`) and never touch your real da
 
 ## What is not built
 
-Planned in the spec but not in this build: Detectors B (contact) and C (instability), incident grouping and recovery rules, portable incident export and package import, running imported models, a full incident library, and most property tests. Waypoints and detector thresholds for the examples are placeholders that have been checked only by the runs above.
+Planned in the spec but not in this build: Detectors B (contact) and C (instability), incident grouping and recovery rules, portable incident export and package import, running imported models beyond the subset above, a full incident library, and most property tests. Waypoints and detector thresholds for the examples are placeholders that have been checked only by the runs above.
 
 ## Limits
 
