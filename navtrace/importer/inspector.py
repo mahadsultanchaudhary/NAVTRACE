@@ -20,7 +20,7 @@ import numpy as np
 SUGGESTION_NOTE = "Suggestion only. The developer must confirm this choice."
 AXIS_LATERAL_MIN = 0.9  # |axis . base_y| needed to hint left or right
 
-_JOINT_TYPES = {
+JOINT_TYPE_NAMES = {
     int(mujoco.mjtJoint.mjJNT_FREE): "free",
     int(mujoco.mjtJoint.mjJNT_BALL): "ball",
     int(mujoco.mjtJoint.mjJNT_SLIDE): "slide",
@@ -235,7 +235,7 @@ def inspect_model(model: Any, source_format: str = "MJCF") -> ModelSummary:
     joints = tuple(
         JointInfo(
             _name(model, mujoco.mjtObj.mjOBJ_JOINT, j, "joint"),
-            _JOINT_TYPES.get(int(model.jnt_type[j]), "unknown"),
+            JOINT_TYPE_NAMES.get(int(model.jnt_type[j]), "unknown"),
             _name(model, mujoco.mjtObj.mjOBJ_BODY, int(model.jnt_bodyid[j]), "body"),
         )
         for j in range(int(model.njnt))

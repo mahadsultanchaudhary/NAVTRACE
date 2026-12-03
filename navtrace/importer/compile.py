@@ -185,6 +185,18 @@ def _classify(raw: str, first: str) -> tuple[str, str, str]:
     )
 
 
+def internal_error(exc: BaseException, file: str, what: str = "model") -> CompileIssue:
+    """A readable summary of an unexpected error. The stack trace is secondary detail."""
+    return CompileIssue(
+        "internal_error",
+        f"NAVTRACE hit an internal error while compiling the {what} '{file}'.",
+        file,
+        "Try again. If it keeps happening, report it and attach the technical detail.",
+        raw_message=str(exc) or type(exc).__name__,
+        trace="".join(traceback.format_exception(type(exc), exc, exc.__traceback__)),
+    )
+
+
 def translate_error(exc: BaseException, file: str, what: str = "model") -> CompileIssue:
     """Turn an exception from MuJoCo into a CompileIssue.
 
@@ -193,14 +205,7 @@ def translate_error(exc: BaseException, file: str, what: str = "model") -> Compi
     """
     raw = str(exc)
     if not isinstance(exc, ValueError):
-        return CompileIssue(
-            "internal_error",
-            f"NAVTRACE hit an internal error while compiling the {what} '{file}'.",
-            file,
-            "Try again. If it keeps happening, report it and attach the technical detail.",
-            raw_message=raw or type(exc).__name__,
-            trace="".join(traceback.format_exception(type(exc), exc, exc.__traceback__)),
-        )
+        return internal_error(exc, file, what)
     element, line = _location(raw)
     code, cause, step = _classify(raw, _first_line(raw))
     where = ""
