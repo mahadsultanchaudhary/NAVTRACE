@@ -63,6 +63,7 @@
       "command_speed_threshold_m_s": 0.05,
       "movement_threshold_m_s": 0.02,
       "duration_s": 2.0,
+      "smoothing_s": 0.3,
       "measured_movement_body": "base"
     },
     "detector_b": {

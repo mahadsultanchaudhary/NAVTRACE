@@ -37,6 +37,8 @@ def test_incident_example_triggers_and_ends_timed_out(finished) -> None:
     assert meta["capture_status"] == "Complete"
     assert meta["replay_availability"] == "Available"
     assert "not determined" in meta["triggers"][0]["note"]
+    # The robot stops at the barrier at about 7.0 s; contact jitter must not delay the trigger much.
+    assert 7.0 < meta["triggers"][0]["sim_time"] < 9.6
 
 
 def test_recording_holds_checkpoint_and_every_control_row(finished) -> None:
