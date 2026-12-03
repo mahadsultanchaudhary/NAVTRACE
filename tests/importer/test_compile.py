@@ -130,3 +130,10 @@ def test_issue_converts_to_validation_data(tmp_path: Path) -> None:
     assert (data.code, data.field, data.path) == ("compile_xml_syntax", "compile", "c.xml")
     assert "Next step" in data.reason and data.detail
     assert set(r.issue.to_dict()) >= {"code", "reason", "file", "next_step", "element", "line", "raw_message", "trace"}
+
+
+def test_urdf_keeps_static_base_link_for_inspection(urdf_proj: Path) -> None:
+    r = compile_model(urdf_proj / "robot.urdf")
+    assert r.ok
+    names = {mujoco.mj_id2name(r.model, mujoco.mjtObj.mjOBJ_BODY, i) for i in range(r.model.nbody)}
+    assert {"base_link", "left_wheel", "right_wheel", "caster"} <= names

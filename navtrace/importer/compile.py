@@ -225,7 +225,9 @@ def compile_spec(spec: Any, file: str, what: str = "model") -> tuple[Any, Compil
 def compile_model(path: str | Path) -> CompileResult:
     """Compile an MJCF (.xml) or URDF (.urdf) file. Never raises; never modifies the file.
 
-    Pass the managed copy. The file is opened read-only by MuJoCo.
+    Pass the managed copy. The file is opened read-only by MuJoCo. For a URDF the in-memory
+    spec keeps static bodies (`fusestatic` off), as the Batch 1B spike did, so the base link
+    and the wheel joints keep their structure for inspection. The file itself is not changed.
     """
     p = Path(path)
     label = p.name
@@ -241,6 +243,8 @@ def compile_model(path: str | Path) -> CompileResult:
         spec = mujoco.MjSpec.from_file(str(p))
     except Exception as exc:
         return CompileResult(False, issue=translate_error(exc, label), file=label)
+    if p.suffix.lower() == ".urdf":
+        spec.compiler.fusestatic = False
     model, issue = compile_spec(spec, label)
     if model is None:
         return CompileResult(False, issue=issue, file=label)
