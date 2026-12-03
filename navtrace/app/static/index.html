@@ -15,12 +15,64 @@
     <button data-area="settings">Settings</button>
   </nav>
   <main>
-    <section id="projects" class="area active"><h2>Projects</h2><p>Placeholder.</p></section>
+    <section id="projects" class="area active">
+      <h2>Projects</h2>
+      <p id="proj-message" role="status"></p>
+
+      <div class="panel" id="welcome">
+        <h3>Welcome</h3>
+        <button id="btn-import" type="button">Import your simulation</button>
+        <button id="btn-examples" type="button">Explore built-in examples</button>
+        <p class="note" id="supported-note">
+          Supported in this version: MJCF models (.xml) that have their own wheel actuators, and URDF models (.urdf)
+          with two driven wheels about the base y axis, where NAVTRACE adds the wheel actuators after you confirm
+          the joints. Meshes: binary STL and OBJ. Textures (.png, .jpg) are not supported in this version.
+          Other models may compile, but then only the Passive profile is offered.
+          NAVTRACE does not claim that arbitrary models are supported.
+        </p>
+        <p class="note" id="library-note">Incident library: no Incidents can be saved yet. The library arrives in a later batch.</p>
+      </div>
+
+      <div class="panel" id="import-panel" hidden>
+        <h3>Import your simulation</h3>
+        <p class="warning" id="trust-warning">
+          Import models only from sources you trust. NAVTRACE performs basic validation only.
+          Basic validation does not make a hostile file safe.
+        </p>
+        <p class="note">NAVTRACE copies the files it accepts into its own storage and reads your originals only.
+          Your original files are never changed. Enter the full path of the model file on this computer.
+          NAVTRACE reads only files inside the folder you choose.</p>
+        <label>Model file (full path, .xml or .urdf)
+          <input id="imp-main" type="text" size="70" autocomplete="off" placeholder="/home/you/robots/robot.urdf"></label>
+        <label>Folder to import from (optional, defaults to the model file's folder)
+          <input id="imp-dir" type="text" size="70" autocomplete="off"></label>
+        <button id="btn-preflight" type="button">Check model</button>
+        <div id="preflight-view"></div>
+      </div>
+
+      <div class="panel" id="examples-panel">
+        <h3>Built-in examples</h3>
+        <div id="example-cards" class="cards"></div>
+      </div>
+
+      <div class="panel" id="recent-panel">
+        <h3>Recent projects</h3>
+        <ul id="project-list"></ul>
+      </div>
+
+      <div class="panel" id="detail-panel" hidden>
+        <h3>Project</h3>
+        <div id="project-detail"></div>
+        <div id="wheel-panel" hidden></div>
+        <div id="remove-panel" hidden></div>
+      </div>
+    </section>
     <section id="simulation-lab" class="area"><h2>Simulation Lab</h2><p>Placeholder.</p></section>
     <section id="live-monitor" class="area"><h2>Live Monitor</h2><p>Placeholder.</p></section>
     <section id="incidents" class="area"><h2>Incidents</h2><p>Placeholder.</p></section>
     <section id="settings" class="area"><h2>Settings</h2><p>Placeholder.</p></section>
   </main>
   <script src="/static/app.js"></script>
+  <script src="/static/projects.js"></script>
 </body>
 </html>

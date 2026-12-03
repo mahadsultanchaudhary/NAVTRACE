@@ -1,33 +1,59 @@
-"""FastAPI app shell. Serves the static UI on 127.0.0.1 only, no auth.
+"""FastAPI app. Serves the static UI and the project routes on 127.0.0.1 only, no auth.
 
-Known gap for the route batches: there is no Host allow-list or Origin check.
-That is acceptable for GET-only static content. Add both (or a per-process
-token) in create_app() before any state-changing route is added.
+Every request passes the Host/Origin guard (`guard.py`) before any route runs: the Host must be
+127.0.0.1 or localhost with this server's port, and a state-changing request must not carry a
+foreign Origin. `create_app` takes the port the server listens on and the data directory; tests
+pass a temporary directory. The default data directory is used only when none is given, and
+nothing is created in it until a route needs it.
 """
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from navtrace.storage.settings import DEFAULT_PORT, HOST
+from navtrace.app.guard import HostOriginGuard
+from navtrace.app.routes_projects import build_router
+from navtrace.projects.manager import ProjectManager
+from navtrace.storage.paths import DataPaths, default_data_root, resolve_paths
+from navtrace.storage.settings import DEFAULT_PORT, HOST, load_settings
 
 __all__ = ["DEFAULT_PORT", "HOST", "STATIC_DIR", "create_app", "run"]
 
 STATIC_DIR = Path(__file__).parent / "static"
 
 
-def create_app() -> FastAPI:
+def _resolve_data_paths(data_root: Path | None) -> DataPaths:
+    env, home = os.environ, Path.home()
+    if data_root is not None:
+        return resolve_paths(env, home, data_root=data_root)
+    loaded = load_settings(default_data_root(env, home))
+    if loaded.ok:
+        return resolve_paths(env, home, data_root=loaded.settings.data_root, exports_dir=loaded.settings.exports_dir)
+    return resolve_paths(env, home)
+
+
+def create_app(port: int = DEFAULT_PORT, data_root: Path | None = None) -> FastAPI:
     app = FastAPI(title="NAVTRACE")
+    holder: dict[str, ProjectManager] = {}
+
+    def get_manager() -> ProjectManager:
+        if "m" not in holder:  # built on first use, so creating the app touches no folder
+            holder["m"] = ProjectManager(_resolve_data_paths(data_root))
+        return holder["m"]
+
+    app.include_router(build_router(get_manager))
 
     @app.get("/", include_in_schema=False)
     def index() -> FileResponse:
         return FileResponse(STATIC_DIR / "index.html")
 
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+    app.add_middleware(HostOriginGuard, port=port)
     return app
 
 
@@ -37,4 +63,4 @@ def run(host: str = HOST, port: int = DEFAULT_PORT) -> None:
         raise ValueError(f"NAVTRACE only binds to {HOST}; refused host {host!r}")
     import uvicorn
 
-    uvicorn.run(create_app(), host=HOST, port=port)
+    uvicorn.run(create_app(port=port), host=HOST, port=port)

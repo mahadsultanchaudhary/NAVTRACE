@@ -1,0 +1,334 @@
+"use strict";
+/* Projects area: welcome, import preflight, project list, wheel setup, removal.
+   Plain DOM only. Every server value is shown with textContent, never as HTML. No external files. */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+
+  function h(tag, props) {
+    var node = document.createElement(tag);
+    Object.keys(props || {}).forEach(function (k) {
+      if (k === "text") { node.textContent = props[k]; }
+      else if (k === "class") { node.className = props[k]; }
+      else if (k.indexOf("on") === 0) { node.addEventListener(k.slice(2), props[k]); }
+      else { node.setAttribute(k, props[k]); }
+    });
+    for (var i = 2; i < arguments.length; i++) {
+      var c = arguments[i];
+      if (c === null || c === undefined) { continue; }
+      node.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+    }
+    return node;
+  }
+  function clear(node) { while (node.firstChild) { node.removeChild(node.firstChild); } }
+  function say(text, isError) {
+    var m = $("proj-message");
+    m.textContent = text || "";
+    m.className = isError ? "error" : "";
+  }
+
+  function api(method, url, body) {
+    var opts = { method: method, headers: {} };
+    if (body !== undefined) {
+      opts.headers["Content-Type"] = "application/json";
+      opts.body = JSON.stringify(body);
+    }
+    return fetch(url, opts).then(function (r) {
+      return r.json().then(function (data) { return { status: r.status, data: data }; },
+        function () { return { status: r.status, data: { ok: false, issues: [{ reason: "The server sent an unreadable answer." }] } }; });
+    }, function () {
+      return { status: 0, data: { ok: false, issues: [{ reason: "NAVTRACE could not reach the local service." }] } };
+    });
+  }
+
+  function issueList(issues) {
+    var ul = h("ul", { class: "issues" });
+    (issues || []).forEach(function (i) {
+      var li = h("li", {}, h("span", { text: i.reason || i.code || "Problem" }));
+      if (i.path || i.field) { li.appendChild(h("span", { class: "where", text: " (" + [i.field, i.path].filter(Boolean).join(": ") + ")" })); }
+      if (i.detail) { li.appendChild(h("details", {}, h("summary", { text: "Technical detail" }), h("pre", { text: i.detail }))); }
+      ul.appendChild(li);
+    });
+    return ul;
+  }
+
+  /* ---------------------------------------------------------------- examples and recent projects */
+  function loadExamples() {
+    api("GET", "/api/examples").then(function (res) {
+      var box = $("example-cards");
+      clear(box);
+      (res.data.examples || []).forEach(function (ex) {
+        box.appendChild(h("div", { class: "card" },
+          h("strong", { text: ex.title }),
+          h("button", { type: "button", text: "Create project", onclick: function () { fromExample(ex.example_id); } })));
+      });
+    });
+  }
+  function fromExample(id) {
+    api("POST", "/api/projects/from-example", { example_id: id }).then(function (res) {
+      if (!res.data.ok) { say("The example project could not be created.", true); return; }
+      say("Project created from the example.");
+      loadProjects();
+      openProject(res.data.project.project_id);
+    });
+  }
+  function loadProjects() {
+    api("GET", "/api/projects").then(function (res) {
+      var ul = $("project-list");
+      clear(ul);
+      var list = res.data.projects || [];
+      if (!list.length) { ul.appendChild(h("li", { text: "No projects yet. Import a model or choose a built-in example." })); return; }
+      list.forEach(function (p) {
+        var li = h("li", {}, h("strong", { text: p.name }),
+          " " + (p.readable ? p.import_status : "unreadable record"), " ");
+        if (p.readable) { li.appendChild(h("button", { type: "button", text: "Open", onclick: function () { openProject(p.project_id); } })); }
+        li.appendChild(h("button", { type: "button", text: "Remove", onclick: function () { openProject(p.project_id, true); } }));
+        ul.appendChild(li);
+      });
+    });
+  }
+
+  /* ---------------------------------------------------------------- import and preflight */
+  var currentImport = null;
+
+  function table(rows) {
+    var t = h("table", {});
+    rows.forEach(function (r) { t.appendChild(h("tr", {}, h("th", { text: r[0] }), h("td", { text: String(r[1]) }))); });
+    return t;
+  }
+  function listOrNone(items) { return items && items.length ? items.map(function (x) { return Array.isArray(x) ? x.join(": ") : x; }).join("; ") : "none"; }
+
+  function renderReport(data) {
+    var box = $("preflight-view");
+    clear(box);
+    var r = data.report;
+    box.appendChild(h("p", { class: "warning", text: r.trust_warning }));
+    box.appendChild(h("h4", { text: data.ready_to_simulate ? "Ready to simulate" : "Not ready to simulate" }));
+    box.appendChild(table([
+      ["Format", r.format || "unknown"], ["Parse result", r.parse_result], ["Compile result", r.compile_result],
+      ["Model name", r.model_name || ""],
+      ["Counts", r.counts ? Object.keys(r.counts).map(function (k) { return k + " " + r.counts[k]; }).join(", ") : "not available"],
+      ["Accepted meshes", r.accepted_meshes],
+      ["Missing assets", listOrNone(r.missing_assets)], ["Unsupported assets", listOrNone(r.unsupported_assets)],
+      ["Invalid paths", listOrNone(r.invalid_paths)], ["Forbidden declarations", listOrNone(r.forbidden_declarations)],
+      ["Unsupported features", listOrNone(r.unsupported_features)],
+      ["Control profiles offered", listOrNone(r.profiles_offered)]
+    ]));
+    var stages = h("ul", { class: "stages" });
+    (r.stages || []).forEach(function (s) { stages.appendChild(h("li", { text: s.name + ": " + s.status })); });
+    box.appendChild(h("h4", { text: "Checks" }));
+    box.appendChild(stages);
+    if ((r.limit_status || []).length) {
+      var lt = h("table", {}, h("tr", {}, h("th", { text: "Limit" }), h("th", { text: "Limit value" }), h("th", { text: "Measured" }), h("th", { text: "Result" })));
+      r.limit_status.forEach(function (l) {
+        lt.appendChild(h("tr", {}, h("td", { text: l.name }), h("td", { text: String(l.limit) }), h("td", { text: String(l.measured) }), h("td", { text: l.result })));
+      });
+      box.appendChild(h("h4", { text: "Import limits" }));
+      box.appendChild(lt);
+    }
+    if ((r.issues || []).length) { box.appendChild(h("h4", { text: "Problems found" })); box.appendChild(issueList(r.issues)); }
+    if (data.ready_to_simulate) {
+      currentImport = data.import_id;
+      var nameInput = h("input", { type: "text", id: "imp-name", value: r.model_name || "", size: "30" });
+      box.appendChild(h("p", {}, h("label", {}, "Project name ", nameInput), " ",
+        h("button", { type: "button", text: "Create project", onclick: createFromImport }),
+        h("button", { type: "button", text: "Cancel", onclick: cancelImport })));
+    } else {
+      currentImport = null;
+      box.appendChild(h("p", { class: "note", text: "No project was created. Fix the problems above and check the model again." }));
+    }
+  }
+  function runPreflight() {
+    var main = $("imp-main").value.trim();
+    var dir = $("imp-dir").value.trim();
+    if (!main) { say("Enter the full path of the model file.", true); return; }
+    say("Checking the model...");
+    var body = { main_file: main };
+    if (dir) { body.source_dir = dir; }
+    api("POST", "/api/imports/preflight", body).then(function (res) {
+      var box = $("preflight-view");
+      clear(box);
+      if (!res.data.ok) { say("The model was not checked.", true); box.appendChild(issueList(res.data.issues)); return; }
+      say("");
+      renderReport(res.data);
+    });
+  }
+  function createFromImport() {
+    if (!currentImport) { return; }
+    api("POST", "/api/imports/" + currentImport + "/create", { name: $("imp-name").value }).then(function (res) {
+      if (!res.data.ok) { say("The project could not be created.", true); clear($("preflight-view")); $("preflight-view").appendChild(issueList(res.data.issues)); return; }
+      currentImport = null;
+      clear($("preflight-view"));
+      say("Project created. NAVTRACE copied the model into its own storage; your original files were not changed.");
+      loadProjects();
+      openProject(res.data.project.project_id);
+    });
+  }
+  function cancelImport() {
+    var id = currentImport;
+    currentImport = null;
+    clear($("preflight-view"));
+    if (id) { api("DELETE", "/api/imports/" + id); }
+  }
+
+  /* ---------------------------------------------------------------- project detail */
+  function profileLabel(p) { return p === "differential_drive" ? "Differential drive" : p === "passive" ? "Passive" : p === "actuator_test" ? "Actuator test" : p; }
+
+  function renderDetail(data) {
+    var p = data.project;
+    $("detail-panel").hidden = false;
+    var box = $("project-detail");
+    clear(box);
+    box.appendChild(table([
+      ["Name", p.name], ["Model name", p.model_identity.model_name], ["Model hash", p.model_identity.model_hash],
+      ["Source", p.source.kind === "builtin" ? "Built-in example" : (p.source.format || "") + " import (managed copy)"],
+      ["Import status", p.import_status],
+      ["Control profiles offered", p.supported_features.control_profiles.map(profileLabel).join(", ") || "none"],
+      ["Detectors", p.supported_features.detectors.join(", ")],
+      ["Saved Incidents", p.incident_ids.length]
+    ]));
+    if ((data.integrity_issues || []).length) {
+      box.appendChild(h("p", { class: "error", text: "A managed model file is missing or changed. Runs are blocked until this is fixed." }));
+      box.appendChild(issueList(data.integrity_issues));
+    }
+    var opts = h("div", { class: "options" }, h("h4", { text: "Run options" }));
+    var dd = p.differential_drive_available;
+    opts.appendChild(h("p", { text: "Passive: available." }));
+    opts.appendChild(h("p", { text: dd ? "Differential drive: available." :
+      "Differential drive: withheld" + (p.wheel_setup_available ? " until the wheel setup below validates." : ".") }));
+    opts.appendChild(h("button", { type: "button", disabled: "disabled", text: "Start (the Simulation Lab arrives in a later batch)" }));
+    box.appendChild(opts);
+    box.appendChild(h("button", { type: "button", text: "Remove project", onclick: function () { showRemove(p); } }));
+    var wp = $("wheel-panel");
+    wp.hidden = !p.wheel_setup_available;
+    clear(wp);
+    if (p.wheel_setup_available) { loadWheelPanel(p); }
+    else if (p.source.kind === "import") {
+      wp.hidden = false;
+      wp.appendChild(h("p", { class: "note", text: "This is an MJCF model. Differential drive needs wheel actuators defined in the MJCF file itself. NAVTRACE adds actuators to URDF models only." }));
+    }
+  }
+  function openProject(id, thenRemove) {
+    $("remove-panel").hidden = true;
+    api("GET", "/api/projects/" + id).then(function (res) {
+      if (!res.data.ok) { say("The project could not be opened.", true); $("detail-panel").hidden = false; clear($("project-detail")); $("project-detail").appendChild(issueList(res.data.issues)); return; }
+      say("");
+      renderDetail(res.data);
+      if (thenRemove) { showRemove(res.data.project); }
+    });
+  }
+
+  /* ---------------------------------------------------------------- removal */
+  function showRemove(p) {
+    var box = $("remove-panel");
+    clear(box);
+    box.hidden = false;
+    box.appendChild(h("h4", { text: "Remove project: " + p.name }));
+    box.appendChild(h("p", { text: "This removes the NAVTRACE project record. Your original model files are not touched." }));
+    var n = p.incident_ids.length;
+    var keep = h("input", { type: "radio", name: "inc-choice", value: "keep", id: "inc-keep", checked: "checked" });
+    var del = h("input", { type: "radio", name: "inc-choice", value: "delete", id: "inc-delete" });
+    if (n > 0) {
+      box.appendChild(h("p", { text: "This project has " + n + " saved Incident" + (n === 1 ? "" : "s") + ". Choose what happens to them:" }));
+      box.appendChild(h("p", {}, h("label", {}, keep, " Keep the Incidents (default). NAVTRACE keeps the model copies they need, so they stay replayable.")));
+      box.appendChild(h("p", {}, h("label", {}, del, " Delete the Incidents and the model copies.")));
+    }
+    box.appendChild(h("button", { type: "button", text: "Remove", onclick: function () {
+      var q = n > 0 ? "?incidents=" + (del.checked ? "delete" : "keep") : "";
+      api("DELETE", "/api/projects/" + p.project_id + q).then(function (res) {
+        if (!res.data.ok) { say("The project was not removed.", true); box.appendChild(issueList(res.data.issues)); return; }
+        say("Project removed. Original files were not touched.");
+        box.hidden = true; $("detail-panel").hidden = true;
+        loadProjects();
+      });
+    } }));
+    box.appendChild(h("button", { type: "button", text: "Cancel", onclick: function () { box.hidden = true; } }));
+  }
+
+  /* ---------------------------------------------------------------- URDF wheel confirmation (task 9.14) */
+  function loadWheelPanel(p) {
+    var wp = $("wheel-panel");
+    wp.appendChild(h("h4", { text: "Wheel setup (URDF)" }));
+    wp.appendChild(h("p", { class: "note", text: "Supported: two driven wheels about the base y axis. NAVTRACE does not claim that arbitrary URDF files are supported. " +
+      "Wheel joint suggestions below are suggestions only. You must confirm the left and right wheel joints. " +
+      "NAVTRACE adds actuators to an in-memory copy and stores a separate derived model; your URDF and the managed copy are not modified." }));
+    api("GET", "/api/projects/" + p.project_id + "/inspection").then(function (res) {
+      if (!res.data.ok || !res.data.compile_ok) {
+        wp.appendChild(h("p", { class: "error", text: "The managed model could not be inspected." }));
+        if (res.data.issue) { wp.appendChild(h("p", { text: res.data.issue.reason + " " + (res.data.issue.next_step || "") })); }
+        return;
+      }
+      buildWheelForm(wp, p, res.data.summary);
+    });
+  }
+  function select(id, names, blankLabel) {
+    var s = h("select", { id: id }, h("option", { value: "", text: blankLabel }));
+    names.forEach(function (n) { s.appendChild(h("option", { value: n, text: n })); });
+    return s;
+  }
+  function numField(id, label, value) {
+    return h("label", {}, label + " ", h("input", { type: "number", step: "any", id: id, value: value === undefined ? "" : String(value) }));
+  }
+  function buildWheelForm(wp, p, summary) {
+    var joints = summary.wheel_candidates.map(function (c) { return c.joint; });
+    var bases = summary.base_body_candidates.map(function (c) { return c.name; });
+    if (summary.suggested_pair) {
+      wp.appendChild(h("p", { text: "Suggestion (not applied): left wheel joint " + summary.suggested_pair[0] + ", right wheel joint " + summary.suggested_pair[1] + "." }));
+    } else {
+      wp.appendChild(h("p", { text: "NAVTRACE found no suggested wheel pair. You can still choose joints yourself if your model has two driven wheels about the base y axis." }));
+    }
+    var left = select("w-left", joints, "Choose the left wheel joint");
+    var right = select("w-right", joints, "Choose the right wheel joint");
+    var base = select("w-base", bases, "Choose the base body");
+    var confirm = h("input", { type: "checkbox", id: "w-confirm" });
+    var form = h("div", { class: "wheel-form" },
+      h("p", {}, h("label", {}, "Left wheel joint ", left)), h("p", {}, h("label", {}, "Right wheel joint ", right)),
+      h("p", {}, h("label", {}, "Base body ", base)),
+      h("p", {}, numField("w-radius", "Wheel radius (m)")), h("p", {}, numField("w-sep", "Wheel separation (m)")),
+      h("p", {}, numField("w-cmin", "Wheel velocity limit, lower (rad/s)", -20)), h("p", {}, numField("w-cmax", "Wheel velocity limit, upper (rad/s)", 20)),
+      h("p", {}, numField("w-force", "Torque limit (N*m, optional)")), h("p", {}, numField("w-kv", "Velocity gain kv", 0.2)),
+      h("p", {}, h("label", {}, confirm, " I confirm these are the left and right wheel joints of my robot.")));
+    wp.appendChild(form);
+    var out = h("div", { id: "wheel-result" });
+    var save = h("button", { type: "button", id: "w-save", text: "Save wheel setup", disabled: "disabled" });
+    function num(id) { var v = $(id).value.trim(); return v === "" ? null : Number(v); }
+    function body() {
+      return { confirmed: confirm.checked, left_joint: left.value || null, right_joint: right.value || null, base_body: base.value || null,
+        wheel_radius_m: num("w-radius"), wheel_separation_m: num("w-sep"), ctrl_min: num("w-cmin"), ctrl_max: num("w-cmax"),
+        force_limit: num("w-force"), kv: num("w-kv") };
+    }
+    function show(res, stored) {
+      clear(out);
+      var d = res.data;
+      out.appendChild(h("h4", { text: d.ok ? (stored ? "Wheel setup saved" : "Validation passed") : "Validation failed" }));
+      if (d.error) { out.appendChild(h("p", { class: d.ok ? "" : "error", text: d.error })); }
+      if ((d.gate_reasons || []).length) { out.appendChild(h("p", { text: "Why differential drive is withheld: " + d.gate_reasons.join("; ") })); }
+      if ((d.issues || []).length) { out.appendChild(issueList(d.issues)); }
+      out.appendChild(h("p", { text: "Control profiles offered now: " + (d.profiles_offered || ["passive"]).map(profileLabel).join(", ") }));
+      if (!d.ok) { out.appendChild(h("p", { class: "note", text: "Start-related options stay withheld. Only the Passive profile is offered until validation succeeds. Supported: " + (d.supported_subset || "two driven wheels about the base y axis") + "." })); }
+      if (d.ok && (d.added_actuators || []).length) {
+        out.appendChild(h("p", { text: "Actuators added to the derived model: " + d.added_actuators.map(function (a) { return a.name + " on " + a.target_joint; }).join(", ") }));
+      }
+      save.disabled = !(d.ok && !stored);
+    }
+    form.addEventListener("input", function () { save.disabled = true; });
+    form.addEventListener("change", function () { save.disabled = true; });
+    wp.appendChild(h("button", { type: "button", text: "Validate", onclick: function () {
+      api("POST", "/api/projects/" + p.project_id + "/wheels/validate", body()).then(function (r) { show(r, false); });
+    } }));
+    save.addEventListener("click", function () {
+      api("POST", "/api/projects/" + p.project_id + "/wheels/apply", body()).then(function (r) {
+        show(r, true);
+        if (r.data.ok) { say("Wheel setup saved. Differential drive is now offered."); api("GET", "/api/projects/" + p.project_id).then(function (g) { if (g.data.ok) { renderDetail(g.data); } }); loadProjects(); }
+      });
+    });
+    wp.appendChild(save);
+    wp.appendChild(out);
+  }
+
+  /* ---------------------------------------------------------------- wiring */
+  $("btn-import").addEventListener("click", function () { $("import-panel").hidden = false; $("imp-main").focus(); });
+  $("btn-examples").addEventListener("click", function () { $("examples-panel").scrollIntoView(); });
+  $("btn-preflight").addEventListener("click", runPreflight);
+  loadExamples();
+  loadProjects();
+})();

@@ -10,7 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from navtrace.app import server
-from navtrace.app.server import HOST, STATIC_DIR, create_app, run
+from navtrace.app.server import DEFAULT_PORT, HOST, STATIC_DIR, create_app, run
 
 ROOT = Path(__file__).resolve().parents[2]
 AREAS = ["Projects", "Simulation Lab", "Live Monitor", "Incidents", "Settings"]
@@ -63,14 +63,14 @@ def test_run_binds_loopback_only(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_index_lists_five_areas() -> None:
-    response = TestClient(create_app()).get("/")
+    response = TestClient(create_app(), base_url=f"http://127.0.0.1:{DEFAULT_PORT}").get("/")
     assert response.status_code == 200
     for name in AREAS:
         assert name in response.text
 
 
 def test_static_files_served() -> None:
-    client = TestClient(create_app())
+    client = TestClient(create_app(), base_url=f"http://127.0.0.1:{DEFAULT_PORT}")
     for name in ["app.css", "app.js"]:
         assert client.get(f"/static/{name}").status_code == 200
 

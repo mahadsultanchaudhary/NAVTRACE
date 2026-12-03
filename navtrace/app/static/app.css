@@ -7,3 +7,16 @@ nav button.active { background: #1f2d3d; color: #fff; }
 main { padding: 1rem; }
 .area { display: none; }
 .area.active { display: block; }
+.panel { border: 1px solid #ccc; padding: 0.75rem 1rem; margin-bottom: 1rem; }
+.panel[hidden] { display: none; }
+.panel label { display: block; margin: 0.25rem 0; }
+.panel button { margin-right: 0.5rem; }
+.warning { background: #fff4d6; border: 1px solid #d9a400; padding: 0.5rem; }
+.note { color: #444; font-size: 0.9rem; }
+.error { color: #a40000; }
+.cards { display: flex; gap: 1rem; flex-wrap: wrap; }
+.card { border: 1px solid #aaa; padding: 0.5rem 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
+table { border-collapse: collapse; margin: 0.5rem 0; }
+th, td { border: 1px solid #ddd; padding: 0.2rem 0.5rem; text-align: left; font-size: 0.9rem; }
+pre { white-space: pre-wrap; background: #f4f4f4; padding: 0.4rem; }
+.issues .where { color: #666; }
