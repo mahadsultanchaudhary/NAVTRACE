@@ -33,13 +33,16 @@ class SimSession:
     robot: Mapping[str, Any]
     follower: WaypointFollower | None
     step_index: int = 0
+    base_z0: float = 0.0
 
     @staticmethod
     def open(model_path: Path, robot: Mapping[str, Any], profile: DiffDriveConfig | None) -> "SimSession":
         model = mujoco.MjModel.from_xml_path(str(model_path))
         data = mujoco.MjData(model)
         mujoco.mj_forward(model, data)
-        return SimSession(model, data, robot, WaypointFollower(profile) if profile else None)
+        sess = SimSession(model, data, robot, WaypointFollower(profile) if profile else None)
+        sess.base_z0 = float(data.qpos[sess._base_addr()[0] + 2])
+        return sess
 
     # ---- addresses
     def _qadr(self, joint: str) -> int:
@@ -73,9 +76,20 @@ class SimSession:
         q = self.data.qpos
         yaw = yaw_from_quat(q[qa + 3:qa + 7])
         left, right = self.follower.wheel_targets(float(q[qa]), float(q[qa + 1]), yaw, self.sim_time)
-        ctrl[int(self.model.actuator(self.robot["left_actuator"]).id)] = left
-        ctrl[int(self.model.actuator(self.robot["right_actuator"]).id)] = right
+        ctrl[int(self.model.actuator(self.robot["left_actuator"]).id)] = left * float(self.robot.get("left_sign", 1.0))
+        ctrl[int(self.model.actuator(self.robot["right_actuator"]).id)] = right * float(self.robot.get("right_sign", 1.0))
         return ctrl
+
+    def base_problem(self, max_drop_m: float = 1.0) -> str | None:
+        """A readable reason when the base fell far below its start height or the state is not finite."""
+        qa, _ = self._base_addr()
+        z = float(self.data.qpos[qa + 2])
+        if not math.isfinite(z) or not bool(np.all(np.isfinite(self.data.qpos[qa:qa + 3]))):
+            return "The simulation state became invalid (not a finite number)."
+        if z < self.base_z0 - max_drop_m:
+            return (f"The robot base fell more than {max_drop_m:g} m below its start height. "
+                    "The model may have no floor or no support under the wheels.")
+        return None
 
     def step(self, ctrl: np.ndarray) -> None:
         self.data.ctrl[:] = ctrl

@@ -42,7 +42,8 @@ def finalise(root: Path, cap: OpenCapture, buf: RollingBuffer, *, example_id: st
              end_time: float, ended_early_reason: str | None, model_sources: dict[str, Path], main_model_file: str,
              sim_config: dict[str, Any], run_config: dict[str, Any], robot: dict[str, Any],
              gaps: list[dict[str, Any]], run_final: str | None, last_step_received: int,
-             obstacles: list[list[list[float]]] | None = None) -> tuple[Path, CaptureStatus]:
+             obstacles: list[list[list[float]]] | None = None,
+             source_info: dict[str, Any] | None = None) -> tuple[Path, CaptureStatus]:
     """Write the incident. `end_step` is the last step with evidence; fewer control rows than needed makes it Partial."""
     start = cap.start_checkpoint
     first = cap.triggers[0]
@@ -84,6 +85,7 @@ def finalise(root: Path, cap: OpenCapture, buf: RollingBuffer, *, example_id: st
         "control_gaps": [g for g in gaps if g["type"] in ("CONTROL_INPUT", "STATE_CHECKPOINT")],
         "telemetry_gaps": [g for g in gaps if g["type"] == "TELEMETRY"],
         "run_final_status": run_final, "obstacles": obstacles or [],
+        "source": source_info or {"kind": "example", "id": example_id},
         "wording": "Replay is tolerance-checked reproduction. Detector output is an observed condition, not a root cause.",
     }
     d = write_incident(root, new_incident_id(root), meta, arrays, model_sources)

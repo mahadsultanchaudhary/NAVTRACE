@@ -19,11 +19,12 @@ import mujoco
 
 from navtrace.core.types import CaptureStatus, SimulationStatus
 from navtrace.detectors.stall import StallDetector
-from navtrace.examples.registry import EXAMPLES_DIR, get_example, load_example_config
+from navtrace.examples.registry import EXAMPLES_DIR
 from navtrace.recorder.capture import OpenCapture, finalise
 from navtrace.recorder.rolling_buffer import RollingBuffer
 from navtrace.sim import protocol as P
 from navtrace.sim.obstacles import obstacle_outlines
+from navtrace.sim.run_source import RunSource, example_source
 from navtrace.sim.worker import worker_main
 
 # Column positions in a telemetry row (see MEASUREMENT_FIELDS).
@@ -45,6 +46,7 @@ class RunManager:
     def _reset_run_state(self) -> None:
         self.run_id = ""
         self.example_id = ""
+        self.source: RunSource | None = None
         self.cfg: dict[str, Any] = {}
         self.buf = RollingBuffer()
         self.detector = StallDetector()
@@ -76,31 +78,39 @@ class RunManager:
 
     # ------------------------------------------------------------------ control
     def start(self, example_id: str, speed: float = 1.0, max_duration_override: float | None = None) -> tuple[bool, str]:
+        """Start a built-in example."""
+        src = example_source(example_id, self.examples_dir)
+        if src is None:
+            return False, "That example could not be loaded."
+        return self.start_source(src, speed, max_duration_override)
+
+    def start_source(self, src: RunSource, speed: float = 1.0, max_duration_override: float | None = None) -> tuple[bool, str]:
+        """Start a run from an example or from a project source resolved by the server."""
         with self._lock:
             if self.active:
                 return False, "A run is already active. Stop it first."
-            info = get_example(example_id)
-            loaded = load_example_config(example_id, self.examples_dir)
-            if info is None or not loaded.ok or loaded.config is None:
-                return False, "That example could not be loaded."
             if not (speed >= 0 and math.isfinite(speed)):
                 return False, "Speed must be 0 (as fast as possible) or a positive number."
+            try:
+                m = mujoco.MjModel.from_xml_path(src.model_path)
+            except Exception as exc:
+                return False, f"The model could not be compiled: {exc}"
             self._reset_run_state()
-            self.cfg = dict(loaded.config)
-            self.example_id = example_id
+            self.source = src
+            self.cfg = src.cfg()
+            self.example_id = src.source_id
             self.run_id = uuid.uuid4().hex[:12]
             rc = self.cfg["run_configuration"]
             self.buf = RollingBuffer(pre_event_window_s=float(rc["pre_event_window_s"]))
             self.detector = StallDetector.from_config(self.cfg["detector_profile"]["detector_a"])
-            m = mujoco.MjModel.from_xml_path(str(self.examples_dir / info.model_file))
-            self.obstacles = obstacle_outlines(m)
+            self.obstacles = obstacle_outlines(m, src.draw_all_static_geoms, src.robot.get("base_body"))
             self.sim_config = {"timestep_s": float(m.opt.timestep), "integrator": int(m.opt.integrator), "nu": int(m.nu)}
             self.status = SimulationStatus.RUNNING
             ctx = mp.get_context("spawn")
             self._queues = {k: ctx.Queue(P.QUEUE_BOUNDS[k]) for k in P.MESSAGE_TYPES}
             self._cmd_q = ctx.Queue(16)
-            self._proc = ctx.Process(target=worker_main, args=(example_id, self.run_id, self._queues, self._cmd_q, speed,
-                                                                max_duration_override), daemon=True)
+            self._proc = ctx.Process(target=worker_main, args=(src.source_id, self.run_id, self._queues, self._cmd_q, speed,
+                                                                max_duration_override, src.to_dict()), daemon=True)
             self.wall_start = time.perf_counter()
             self._proc.start()
             self._thread = threading.Thread(target=self._receive_loop, name="navtrace-receiver", daemon=True)
@@ -224,15 +234,15 @@ class RunManager:
     def _write_incident(self, end_step: int, early_reason: str | None) -> None:
         cap = self.cap
         assert cap is not None
-        info = get_example(self.example_id)
-        assert info is not None
-        names = [info.model_file, *self.cfg.get("shared_model_files", [])]
-        sources = {n: self.examples_dir / n for n in names}
+        src = self.source
+        assert src is not None
+        sources = {n: Path(p) for n, p in src.model_files.items()}
         end_time = end_step * self.sim_config["timestep_s"]
         try:
             d, status = finalise(
-                self.incidents_dir, cap, self.buf, example_id=self.example_id, run_id=self.run_id, end_step=end_step,
-                end_time=end_time, ended_early_reason=early_reason, model_sources=sources, main_model_file=info.model_file,
+                self.incidents_dir, cap, self.buf, example_id=src.source_id if src.kind == "example" else src.title, run_id=self.run_id,
+                end_step=end_step, end_time=end_time, ended_early_reason=early_reason, model_sources=sources,
+                main_model_file=src.main_model_file, source_info={"kind": src.kind, "id": src.source_id, "title": src.title},
                 sim_config=self.sim_config, run_config=dict(self.cfg["run_configuration"]), robot=dict(self.cfg["robot"]),
                 gaps=self.gaps, run_final=None, last_step_received=self.last_ctrl_step, obstacles=self.obstacles)
             self.incident_ids.append(d.name)
@@ -288,6 +298,7 @@ class RunManager:
             wall = max(1e-9, end - self.wall_start) if self.wall_start else 0.0
             return {
                 "status": self.status.value, "run_id": self.run_id, "example_id": self.example_id,
+                "source_kind": self.source.kind if self.source else "", "title": self.source.title if self.source else "",
                 "sim_time": row[C_TIME] if row else 0.0, "step": int(row[C_STEP]) if row else 0,
                 "x": row[C_X] if row else 0.0, "y": row[C_Y] if row else 0.0,
                 "yaw": row[C_YAW] if row else 0.0,

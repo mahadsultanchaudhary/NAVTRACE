@@ -7,15 +7,38 @@ import math
 import mujoco
 
 
-def obstacle_outlines(model: mujoco.MjModel) -> list[list[list[float]]]:
-    """Return one polygon (list of [x, y]) per geom whose name starts with 'obstacle' (boxes and cylinders)."""
+def _in_subtree(model: mujoco.MjModel, body_id: int, root_id: int) -> bool:
+    while body_id > 0:
+        if body_id == root_id:
+            return True
+        body_id = int(model.body_parentid[body_id])
+    return False
+
+
+MAX_DRAWN_EXTENT_M = 100.0   # a larger box is a floor or a sky box, not an obstacle
+
+
+def obstacle_outlines(model: mujoco.MjModel, draw_all_static: bool = False,
+                      robot_base_body: str | None = None) -> list[list[list[float]]]:
+    """Return one polygon (list of [x, y]) per geom whose name starts with 'obstacle' (boxes and cylinders).
+
+    With `draw_all_static` (imported models) other box, cylinder, sphere and capsule geoms are drawn too, except
+    geoms on the robot's base body or its descendants and geoms larger than 100 m across."""
+    base_id = -1
+    if draw_all_static and robot_base_body:
+        base_id = int(mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, robot_base_body))
     data = mujoco.MjData(model)
     mujoco.mj_forward(model, data)
     out: list[list[list[float]]] = []
     for gid in range(model.ngeom):
         name = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_GEOM, gid) or ""
         if not name.startswith("obstacle"):
-            continue
+            if not draw_all_static or int(model.geom_bodyid[gid]) == 0 and int(model.geom_type[gid]) == int(mujoco.mjtGeom.mjGEOM_PLANE):
+                continue
+            if base_id >= 0 and _in_subtree(model, int(model.geom_bodyid[gid]), base_id):
+                continue
+            if float(max(model.geom_size[gid][:2])) * 2.0 > MAX_DRAWN_EXTENT_M:
+                continue
         pos, mat, size = data.geom_xpos[gid], data.geom_xmat[gid].reshape(3, 3), model.geom_size[gid]
         gtype = int(model.geom_type[gid])
         if gtype == int(mujoco.mjtGeom.mjGEOM_BOX):

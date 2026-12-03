@@ -1,7 +1,7 @@
 """Run, incident and replay routes for the vertical slice.
 
-The browser sends only an example id, a speed number, a command word and incident ids issued by the server.
-No route takes a path. All state-changing requests pass the Host/Origin guard added in `create_app`.
+The browser sends only an example id or a project id, run option numbers, a speed name, a command word and
+incident ids issued by the server. No route takes a path; the server resolves a project id to its managed copy. All state-changing requests pass the Host/Origin guard added in `create_app`.
 """
 from __future__ import annotations
 
@@ -14,6 +14,8 @@ from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 
 from navtrace.examples.registry import get_example, list_examples
+from navtrace.projects.manager import ProjectManager, is_valid_id
+from navtrace.projects.run_options import build_project_source, run_option_defaults
 from navtrace.incidents.store import is_incident_id, list_incidents, load_recording, read_incident
 from navtrace.replay.engine import REPLAY_RESULT, run_replay
 from navtrace.sim import protocol as P
@@ -26,17 +28,41 @@ def _err(status: int, text: str) -> JSONResponse:
     return JSONResponse({"ok": False, "issues": [{"reason": text}]}, status_code=status)
 
 
-def build_runs_router(get_runs: Callable[[], RunManager], get_incidents_dir: Callable[[], Path]) -> APIRouter:
+def build_runs_router(get_runs: Callable[[], RunManager], get_incidents_dir: Callable[[], Path],
+                      get_manager: Callable[[], ProjectManager] | None = None) -> APIRouter:
     router = APIRouter(prefix="/api")
 
     @router.get("/runs/options")
     def run_options() -> JSONResponse:
         return JSONResponse({"ok": True, "speeds": list(SPEEDS), "examples": [{"example_id": e.example_id, "title": e.title} for e in list_examples()]})
 
+    @router.get("/projects/{project_id}/run-options")
+    def project_run_options(project_id: str) -> JSONResponse:
+        if get_manager is None or not is_valid_id(project_id):
+            return _err(400, "That is not a valid project id.")
+        opened = get_manager().reopen(project_id)
+        if not opened.ok or opened.project is None:
+            return _err(404, "That project was not found.")
+        p = opened.project
+        ready = (p.source.get("kind") == "import" and "differential_drive" in p.supported_features.get("control_profiles", []))
+        defaults = run_option_defaults(p) if ready else None
+        return JSONResponse({"ok": True, "can_run": defaults is not None, "defaults": defaults,
+                             "reason": "" if defaults is not None else "Confirm the wheel setup of an imported project first."})
+
     @router.post("/runs")
     def start_run(body: dict[str, Any]) -> JSONResponse:
         example_id = body.get("example_id")
         speed_name = body.get("speed", "real-time")
+        if "project_id" in body:
+            if get_manager is None or speed_name not in SPEEDS:
+                return _err(400, "Choose a speed from the list.")
+            src, issues = build_project_source(get_manager(), body.get("project_id"), body.get("options"))
+            if src is None:
+                return JSONResponse({"ok": False, "issues": issues}, status_code=400)
+            ok, why = get_runs().start_source(src, SPEEDS[speed_name])
+            if not ok:
+                return _err(409, why)
+            return JSONResponse({"ok": True, "run": get_runs().snapshot()}, status_code=201)
         if not isinstance(example_id, str) or get_example(example_id) is None:
             return _err(400, "Choose one of the built-in examples.")
         if speed_name not in SPEEDS:

@@ -31,6 +31,13 @@ def current_environment() -> dict[str, str]:
             "cpu": platform.machine()}
 
 
+def is_safe_model_name(name: object) -> bool:
+    """A stored model file name is a relative path of plain parts: no absolute path, no '..', no empty part."""
+    if not isinstance(name, str) or not name or name.startswith("/") or "\\" in name or "\x00" in name:
+        return False
+    return all(part not in ("", ".", "..") for part in name.split("/"))
+
+
 def is_incident_id(text: object) -> bool:
     return isinstance(text, str) and 1 <= len(text) <= 64 and all(c.isalnum() or c in "-_" for c in text)
 
@@ -41,12 +48,16 @@ def evaluate_availability(meta: dict[str, Any], directory: Path) -> tuple[Replay
     mdir = directory / MODEL_DIR
     for name, expected in meta.get("model_files", {}).items():
         f = mdir / name
-        if not f.is_file():
+        if not is_safe_model_name(name):
+            reasons.append(f"Model file name '{name}' is not a plain relative path.")
+        elif not f.is_file() or f.is_symlink():
             reasons.append(f"Model file '{name}' is missing.")
         elif sha256_bytes(f.read_bytes()) != expected:
             reasons.append(f"Model file '{name}' does not match its stored hash.")
     if not meta.get("model_files"):
         reasons.append("No model files are stored.")
+    elif meta.get("main_model_file") not in meta["model_files"]:
+        reasons.append("The main model file is not among the stored model files.")
     rec = directory / RECORDING_FILE
     if not rec.is_file():
         reasons.append("The recording file is missing.")
@@ -86,8 +97,12 @@ def write_incident(root: Path, incident_id: str, meta: dict[str, Any], arrays: d
         (d / MODEL_DIR).mkdir()
         hashes: dict[str, str] = {}
         for name, src in model_sources.items():
+            if not is_safe_model_name(name):
+                raise ValueError(f"Model file name '{name}' is not a plain relative path.")
             data = src.read_bytes()
-            (d / MODEL_DIR / name).write_bytes(data)
+            target = d / MODEL_DIR / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
             hashes[name] = sha256_bytes(data)
         meta = dict(meta, model_files=hashes, format_version=INCIDENT_FORMAT_VERSION, incident_id=incident_id)
         np.savez_compressed(d / RECORDING_FILE, **arrays)
@@ -137,5 +152,5 @@ def load_recording(root: Path, incident_id: str) -> dict[str, np.ndarray] | None
         return None
 
 
-__all__ = ["CaptureStatus", "IncidentSummary", "current_environment", "evaluate_availability", "is_incident_id",
+__all__ = ["CaptureStatus", "IncidentSummary", "current_environment", "evaluate_availability", "is_incident_id", "is_safe_model_name",
            "list_incidents", "load_recording", "read_incident", "write_incident"]

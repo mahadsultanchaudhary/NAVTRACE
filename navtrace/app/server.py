@@ -71,7 +71,7 @@ def create_app(port: int = DEFAULT_PORT, data_root: Path | None = None, limits: 
         return runs["r"]
     def incidents_dir() -> Path:
         return get_manager().paths.incidents_dir
-    app.include_router(build_runs_router(get_runs, incidents_dir))
+    app.include_router(build_runs_router(get_runs, incidents_dir, get_manager))
     app.include_router(build_settings_router(lambda: get_manager().paths, port, limits))
 
     @app.get("/", include_in_schema=False)

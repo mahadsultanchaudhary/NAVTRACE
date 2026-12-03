@@ -1,17 +1,19 @@
 """Simulation worker: runs in a separate `spawn` process, steps MuJoCo, never writes to disk.
 
-It loads a built-in example by id (read as data), applies the differential-drive profile, and sends
+It loads a built-in example by id or a RunSource resolved by the server from a managed project (compiled
+as data, never executed), applies the differential-drive profile, and sends
 enveloped messages to the main process. A crash or a kill leaves everything already sent readable.
 """
 from __future__ import annotations
 
 import queue
 import time
+from pathlib import Path
 from typing import Any
 
 from navtrace.control.diff_drive import DiffDriveConfig, validate
-from navtrace.examples.registry import example_model_path, load_example_config
 from navtrace.sim import protocol as P
+from navtrace.sim.run_source import RunSource, example_source
 from navtrace.sim.session import SimSession
 
 
@@ -34,22 +36,25 @@ class _Sender:
 
 
 def worker_main(example_id: str, run_id: str, queues: dict[str, Any], cmd_q: Any, speed: float,
-                max_duration_override: float | None = None) -> None:
-    """Entry point of the worker process. `speed` 1.0 is real time, 0 is as fast as possible."""
+                max_duration_override: float | None = None, source: dict[str, Any] | None = None) -> None:
+    """Entry point of the worker process. `speed` 1.0 is real time, 0 is as fast as possible.
+    `source` (a RunSource as a dict) replaces the example lookup for imported projects."""
     snd = _Sender(run_id, queues)
     last_step = 0
     reason = "error"
     try:
-        cfg = load_example_config(example_id).config
-        assert cfg is not None
-        prof = DiffDriveConfig.from_example(cfg["control_profile"]["config"], cfg["robot"])
+        src = RunSource.from_dict(source) if source is not None else example_source(example_id)
+        if src is None:
+            snd.send(P.STATUS, 0, {"error": "The model source could not be loaded."})
+            return
+        prof = DiffDriveConfig.from_example(src.profile_config, src.robot)
         bad = validate(prof)
         if bad:
             snd.send(P.STATUS, 0, {"error": "Invalid control profile fields: " + ", ".join(bad)})
             reason = "invalid_profile"
             return
-        max_t = max_duration_override if max_duration_override is not None else float(cfg["run_configuration"]["max_duration_s"])
-        sess = SimSession.open(example_model_path(example_id), cfg["robot"], prof)
+        max_t = max_duration_override if max_duration_override is not None else float(src.run_configuration["max_duration_s"])
+        sess = SimSession.open(Path(src.model_path), src.robot, prof)
         snd.send(P.CHECKPOINT, 0, (sess.sim_time, sess.get_state()))
         wall0 = time.perf_counter()
         paused = False
@@ -93,6 +98,12 @@ def worker_main(example_id: str, run_id: str, queues: dict[str, Any], cmd_q: Any
             snd.send(P.CONTROL, k, ctrl)
             sess.step(ctrl)
             last_step = sess.step_index
+            if last_step % P.TELEMETRY_EVERY_STEPS == 0:
+                problem = sess.base_problem()
+                if problem is not None:
+                    snd.send(P.STATUS, last_step, {"error": problem})
+                    reason = "error"
+                    return
             if speed > 0 and k % 10 == 0:
                 ahead = sess.sim_time / speed - (time.perf_counter() - wall0)
                 if ahead > 0:
@@ -105,5 +116,8 @@ def worker_main(example_id: str, run_id: str, queues: dict[str, Any], cmd_q: Any
         snd.send(P.STATUS, last_step, {"final": final, "goal_complete": bool(sess.follower.complete),
                                        "waypoint_index": sess.follower.index})
         reason = final
+    except Exception as exc:   # readable message first; the run ends Failed
+        snd.send(P.STATUS, last_step, {"error": f"The simulation could not run: {exc}"})
+        reason = "error"
     finally:
         snd.send(P.EXIT, last_step, {"reason": reason, "last_step": last_step})
