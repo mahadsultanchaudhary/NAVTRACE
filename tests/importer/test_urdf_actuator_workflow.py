@@ -61,7 +61,7 @@ def test_each_missing_required_field_is_named(urdf_proj: Path, name: str) -> Non
     r = build(urdf_proj, **{name: None})
     assert_passive_only(r, "field_required")
     assert [i.field for i in r.issues] == [name]
-    assert not r.start_enabled and r.spec is None and r.model is None  # nothing loaded or added
+    assert not r.start_enabled and not r.actuators_added and r.derived_xml is None and r.metadata is None  # nothing added
     assert r.issues[0].path == "robot.urdf"
 
 
@@ -85,7 +85,7 @@ def test_invalid_values_are_named_field_issues(urdf_proj: Path, over: dict, fld:
     r = build(urdf_proj, **over)
     assert_passive_only(r)
     assert fld in [i.field for i in r.issues]
-    assert r.spec is None
+    assert not r.actuators_added and r.derived_xml is None and r.model is not None and r.model.nu == 0
 
 
 # ------------------------------------------------------------------ success and metadata (33.2, 33.3, 33.8)

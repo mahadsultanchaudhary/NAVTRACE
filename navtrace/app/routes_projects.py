@@ -170,14 +170,16 @@ def build_router(get_manager: Callable[[], ProjectManager]) -> APIRouter:
                         "Confirm the left and right wheel joints before wheel actuators are added. "
                         "NAVTRACE's suggestions are not applied without your confirmation.", "confirmed")
         inputs = WheelInputs(**{k: body[k] for k in _WHEEL_KEYS if k in body})
-        res = get_manager().wheel_setup(project_id, inputs, store)
+        res = get_manager().wheel_setup(project_id, inputs, store, use_my_values_anyway=body.get("use_my_values_anyway") is True)
         payload = {
             "ok": res.ok, "stored": res.stored, "start_enabled": res.start_enabled,
             "profiles_offered": res.profiles_offered, "error": res.error,
             "issues": [issue_dict(i) for i in res.issues], "gate_reasons": res.gate_reasons,
-            "supported_subset": res.supported_subset, "added_actuators": (res.metadata or {}).get("derived_model", {}).get("injected_actuators", []),
+            "supported_subset": res.supported_subset, "plausibility": res.plausibility,
+            "needs_second_confirmation": res.needs_second_confirmation, "saved_profiles": res.saved_profiles,
+            "added_actuators": (res.metadata or {}).get("derived_model", {}).get("injected_actuators", []),
         }
-        return JSONResponse(payload, status_code=200 if res.ok else 422)
+        return JSONResponse(payload, status_code=200 if res.ok else (409 if res.needs_second_confirmation else 422))
 
     @router.post("/projects/{project_id}/wheels/validate")
     def wheels_validate(project_id: str, body: dict[str, Any]) -> JSONResponse:

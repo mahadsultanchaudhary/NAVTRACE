@@ -456,3 +456,60 @@ def test_wheel_inputs_with_wrong_types_are_reported(client: TestClient, urdf_src
     for over in ({"wheel_radius_m": "0.05"}, {"wheel_radius_m": True}, {"left_joint": 5}, {"ctrl_min": 30.0}):
         r = client.post(f"/api/projects/{pid}/wheels/validate", json=wheel_body(**over))
         assert r.status_code == 422 and r.json()["issues"], over
+
+
+# ------------------------------------------------------------------ plausibility, saved profiles, readable messages
+def test_implausible_values_need_a_second_confirmation_over_the_api(client: TestClient, mjcf_src: Path, data_root: Path) -> None:
+    pid = import_project(client, mjcf_src / "robot.xml")["project_id"]
+    absurd = {"confirmed": True, **MJCF_BODY, "wheel_radius_m": 5.0, "wheel_separation_m": 6.0}
+    for route in ("validate", "apply"):
+        r = client.post(f"/api/projects/{pid}/wheels/{route}", json=absurd)
+        d = r.json()
+        assert r.status_code == 409 and d["ok"] is False and d["needs_second_confirmation"] is True and d["stored"] is False
+        assert d["saved_profiles"] == ["passive", "actuator_test"]
+        warns = d["plausibility"]["warnings"]
+        assert {w["field"] for w in warns} == {"wheel_radius_m", "wheel_separation_m"}
+        assert all(w["measured"] > 0 and "verified" not in w["message"].lower() for w in warns)
+        assert any(abs(w["measured"] - 0.24) < 1e-9 for w in warns) and any(abs(w["measured"] - 0.05) < 1e-9 for w in warns)
+    for not_true in ("true", 1, "yes", None):
+        r = client.post(f"/api/projects/{pid}/wheels/apply", json={**absurd, "use_my_values_anyway": not_true})
+        assert r.status_code == 409, not_true
+    assert client.get(f"/api/projects/{pid}").json()["project"]["differential_drive_available"] is False
+    assert not (data_root / "projects" / pid / "derived").exists()
+    r = client.post(f"/api/projects/{pid}/wheels/apply", json={**absurd, "use_my_values_anyway": True})
+    assert r.status_code == 200 and r.json()["stored"] and r.json()["plausibility"]["accepted_anyway"] is True
+    got = client.get(f"/api/projects/{pid}").json()["project"]
+    assert got["differential_drive_available"] and got["derived_model"]["wheel_radius_m"] == 5.0
+
+
+def test_failed_validation_shows_the_projects_saved_profiles(client: TestClient, mjcf_src: Path) -> None:
+    pid = import_project(client, mjcf_src / "robot.xml")["project_id"]
+    r = client.post(f"/api/projects/{pid}/wheels/validate", json={"confirmed": True, **MJCF_BODY, "wheel_radius_m": 0})
+    d = r.json()
+    assert r.status_code == 422 and d["profiles_offered"] == ["passive"] and d["saved_profiles"] == ["passive", "actuator_test"]
+    ok = client.post(f"/api/projects/{pid}/wheels/apply", json={"confirmed": True, **MJCF_BODY}).json()
+    assert ok["saved_profiles"] == ["passive", "actuator_test", "differential_drive"]
+    assert client.get(f"/api/projects/{pid}").json()["project"]["supported_features"]["control_profiles"] == ok["saved_profiles"]
+
+
+def test_radius_zero_and_same_joint_give_both_messages(client: TestClient, mjcf_src: Path) -> None:
+    pid = import_project(client, mjcf_src / "robot.xml")["project_id"]
+    r = client.post(f"/api/projects/{pid}/wheels/validate",
+                    json={"confirmed": True, **MJCF_BODY, "wheel_radius_m": 0, "right_joint": "left_wheel_joint"})
+    issues = r.json()["issues"]
+    assert r.status_code == 422
+    assert {(i["code"], i["field"]) for i in issues} == {("field_invalid", "wheel_radius_m"), ("gate_same_joint", "right_joint")}
+    reasons = [i["reason"] for i in issues]
+    assert "Wheel radius must be greater than 0." in reasons
+    assert any(x.startswith("The left and right wheel joints are the same joint") for x in reasons)
+    for x in reasons:
+        assert "wheel_radius_m" not in x and "right_joint" not in x and ".xml" not in x
+
+
+def test_ui_wording_for_plausibility_and_profiles() -> None:
+    js = (STATIC_DIR / "projects.js").read_text(encoding="utf-8")
+    for phrase in ("Use my values anyway", "plausibility check, not a verification", "This project offers now",
+                   "issueList(d.issues, true)", "Not compared with the model", "use_my_values_anyway"):
+        assert phrase in js, phrase
+    assert "verified" not in js.lower()
+    assert "Control profiles offered now" not in js, "the validation outcome no longer stands in for the saved profiles"

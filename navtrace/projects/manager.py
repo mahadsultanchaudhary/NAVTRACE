@@ -40,6 +40,7 @@ from navtrace.importer.compile import compile_model
 from navtrace.importer.inspector import inspect_model
 from navtrace.importer.issues import ImportIssue
 from navtrace.importer.limits import DEFAULT_LIMITS, ImportLimits
+from navtrace.importer.plausibility import DEFAULT_TOLERANCE, check_plausibility, tolerance_problem
 from navtrace.importer.preflight import PreflightReport, run_preflight
 from navtrace.importer.urdf_actuators import (
     DERIVED_FILE_NAME,
@@ -249,13 +250,21 @@ class WheelResult:
     metadata: dict[str, Any] | None = None
     gate_reasons: list[str] = field(default_factory=list)
     supported_subset: str = SUPPORTED_SUBSET
+    plausibility: dict[str, Any] | None = None  # measured values, warnings and notes (never "verified")
+    needs_second_confirmation: bool = False  # warnings exist and "use my values anyway" was not given
+    saved_profiles: list[str] = field(default_factory=list)  # what the saved project offers now
 
 
 # --------------------------------------------------------------------------- manager
 class ProjectManager:
     """All state lives under `paths.data_root`. Nothing is created until it is needed."""
 
-    def __init__(self, paths: DataPaths, limits: ImportLimits = DEFAULT_LIMITS, examples_dir: Path = EXAMPLES_DIR):
+    def __init__(self, paths: DataPaths, limits: ImportLimits = DEFAULT_LIMITS, examples_dir: Path = EXAMPLES_DIR,
+                 plausibility_tolerance: float = DEFAULT_TOLERANCE):
+        problem = tolerance_problem(plausibility_tolerance)
+        if problem:
+            raise ValueError(problem)
+        self.plausibility_tolerance = plausibility_tolerance  # pending approval, configurable
         self.paths = paths
         self.limits = limits
         self.examples_dir = examples_dir
@@ -507,7 +516,15 @@ class ProjectManager:
         return {"compile_ok": True, "summary": summary.to_dict(), "format": opened.project.source.get("format"),
                 "supported_subset": SUPPORTED_SUBSET}
 
-    def wheel_setup(self, project_id: str, inputs: WheelInputs, store: bool) -> WheelResult:
+    def wheel_setup(self, project_id: str, inputs: WheelInputs, store: bool, use_my_values_anyway: bool = False) -> WheelResult:
+        """Run the wheel setup and report what the saved project offers, separately from the outcome."""
+        result = self._wheel_setup(project_id, inputs, store, use_my_values_anyway)
+        again = self.reopen(project_id)
+        if again.ok and again.project is not None:
+            result.saved_profiles = list(again.project.supported_features.get("control_profiles", []))
+        return result
+
+    def _wheel_setup(self, project_id: str, inputs: WheelInputs, store: bool, use_my_values_anyway: bool) -> WheelResult:
         """Validate the confirmed wheel inputs on the managed copy; with store=True keep a valid result.
 
         URDF: wheel actuators are added to an in-memory copy and the derived MJCF goes to `derived/`.
@@ -541,11 +558,22 @@ class ProjectManager:
         if built.ok and fmt == "MJCF" and (built.actuators_added or not built.native_actuators_used):
             return WheelResult(False, error="NAVTRACE does not add actuators to MJCF models.",
                                issues=[_issue("mjcf_injection_refused", "NAVTRACE does not add actuators to MJCF models.", "format")])
+        if built.ok:
+            check = check_plausibility(built.model, inputs.left_joint, inputs.right_joint, inputs.base_body,
+                                       float(inputs.wheel_radius_m), float(inputs.wheel_separation_m), self.plausibility_tolerance)
+            result.plausibility = {**check.to_dict(), "accepted_anyway": check.has_warnings and use_my_values_anyway}
+            if check.has_warnings and not use_my_values_anyway:
+                result.ok, result.start_enabled, result.needs_second_confirmation = False, False, True
+                result.profiles_offered = [PROFILE_PASSIVE]
+                result.error = ("Some of your values differ from what NAVTRACE measured on the model. Check them, or choose "
+                                "'Use my values anyway'. Nothing was saved.")
+                return result
         if not built.ok or not store:
             return result
         assert built.metadata is not None
         pdir = self.project_dir(project_id)
         dm = dict(built.metadata["derived_model"])
+        dm["plausibility"] = result.plausibility
         if fmt == "URDF":
             new_dir = pdir / f"{DERIVED_DIR}.new"
             _rmtree_inside(new_dir, pdir)
@@ -556,14 +584,18 @@ class ProjectManager:
             _rmtree_inside(pdir / DERIVED_DIR, pdir)
             os.replace(new_dir, pdir / DERIVED_DIR)
             dm = dict(built.metadata["derived_model"])
+            dm["plausibility"] = result.plausibility
         else:
             dm["native_actuators"] = native_actuators
             dm["limits_source"] = "mjcf_actuators"
         project.derived_model = dm
         project.control_profile = {"kind": PROFILE_PASSIVE, "config": {}}
         have = list(project.supported_features.get("control_profiles", []))
+        offered = list(built.profiles_offered)
+        if built.model is not None and int(built.model.nu) > 0:
+            offered.append("actuator_test")  # the model now has actuators (added for a URDF, native for an MJCF)
         project.supported_features = {**project.supported_features,
-                                      "control_profiles": have + [p for p in built.profiles_offered if p not in have]}
+                                      "control_profiles": have + [p for p in offered if p not in have]}
         self._write_project(project)
         result.stored = True
         return result

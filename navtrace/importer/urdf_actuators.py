@@ -73,35 +73,52 @@ def _issue(code: str, reason: str, fld: str, path: str, detail: str | None = Non
     return ImportIssue(code, reason, fld, path, detail)
 
 
+FIELD_LABELS = {
+    "left_joint": "left wheel joint", "right_joint": "right wheel joint", "base_body": "base body",
+    "wheel_radius_m": "wheel radius", "wheel_separation_m": "wheel separation",
+    "ctrl_min": "lower wheel velocity limit", "ctrl_max": "upper wheel velocity limit",
+    "kv": "velocity gain (kv)", "force_limit": "torque limit",
+}
+
+
+def field_label(fld: str) -> str:
+    """Readable name of an input field. The field name itself stays in `ImportIssue.field` for the UI."""
+    return FIELD_LABELS.get(fld, fld)
+
+
+def _cap(text: str) -> str:
+    return text[:1].upper() + text[1:]
+
+
 def validate_inputs(inp: WheelInputs, path: str = "") -> list[ImportIssue]:
-    """Named-field issues for missing, wrongly typed or out-of-range values."""
+    """Named-field issues for missing, wrongly typed or out-of-range values. Reasons are readable."""
     out: list[ImportIssue] = []
     for name in ("left_joint", "right_joint", "base_body"):
         v = getattr(inp, name)
         if v is None or (isinstance(v, str) and not v.strip()):
-            out.append(_issue("field_required", f"{name} is required. Confirm it before wheel actuators are added.", name, path))
+            out.append(_issue("field_required", f"Choose the {field_label(name)}. Confirm it before wheel actuators are added.", name, path))
         elif not isinstance(v, str):
-            out.append(_issue("field_invalid", f"{name} must be a name (text).", name, path))
+            out.append(_issue("field_invalid", f"The {field_label(name)} must be a name (text).", name, path))
     for name in ("wheel_radius_m", "wheel_separation_m"):
         v = getattr(inp, name)
         if v is None:
-            out.append(_issue("field_required", f"{name} is required (metres).", name, path))
+            out.append(_issue("field_required", f"Enter the {field_label(name)} in metres.", name, path))
         elif not _is_number(v):
-            out.append(_issue("field_invalid", f"{name} must be a finite number.", name, path))
+            out.append(_issue("field_invalid", f"The {field_label(name)} must be a number.", name, path))
         elif v <= 0:
-            out.append(_issue("field_invalid", f"{name} must be greater than 0.", name, path))
+            out.append(_issue("field_invalid", f"{_cap(field_label(name))} must be greater than 0.", name, path))
     for name in ("ctrl_min", "ctrl_max"):
         v = getattr(inp, name)
         if v is None:
-            out.append(_issue("field_required", f"{name} is required (wheel velocity limit, rad/s).", name, path))
+            out.append(_issue("field_required", f"Enter the {field_label(name)} in rad/s.", name, path))
         elif not _is_number(v):
-            out.append(_issue("field_invalid", f"{name} must be a finite number.", name, path))
+            out.append(_issue("field_invalid", f"The {field_label(name)} must be a number.", name, path))
     if _is_number(inp.ctrl_min) and _is_number(inp.ctrl_max) and inp.ctrl_min >= inp.ctrl_max:
-        out.append(_issue("field_invalid", "ctrl_min must be less than ctrl_max.", "ctrl_min", path))
+        out.append(_issue("field_invalid", "The lower wheel velocity limit must be less than the upper limit.", "ctrl_min", path))
     if not _is_number(inp.kv) or inp.kv <= 0:
-        out.append(_issue("field_invalid", "kv must be a finite number greater than 0.", "kv", path))
+        out.append(_issue("field_invalid", "The velocity gain (kv) must be a number greater than 0.", "kv", path))
     if inp.force_limit is not None and (not _is_number(inp.force_limit) or inp.force_limit <= 0):
-        out.append(_issue("field_invalid", "force_limit must be a finite number greater than 0 when given.", "force_limit", path))
+        out.append(_issue("field_invalid", "The torque limit must be a number greater than 0 when given.", "force_limit", path))
     return out
 
 
@@ -228,45 +245,49 @@ def run_gate(model: Any, inp: WheelInputs, spec: Any, path: str = "", is_urdf: b
     reasons: list[ImportIssue] = []
     facts: dict[str, Any] = {}
     jids: dict[str, int] = {}
-    for label, name in (("left_joint", inp.left_joint), ("right_joint", inp.right_joint)):
+    for fld, name in (("left_joint", inp.left_joint), ("right_joint", inp.right_joint)):
+        if not isinstance(name, str) or not name.strip():
+            continue  # a missing or wrongly typed name is reported by validate_inputs
         jid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, name)
         if jid < 0:
             reasons.append(_issue(
                 "gate_joint_missing",
-                f"{label} '{name}' does not exist in the compiled model (a URDF fixed joint or a joint "
-                "that was fused away is not a MuJoCo joint).", label, path))
+                f"The {field_label(fld)} '{name}' does not exist in the compiled model (a URDF fixed joint or a joint "
+                "that was fused away is not a MuJoCo joint).", fld, path))
         else:
-            jids[label] = jid
+            jids[fld] = jid
             t = int(model.jnt_type[jid])
             if t != HINGE:
                 reasons.append(_issue(
                     "gate_joint_not_hinge",
-                    f"{label} '{name}' is a {JOINT_TYPE_NAMES.get(t, 'unknown')} joint; a wheel must be a hinge "
-                    "(URDF continuous or revolute) joint.", label, path))
-    if inp.left_joint == inp.right_joint:
+                    f"The {field_label(fld)} '{name}' is a {JOINT_TYPE_NAMES.get(t, 'unknown')} joint; a wheel must be a hinge "
+                    "(URDF continuous or revolute) joint.", fld, path))
+    if isinstance(inp.left_joint, str) and inp.left_joint.strip() and inp.left_joint == inp.right_joint:
         reasons.append(_issue(
-            "gate_same_joint", "left_joint and right_joint are the same joint; choose two different wheels.",
+            "gate_same_joint", "The left and right wheel joints are the same joint; choose two different wheels.",
             "right_joint", path))
-    base_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, inp.base_body)
-    if base_id < 0:
-        reasons.append(_issue(
-            "gate_base_missing", f"base_body '{inp.base_body}' does not exist in the compiled model.", "base_body", path))
-    if reasons:
+    base_id = -1
+    if isinstance(inp.base_body, str) and inp.base_body.strip():
+        base_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, inp.base_body)
+        if base_id < 0:
+            reasons.append(_issue(
+                "gate_base_missing", f"The base body '{inp.base_body}' does not exist in the compiled model.", "base_body", path))
+    if reasons or len(jids) < 2 or base_id < 0:
         return GateResult(False, reasons), facts
 
     data = mujoco.MjData(model)
     mujoco.mj_forward(model, data)
     signs: dict[str, float] = {}
     anchors: dict[str, float] = {}
-    for label, jid in jids.items():
+    for fld, jid in jids.items():
         axis, anchor = joint_frame_in_body(model, data, base_id, jid)
         if abs(axis[1]) < AXIS_LATERAL_MIN:
             reasons.append(_issue(
                 "gate_axis_not_lateral",
-                f"{label} axis is not lateral in the base frame (axis y-component {axis[1]:+.2f}). "
-                f"Only {SUPPORTED_SUBSET} is supported.", label, path))
-        signs[label] = 1.0 if axis[1] > 0 else -1.0
-        anchors[label] = float(anchor[1])
+                f"The {field_label(fld)} axis is not lateral in the base frame (axis y-component {axis[1]:+.2f}). "
+                f"Only {SUPPORTED_SUBSET} is supported.", fld, path))
+        signs[fld] = 1.0 if axis[1] > 0 else -1.0
+        anchors[fld] = float(anchor[1])
     if not reasons and anchors["left_joint"] <= anchors["right_joint"]:
         reasons.append(_issue(
             "gate_sides_swapped",
@@ -410,22 +431,24 @@ def build_actuated_model(model_path: str | Path, inp: WheelInputs, model_dir: st
 
 def _build(path: Path, label: str, mdir: Path, inp: WheelInputs) -> ActuatorBuildResult:
     errs = validate_inputs(inp, label)
-    if errs:
-        return _passive_only("Invalid wheel settings: " + "; ".join(f"{e.field}: {e.reason}" for e in errs), errs, start_enabled=False)
     is_urdf = path.suffix.lower() == ".urdf"
     try:
         spec = mujoco.MjSpec.from_file(str(path))
     except Exception as exc:
         ci = translate_error(exc, label)
         return ActuatorBuildResult(False, False, [], error=ci.reason, compile_issue=ci, issues=[ci.to_import_issue()])
-    _prepare_base(spec, inp.base_body)
+    if isinstance(inp.base_body, str) and inp.base_body.strip():
+        _prepare_base(spec, inp.base_body)
 
     probe, ci = compile_spec(spec, label)
     if probe is None:  # nothing added yet: Start stays disabled, Passive only
         assert ci is not None
-        return _passive_only(ci.reason, [ci.to_import_issue()], start_enabled=False, compile_issue=ci, spec=spec)
+        return _passive_only(ci.reason, errs + [ci.to_import_issue()], start_enabled=False, compile_issue=ci, spec=spec)
 
     gate, facts = run_gate(probe, inp, spec, label, is_urdf)
+    if errs:  # report every problem in one pass: input checks first, then the gate's reasons
+        issues = errs + [r for r in gate.reasons if (r.code, r.field) not in {(e.code, e.field) for e in errs}]
+        return _passive_only("; ".join(i.reason for i in issues), issues, start_enabled=False, gate=gate, spec=spec, model=probe)
     if not gate.offered:
         # The unmodified model compiled, so a passive run remains possible (Requirement 33.9).
         return _passive_only(

@@ -519,7 +519,7 @@ def test_native_actuators_that_drive_other_joints_are_named(manager: ProjectMana
     reason = r.issues[0].reason
     assert "aux_l" in reason and "aux_r" in reason and "left_wheel_joint" in reason and "Confirm the joints those actuators drive" in reason
     assert "no wheel actuators" not in reason.lower()
-    ok = manager.wheel_setup(p.project_id, WheelInputs(**{**MJCF_WHEELS, "left_joint": "aux_l", "right_joint": "aux_r"}), store=False)
+    ok = manager.wheel_setup(p.project_id, WheelInputs(**{**MJCF_WHEELS, "left_joint": "aux_l", "right_joint": "aux_r", "wheel_radius_m": 0.01, "wheel_separation_m": 0.1}), store=False)
     assert ok.ok, codes(ok)  # confirming the joints the actuators drive passes the same gate
 
 
@@ -559,3 +559,112 @@ def test_mjcf_injection_is_refused_even_if_the_gate_were_wrong(manager: ProjectM
     p, r = mjcf_setup(manager, mjcf_src, store=True)
     assert not r.ok and codes(r) == ["mjcf_injection_refused"] and not r.stored
     assert manager.reopen(p.project_id).project.derived_model["confirmed_left_joint"] is None  # type: ignore[union-attr]
+
+
+# ------------------------------------------------------------------ plausibility check (warning plus second confirmation)
+ABSURD = {"wheel_radius_m": 5.0, "wheel_separation_m": 6.0}
+
+
+@pytest.mark.parametrize("kind", ["mjcf", "urdf"])
+def test_implausible_values_need_a_second_confirmation_and_save_nothing(kind: str, manager: ProjectManager, mjcf_src: Path, urdf_src: Path) -> None:
+    src, main, base = (mjcf_src, "robot.xml", "base") if kind == "mjcf" else (urdf_src, "robot.urdf", "base_link")
+    p = do_import(manager, src / main)
+    before = manager.reopen(p.project_id).project.supported_features["control_profiles"]  # type: ignore[union-attr]
+    inputs = WheelInputs(**{**GOOD_WHEELS, "base_body": base, **ABSURD})
+    r = manager.wheel_setup(p.project_id, inputs, store=True)
+    assert not r.ok and r.needs_second_confirmation and not r.stored and not r.start_enabled
+    assert r.profiles_offered == ["passive"] and r.error and "Use my values anyway" in r.error
+    assert r.saved_profiles == before, "nothing was saved"
+    pl = r.plausibility
+    assert pl is not None and pl["accepted_anyway"] is False
+    assert {w["field"] for w in pl["warnings"]} == {"wheel_radius_m", "wheel_separation_m"}
+    assert all(w["measured"] > 0 and "verified" not in w["message"].lower() for w in pl["warnings"])
+    q = manager.reopen(p.project_id).project
+    assert q is not None and not q.derived_model["confirmed_left_joint"]
+    assert not (manager.project_dir(p.project_id) / "derived").exists()
+
+
+@pytest.mark.parametrize("kind", ["mjcf", "urdf"])
+def test_use_my_values_anyway_saves_and_records_the_warnings(kind: str, manager: ProjectManager, mjcf_src: Path, urdf_src: Path) -> None:
+    src, main, base = (mjcf_src, "robot.xml", "base") if kind == "mjcf" else (urdf_src, "robot.urdf", "base_link")
+    p = do_import(manager, src / main)
+    inputs = WheelInputs(**{**GOOD_WHEELS, "base_body": base, **ABSURD})
+    dry = manager.wheel_setup(p.project_id, inputs, store=False, use_my_values_anyway=True)
+    assert dry.ok and not dry.needs_second_confirmation and dry.plausibility and dry.plausibility["accepted_anyway"] is True
+    done = manager.wheel_setup(p.project_id, WheelInputs(**{**GOOD_WHEELS, "base_body": base, **ABSURD}), store=True, use_my_values_anyway=True)
+    assert done.ok and done.stored
+    q = manager.reopen(p.project_id).project
+    assert q is not None and q.derived_model["wheel_radius_m"] == 5.0 and q.derived_model["wheel_separation_m"] == 6.0
+    rec = q.derived_model["plausibility"]
+    assert rec["accepted_anyway"] is True and rec["tolerance"] == 0.25 and len(rec["warnings"]) >= 2
+    assert "differential_drive" in q.supported_features["control_profiles"]
+
+
+def test_plausible_values_need_no_second_confirmation(manager: ProjectManager, mjcf_src: Path) -> None:
+    _, r = mjcf_setup(manager, mjcf_src, store=True, wheel_radius_m=0.05, wheel_separation_m=0.24)
+    assert r.ok and r.stored and r.plausibility["warnings"] == [] and r.plausibility["accepted_anyway"] is False  # type: ignore[index]
+    assert r.plausibility["measured"]["wheel_separation_m"] == pytest.approx(0.24)  # type: ignore[index]
+
+
+def test_unmeasurable_geometry_is_stated_and_does_not_warn(manager: ProjectManager, mjcf_src: Path) -> None:
+    mjcf_variant(mjcf_src, lambda t: re.sub(r'<geom name="(left|right)_wheel_geom"[^>]*/>', '<inertial pos="0 0 0" mass="0.1" diaginertia="0.001 0.001 0.001"/>', t))
+    _, r = mjcf_setup(manager, mjcf_src, store=True, wheel_radius_m=5.0)
+    assert r.ok and r.stored and not r.needs_second_confirmation
+    assert len(r.plausibility["notes"]) == 2 and all("could not be measured" in n for n in r.plausibility["notes"])  # type: ignore[index]
+
+
+def test_tolerance_is_configurable_on_the_manager(manager: ProjectManager, mjcf_src: Path) -> None:
+    strict = ProjectManager(manager.paths, plausibility_tolerance=0.05)
+    p = do_import(strict, mjcf_src / "robot.xml")
+    r = strict.wheel_setup(p.project_id, WheelInputs(**{**MJCF_WHEELS, "wheel_radius_m": 0.06}), store=False)  # 20 percent off
+    assert r.needs_second_confirmation
+    loose = ProjectManager(manager.paths, plausibility_tolerance=0.5)
+    assert loose.wheel_setup(p.project_id, WheelInputs(**{**MJCF_WHEELS, "wheel_radius_m": 0.06}), store=False).ok
+    with pytest.raises(ValueError):
+        ProjectManager(manager.paths, plausibility_tolerance=0)
+
+
+# ------------------------------------------------------------------ the project's profiles stay separate from the validation outcome
+def test_failed_validation_reports_saved_profiles_not_the_outcome(manager: ProjectManager, mjcf_src: Path) -> None:
+    p, r = mjcf_setup(manager, mjcf_src, store=False, wheel_radius_m=0)
+    assert not r.ok and r.profiles_offered == ["passive"]
+    assert r.saved_profiles == ["passive", "actuator_test"], "the saved project still offers Actuator test"
+    saved = manager.reopen(p.project_id).project
+    assert saved is not None and saved.supported_features["control_profiles"] == ["passive", "actuator_test"]
+
+
+def test_actuator_test_is_kept_after_saving_for_mjcf_and_offered_for_urdf(manager: ProjectManager, mjcf_src: Path, urdf_src: Path) -> None:
+    _, r = mjcf_setup(manager, mjcf_src, store=True)
+    assert r.stored and r.saved_profiles == ["passive", "actuator_test", "differential_drive"]
+    m2 = ProjectManager(manager.paths)
+    u = do_import(m2, urdf_src / "robot.urdf")
+    assert u.supported_features["control_profiles"] == ["passive"], "a URDF has no actuators before the wheel setup"
+    r2 = m2.wheel_setup(u.project_id, WheelInputs(**GOOD_WHEELS), store=True)
+    assert r2.stored and r2.saved_profiles == ["passive", "differential_drive", "actuator_test"]
+    assert m2.reopen(u.project_id).project.supported_features["control_profiles"] == r2.saved_profiles  # type: ignore[union-attr]
+
+
+# ------------------------------------------------------------------ every problem in one pass, in readable words
+def test_input_errors_and_gate_reasons_are_reported_together(manager: ProjectManager, mjcf_src: Path) -> None:
+    p, r = mjcf_setup(manager, mjcf_src, store=True, wheel_radius_m=0, right_joint="left_wheel_joint")
+    assert not r.ok and not r.stored
+    assert {"field_invalid", "gate_same_joint"} <= set(codes(r))
+    texts = [i.reason for i in r.issues]
+    assert "Wheel radius must be greater than 0." in texts
+    assert any("left and right wheel joints are the same joint" in t for t in texts)
+    assert "same joint" in (r.error or "") and "Wheel radius" in (r.error or "")
+
+
+def test_every_problem_is_listed_not_only_the_first(manager: ProjectManager, mjcf_src: Path) -> None:
+    _, r = mjcf_setup(manager, mjcf_src, store=False, wheel_radius_m=0, wheel_separation_m=0, right_joint="left_wheel_joint", base_body="nope")
+    assert sorted(codes(r)) == sorted(["field_invalid", "field_invalid", "gate_same_joint", "gate_base_missing"])
+
+
+def test_messages_are_readable_and_keep_field_names_as_data(manager: ProjectManager, mjcf_src: Path) -> None:
+    _, r = mjcf_setup(manager, mjcf_src, store=False, wheel_radius_m=None, wheel_separation_m="x", left_joint="nope", base_body=None)
+    assert {i.field for i in r.issues} >= {"wheel_radius_m", "wheel_separation_m", "left_joint", "base_body"}
+    for i in r.issues:
+        assert i.reason[0].isupper() or i.reason.startswith("The "), i.reason
+        for raw in ("wheel_radius_m", "wheel_separation_m", "left_joint", "right_joint", "base_body", "ctrl_min", "ctrl_max", ".xml", "robot"):
+            assert raw not in i.reason, (raw, i.reason)
+    assert "Enter the wheel radius in metres." in [i.reason for i in r.issues]

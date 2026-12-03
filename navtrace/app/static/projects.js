@@ -40,11 +40,11 @@
     });
   }
 
-  function issueList(issues) {
+  function issueList(issues, hideWhere) {
     var ul = h("ul", { class: "issues" });
     (issues || []).forEach(function (i) {
       var li = h("li", {}, h("span", { text: i.reason || i.code || "Problem" }));
-      if (i.path || i.field) { li.appendChild(h("span", { class: "where", text: " (" + [i.field, i.path].filter(Boolean).join(": ") + ")" })); }
+      if (!hideWhere && (i.path || i.field)) { li.appendChild(h("span", { class: "where", text: " (" + [i.field, i.path].filter(Boolean).join(": ") + ")" })); }
       if (i.detail) { li.appendChild(h("details", {}, h("summary", { text: "Technical detail" }), h("pre", { text: i.detail }))); }
       ul.appendChild(li);
     });
@@ -304,30 +304,57 @@
     var out = h("div", { id: "wheel-result" });
     var save = h("button", { type: "button", id: "w-save", text: "Save wheel setup", disabled: "disabled" });
     function num(id) { var el = $(id); if (!el) { return null; } var v = el.value.trim(); return v === "" ? null : Number(v); }
+    var anyway = false;  // "Use my values anyway" was chosen for the values now in the form
+    var FIELD_IDS = { left_joint: "w-left", right_joint: "w-right", base_body: "w-base", wheel_radius_m: "w-radius",
+      wheel_separation_m: "w-sep", ctrl_min: "w-cmin", ctrl_max: "w-cmax", kv: "w-kv", force_limit: "w-force" };
     function body() {
       return { confirmed: confirm.checked, left_joint: left.value || null, right_joint: right.value || null, base_body: base.value || null,
         wheel_radius_m: num("w-radius"), wheel_separation_m: num("w-sep"), ctrl_min: num("w-cmin"), ctrl_max: num("w-cmax"),
-        force_limit: num("w-force"), kv: num("w-kv") };
+        force_limit: num("w-force"), kv: num("w-kv"), use_my_values_anyway: anyway };
+    }
+    function mark(fields) {
+      Object.keys(FIELD_IDS).forEach(function (f) { var el = $(FIELD_IDS[f]); if (el) { el.classList.remove("bad"); } });
+      fields.forEach(function (f) { var el = $(FIELD_IDS[f]); if (el) { el.classList.add("bad"); } });
+    }
+    function validate() {
+      api("POST", "/api/projects/" + p.project_id + "/wheels/validate", body()).then(function (r) { show(r, false); });
     }
     function show(res, stored) {
       clear(out);
       var d = res.data;
-      out.appendChild(h("h4", { text: d.ok ? (stored ? "Wheel setup saved" : "Validation passed") : "Validation failed" }));
-      if (d.error) { out.appendChild(h("p", { class: d.ok ? "" : "error", text: d.error })); }
-      if ((d.gate_reasons || []).length) { out.appendChild(h("p", { text: "Why differential drive is withheld: " + d.gate_reasons.join("; ") })); }
-      if ((d.issues || []).length) { out.appendChild(issueList(d.issues)); }
-      out.appendChild(h("p", { text: "Control profiles offered now: " + (d.profiles_offered || ["passive"]).map(profileLabel).join(", ") }));
+      var pl = d.plausibility || null;
+      var heading = d.ok ? (stored ? "Wheel setup saved" : "Validation passed") : (d.needs_second_confirmation ? "Check your values" : "Validation failed");
+      out.appendChild(h("h4", { text: heading }));
+      if ((d.issues || []).length) { out.appendChild(issueList(d.issues, true)); }
+      else if (d.error) { out.appendChild(h("p", { class: d.ok ? "" : "error", text: d.error })); }
+      var bad = (d.issues || []).map(function (i) { return i.field; });
+      if (d.needs_second_confirmation && pl) {
+        out.appendChild(h("p", { text: "NAVTRACE compared your radius and separation with the model's geometry. This is a plausibility check, not a verification, and your values may be right." }));
+        var wl = h("ul", { class: "issues" });
+        pl.warnings.forEach(function (w) { wl.appendChild(h("li", { text: w.message })); bad.push(w.field); });
+        out.appendChild(wl);
+        out.appendChild(h("p", {}, h("button", { type: "button", text: "Use my values anyway", onclick: function () { anyway = true; validate(); } }),
+          " Or change the values above and validate again. Nothing has been saved."));
+      }
+      if (pl && (pl.notes || []).length) {
+        out.appendChild(h("p", { class: "note", text: "Not compared with the model: " + pl.notes.join(" ") }));
+      }
+      if (d.ok && pl && pl.accepted_anyway) {
+        out.appendChild(h("p", { class: "note", text: "You chose to use values that differ from what NAVTRACE measured on the model. This is recorded with the project." }));
+      }
+      mark(bad);
+      out.appendChild(h("p", { text: "This project offers now: " + (d.saved_profiles || []).map(profileLabel).join(", ") + "." }));
+      if (d.ok && !stored) { out.appendChild(h("p", { text: "After saving, it would also offer: " + (d.profiles_offered || []).filter(function (x) { return (d.saved_profiles || []).indexOf(x) < 0; }).map(profileLabel).join(", ") + "." })); }
       if (!d.ok) { out.appendChild(h("p", { class: "note", text: "Start-related options stay withheld. Differential drive is not offered until validation succeeds. Supported: " + (d.supported_subset || "two driven wheels about the base y axis") + "." })); }
       if (d.ok && (d.added_actuators || []).length) {
         out.appendChild(h("p", { text: "Actuators added to a derived copy (your files are not changed): " + d.added_actuators.map(function (a) { return a.name + " on " + a.target_joint; }).join(", ") }));
       }
       save.disabled = !(d.ok && !stored);
     }
-    form.addEventListener("input", function () { save.disabled = true; });
-    form.addEventListener("change", function () { save.disabled = true; });
-    wp.appendChild(h("button", { type: "button", text: "Validate", onclick: function () {
-      api("POST", "/api/projects/" + p.project_id + "/wheels/validate", body()).then(function (r) { show(r, false); });
-    } }));
+    function changed() { save.disabled = true; anyway = false; }
+    form.addEventListener("input", changed);
+    form.addEventListener("change", changed);
+    wp.appendChild(h("button", { type: "button", text: "Validate", onclick: validate }));
     save.addEventListener("click", function () {
       api("POST", "/api/projects/" + p.project_id + "/wheels/apply", body()).then(function (r) {
         show(r, true);
