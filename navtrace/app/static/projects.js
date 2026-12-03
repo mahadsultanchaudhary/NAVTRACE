@@ -381,8 +381,10 @@
     list.forEach(function (r) { ul.appendChild(h("li", {}, h("strong", { text: r.path || "(no name)" }), h("span", { text: ": " + r.reason }))); });
     box.appendChild(ul);
   }
-  function onFolderChosen() {
-    var files = Array.prototype.slice.call($("imp-folder").files || []);
+  function onFolderChosen(ev) {
+    var source = ev && ev.target && ev.target.id === "imp-files" ? "imp-files" : "imp-folder";
+    $(source === "imp-files" ? "imp-folder" : "imp-files").value = "";   // one source at a time
+    var files = Array.prototype.slice.call($(source).files || []);
     picked = []; skipped = [];
     files.forEach(function (f) {
       var parts = (f.webkitRelativePath || f.name).split("/");
@@ -401,7 +403,7 @@
     renderRejected(skipped);
     $("btn-upload").disabled = mains.length === 0;
     $("upload-progress").textContent = mains.length === 0
-      ? (files.length ? "No .xml or .urdf model file was found in that folder." : "")
+      ? (files.length ? "No .xml or .urdf model file was found in that selection." : "")
       : picked.length + " file(s) will be sent, " + skipped.length + " skipped. The main model file is " + mains[0].rel + (mains.length > 1 ? " (change it above)." : ".");
   }
   function putFile(uid, item) {
@@ -464,6 +466,7 @@
   $("btn-examples").addEventListener("click", function () { $("examples-panel").scrollIntoView(); });
   $("btn-preflight").addEventListener("click", runPreflight);
   $("imp-folder").addEventListener("change", onFolderChosen);
+  $("imp-files").addEventListener("change", onFolderChosen);
   $("btn-upload").addEventListener("click", uploadAndCheck);
   loadExamples();
   loadProjects();

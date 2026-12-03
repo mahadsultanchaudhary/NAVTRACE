@@ -47,7 +47,11 @@
           Your original files are never changed. Only model files (.xml, .urdf) and meshes (.stl, .obj) are sent, plus
           .png and .jpg files so that unsupported textures can be named. Other files and hidden files are skipped and listed below.
         </p>
-        <input id="imp-folder" type="file" webkitdirectory multiple>
+        <label>Choose a folder (includes subfolders such as meshes)
+          <input id="imp-folder" type="file" webkitdirectory multiple></label>
+        <label>or choose individual files (all from one folder)
+          <input id="imp-files" type="file" multiple accept=".xml,.urdf,.stl,.obj"></label>
+        <p class="note">A model that refers to meshes in a subfolder needs the folder option, so the meshes are sent too.</p>
         <p id="upload-main-row" hidden><label>Main model file
           <select id="imp-main-select"></select></label></p>
         <button id="btn-upload" type="button" disabled>Upload and check</button>
