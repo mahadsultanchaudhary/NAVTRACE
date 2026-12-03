@@ -152,6 +152,81 @@
       renderReport(res.data);
     });
   }
+  /* ---------------------------------------------------------------- browser upload */
+  var picked = [];   /* {file, rel} */
+  var pickedFromFolder = false;
+  var UP_EXT = [".xml", ".urdf", ".stl", ".obj", ".png", ".jpg", ".jpeg"];
+  function extOf(name) { var i = name.lastIndexOf("."); return i < 0 ? "" : name.slice(i).toLowerCase(); }
+  function readPick(fromFolder) {
+    var input = $(fromFolder ? "up-folder" : "up-files");
+    pickedFromFolder = fromFolder;
+    if (fromFolder) { $("up-files").value = ""; } else { $("up-folder").value = ""; }
+    var skipped = 0;
+    picked = [];
+    Array.prototype.forEach.call(input.files || [], function (f) {
+      var rel = fromFolder && f.webkitRelativePath ? f.webkitRelativePath.split("/").slice(1).join("/") : f.name;
+      if (!rel || UP_EXT.indexOf(extOf(rel)) < 0) { skipped++; return; }
+      picked.push({ file: f, rel: rel });
+    });
+    var sel = $("up-main");
+    clear(sel);
+    var mains = picked.filter(function (p) { var e = extOf(p.rel); return e === ".xml" || e === ".urdf"; })
+      .sort(function (a, b) { return a.rel.split("/").length - b.rel.split("/").length || (a.rel < b.rel ? -1 : 1); });
+    mains.forEach(function (p) { sel.appendChild(h("option", { value: p.rel, text: p.rel })); });
+    $("up-main-label").hidden = mains.length < 2;
+    var total = picked.reduce(function (s, p) { return s + p.file.size; }, 0);
+    $("up-summary").textContent = picked.length
+      ? picked.length + " file(s), " + (total / 1048576).toFixed(2) + " MiB selected" + (skipped ? "; " + skipped + " other file(s) skipped (not model files or meshes)" : "") +
+        (mains.length ? "." : ". No .xml or .urdf model file found.")
+      : "No model files found in that selection.";
+    $("btn-upload").disabled = !mains.length;
+  }
+  function putOne(uploadId, p) {
+    return fetch("/api/uploads/" + uploadId + "/file?path=" + encodeURIComponent(p.rel),
+      { method: "PUT", headers: { "Content-Type": "application/octet-stream" }, body: p.file })
+      .then(function (r) { return r.json().then(function (d) { return { status: r.status, data: d }; }); },
+        function () { return { status: 0, data: { ok: false, issues: [{ reason: "NAVTRACE could not reach the local service." }] } }; });
+  }
+  function runUpload() {
+    if (!picked.length) { return; }
+    var main = $("up-main").value;
+    if (!main) { say("Choose the main model file.", true); return; }
+    var box = $("preflight-view");
+    clear(box);
+    $("btn-upload").disabled = true;
+    var bar = $("up-progress");
+    bar.hidden = false; bar.max = picked.length; bar.value = 0;
+    say("Uploading...");
+    var uploadId = null;
+    function fail(res) {
+      say("The upload did not finish.", true);
+      clear(box); box.appendChild(issueList(res.data.issues || []));
+      bar.hidden = true; $("btn-upload").disabled = false;
+      if (uploadId) { api("DELETE", "/api/uploads/" + uploadId); }
+    }
+    api("POST", "/api/uploads").then(function (res) {
+      if (!res.data.ok) { return fail(res); }
+      uploadId = res.data.upload_id;
+      var i = 0;
+      (function next() {
+        if (i >= picked.length) {
+          say("Checking the model...");
+          return api("POST", "/api/uploads/" + uploadId + "/preflight", { main_file: main }).then(function (pre) {
+            bar.hidden = true; $("btn-upload").disabled = false;
+            if (!pre.data.ok) { return fail(pre); }
+            say("");
+            renderReport(pre.data);
+          });
+        }
+        var p = picked[i++];
+        putOne(uploadId, p).then(function (r) {
+          if (!r.data.ok) { return fail(r); }
+          bar.value = i;
+          next();
+        });
+      })();
+    });
+  }
   function createFromImport() {
     if (!currentImport) { return; }
     api("POST", "/api/imports/" + currentImport + "/create", { name: $("imp-name").value }).then(function (res) {
@@ -366,7 +441,10 @@
   }
 
   /* ---------------------------------------------------------------- wiring */
-  $("btn-import").addEventListener("click", function () { $("import-panel").hidden = false; $("imp-main").focus(); });
+  $("up-folder").addEventListener("change", function () { readPick(true); });
+  $("up-files").addEventListener("change", function () { readPick(false); });
+  $("btn-upload").addEventListener("click", runUpload);
+  $("btn-import").addEventListener("click", function () { $("import-panel").hidden = false; $("up-folder").focus(); });
   $("btn-examples").addEventListener("click", function () { $("examples-panel").scrollIntoView(); });
   $("btn-preflight").addEventListener("click", runPreflight);
   loadExamples();

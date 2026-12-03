@@ -40,14 +40,28 @@
           Import models only from sources you trust. NAVTRACE performs basic validation only.
           Basic validation does not make a hostile file safe.
         </p>
-        <p class="note">NAVTRACE copies the files it accepts into its own storage and reads your originals only.
-          Your original files are never changed. Enter the full path of the model file on this computer.
-          NAVTRACE reads only files inside the folder you choose.</p>
-        <label>Model file (full path, .xml or .urdf)
-          <input id="imp-main" type="text" size="70" autocomplete="off" placeholder="/home/you/robots/robot.urdf"></label>
-        <label>Folder to import from (optional, defaults to the model file's folder)
-          <input id="imp-dir" type="text" size="70" autocomplete="off"></label>
-        <button id="btn-preflight" type="button">Check model</button>
+        <p class="note">NAVTRACE copies the files it accepts into its own storage. Your original files are never changed.
+          The browser sends only the contents of the files you pick, one at a time. Nothing in them is run.</p>
+        <fieldset id="upload-box">
+          <legend>Upload from this computer</legend>
+          <label>Model folder (includes meshes)
+            <input id="up-folder" type="file" webkitdirectory multiple></label>
+          <label>or individual files (.xml, .urdf, .stl, .obj)
+            <input id="up-files" type="file" multiple accept=".xml,.urdf,.stl,.obj"></label>
+          <div id="up-summary" aria-live="polite"></div>
+          <label id="up-main-label" hidden>Main model file
+            <select id="up-main"></select></label>
+          <button id="btn-upload" type="button" disabled>Upload and check model</button>
+          <progress id="up-progress" max="1" value="0" hidden></progress>
+        </fieldset>
+        <details id="typed-path">
+          <summary>Or type a path on this computer</summary>
+          <label>Model file (full path, .xml or .urdf)
+            <input id="imp-main" type="text" size="70" autocomplete="off" placeholder="/home/you/robots/robot.urdf"></label>
+          <label>Folder to import from (optional, defaults to the model file's folder)
+            <input id="imp-dir" type="text" size="70" autocomplete="off"></label>
+          <button id="btn-preflight" type="button">Check model</button>
+        </details>
         <div id="preflight-view"></div>
       </div>
 
