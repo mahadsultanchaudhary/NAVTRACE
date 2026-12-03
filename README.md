@@ -1,0 +1,68 @@
+# NAVTRACE
+
+NAVTRACE is a local-first tool for watching a MuJoCo simulation, saving evidence when a detector triggers, and replaying that evidence later in a fresh process. It is a companion tool for robotics developers and is not a replacement for MuJoCo or a debugger.
+
+**Status: Kiroween 2026 submission build.** The central path works end to end. The full design in `.kiro/specs/navtrace/` is larger and is not finished (see "What is not built").
+
+## What it does
+
+1. Runs a built-in MuJoCo example in a separate worker process, using a built-in differential-drive control profile.
+2. Streams telemetry, physics checkpoints and every control input to the main process, which keeps a rolling buffer (like a dashcam).
+3. Detector_A ("Possible robot stall") watches for commanded motion with no measured motion. When it triggers at Critical severity, NAVTRACE saves one incident: a description (JSON), the numbers (NumPy `.npz`), a physics checkpoint from before the event, every control row, and a copy of the model files with hashes.
+4. After the original process has ended, you can replay the incident. A new process compiles the stored model, restores the checkpoint, steps the recorded controls and compares the result with the record.
+
+Replay is **tolerance-checked reproduction** (position 1e-6 m, angles 1e-6 rad with wrapped yaw, velocities 1e-5, time 1e-9 s). The result is one of: Matched, Different, "Environment differs — comparison only", or Replay unavailable. Matched or Different is reported only when the MuJoCo version, operating system and CPU architecture equal the record. NAVTRACE does not claim bit-identical replay across versions, CPUs or operating systems.
+
+A detector reports an observed condition. It does not determine a cause.
+
+If the worker dies, the incident is saved from the evidence already received, marked Partial, and it still replays up to the last step received.
+
+You can also import your own model (MJCF `.xml` or URDF `.urdf`, binary STL or OBJ meshes) by choosing a folder or files in the browser. NAVTRACE copies the accepted files into its own storage and never changes your originals. Import checks are basic validation only. They do not make a hostile file safe, so import models only from sources you trust. Imported files are never executed. In this build, running and incident capture work for the three built-in examples only.
+
+## Install and run
+
+Needs Python 3.12 and a Linux machine (developed on Linux Mint).
+
+```
+python3 -m venv .venv
+.venv/bin/python -m pip install --no-cache-dir -r requirements-batch4.lock.txt
+.venv/bin/python -m navtrace
+```
+
+Open http://127.0.0.1:8765 in a browser. The service listens on 127.0.0.1 only and has no login.
+
+## Try it (about two minutes)
+
+1. Open **Simulation Lab**. Choose "Blocked corridor incident" and speed "5x". Click **Start**.
+2. In **Live Monitor** the robot drives toward a barrier and stops. After about two seconds of no movement, Detector_A triggers and the event log shows it.
+3. When the run ends (Timed Out, because the goal is behind the barrier), open **Incidents** and click the incident.
+4. Click **Replay from saved checkpoint**. A new process replays it. The result table shows each signal's difference and tolerance.
+
+The "Nominal navigation" and "Robust navigation" examples finish without an incident.
+
+## Tests
+
+```
+.venv/bin/python -m pytest -q            # all tests
+.venv/bin/python -m pytest -q -m slow    # slow tests
+```
+
+Tests write only inside the project (`.tmp/pytest`) and never touch your real data directory.
+
+## What is not built
+
+Planned in the spec but not in this build: Detectors B (contact) and C (instability), incident grouping and recovery rules, portable incident export and package import, running imported models, a full incident library, and most property tests. Waypoints and detector thresholds for the examples are placeholders that have been checked only by the runs above.
+
+## Limits
+
+- Evidence comes from one machine and tiny models. No cross-platform or general-model claim is made.
+- URDF wheel setup was checked on one fixture and small variants (two driven wheels about the base y axis).
+- The Host/Origin check is not authentication; any local program can call the API.
+
+## Built with Kiro
+
+The project was built with Kiro using spec-driven development, steering files and a hook. See `.kiro/specs/navtrace/` (requirements, design, tasks), `.kiro/steering/` (product, technology, conventions and fixed decisions) and `.kiro/hooks/`.
+
+## License
+
+Apache License 2.0. See `LICENSE`.

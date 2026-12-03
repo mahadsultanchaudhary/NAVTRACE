@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "NAVTRACE wording rules on save",
+      "trigger": "PostFileSave",
+      "description": "After a source or UI file under navtrace/ is saved, check user-facing text against the wording rules in .kiro/steering/decisions.md.",
+      "matcher": "navtrace/.*\\.(py|js|html)$",
+      "action": {
+        "type": "agent",
+        "prompt": "A NAVTRACE source or UI file was just saved. Check any user-facing text you changed against the wording rules in .kiro/steering/decisions.md: never call imported models or import validation sandboxed, isolated or secure (say 'basic validation'); detector output is an observed condition and never states a root cause; replay is 'tolerance-checked reproduction', never bit-identical or deterministic across platforms; never claim arbitrary models or URDF are supported. Fix any violation in the file you changed and say so briefly. If nothing is wrong, say nothing."
+      }
+    }
+  ]
+}
