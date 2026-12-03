@@ -15,7 +15,7 @@ Replay is **tolerance-checked reproduction** (position 1e-6 m, angles 1e-6 rad w
 
 A detector reports an observed condition. It does not determine a cause.
 
-The **Settings** page shows the data folder, port, MuJoCo version, operating system, CPU, replay tolerances, Detector_A thresholds (placeholders), import limits and queue bounds. The Live Monitor draws the robot as a top-down shape with a heading arrow.
+The **Settings** page shows the data folder, port, MuJoCo version, operating system, CPU, replay tolerances, Detector_A thresholds (placeholders), import limits and queue bounds. The Live Monitor draws the robot as a top-down shape with a heading arrow. The shape is sized for the example robot (0.30 m by 0.20 m). For an imported project it is a schematic marker, not to scale.
 
 If the worker dies, the incident is saved from the evidence already received, marked Partial, and it still replays up to the last step received.
 
@@ -41,9 +41,9 @@ Open http://127.0.0.1:8765 in a browser. The service listens on 127.0.0.1 only a
 2. In **Live Monitor** the robot drives toward a barrier and stops. The incident is triggered a couple of seconds after the stop, once Detector_A has seen commanded motion with no measured motion for its hold time. The event log shows it.
 3. When the run ends (Timed Out, because the goal is behind the barrier), open **Incidents** and click the incident.
 4. Click **Replay from saved checkpoint**. A new process replays it. The result table shows each signal's difference and tolerance.
+5. Optional: import a model in **Projects**. If it is in the supported subset described above, fill in **Run options** on its Project page and start a run. Other models can be imported and validated but not run. Basic validation does not make hostile files safe. The server process compiles an imported model itself before the worker starts, so a model that crashes the MuJoCo compiler can stop the server.
 
 The "Nominal navigation" and "Robust navigation" examples finish without an incident, and their robots have no obstacle contact in the runs checked.
-5. Optional: import a model in **Projects**. If it is in the supported subset described above, fill in **Run options** on its Project page and start a run. Other models can be imported and validated but not run.
 
 ## Tests
 

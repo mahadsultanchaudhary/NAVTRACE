@@ -55,7 +55,7 @@
     ctx.lineWidth = 1.5 / u;
     ctx.fillStyle = "#4af"; ctx.fillRect(-0.15, -0.10, 0.30, 0.20);
     ctx.fillStyle = "#ddd";
-    ctx.fillRect(-0.05, 0.11, 0.10, 0.02); ctx.fillRect(-0.05, -0.13, 0.10, 0.02);
+    ctx.fillRect(0, 0.11, 0.10, 0.02); ctx.fillRect(0, -0.13, 0.10, 0.02);
     ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(-0.12, 0, 0.025, 0, 6.3); ctx.fill();
     ctx.strokeStyle = "#fff"; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0.22, 0); ctx.lineTo(0.17, 0.04); ctx.moveTo(0.22, 0); ctx.lineTo(0.17, -0.04); ctx.stroke();
     ctx.restore();
