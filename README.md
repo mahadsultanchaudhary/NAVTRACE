@@ -155,7 +155,7 @@ Replay does not reject a MuJoCo version mismatch up front. It runs if the stored
 | Import of MJCF and URDF with basic validation, binary STL and OBJ meshes | Most property tests (only path confinement and forbidden content have them) |
 | Browser folder and file upload | |
 | Imported-model runs for the supported subset (see [Safety and limits](#safety-and-limits)) | |
-| Pages: Projects, Simulation Lab, Live Monitor, Incidents, Settings | |
+| Pages: Projects, Simulation Lab, Live Monitor, Incidents, System Info | |
 
 Waypoints and detector thresholds for the examples are placeholders. They have been checked only by the runs described in this README.
 
@@ -201,7 +201,7 @@ Detector_A reports an observed condition. The cause is not determined. These num
 - **Port 8765 is in use.** Start on another port: `.venv/bin/python -m navtrace --port 8790`, then open that port in the browser.
 - **Python version.** Run `python3 --version`. Python 3.11 or newer is required. If it is older, install a newer Python and create the venv with it.
 - **The page looks stale or broken.** Hard-reload the browser with Ctrl+Shift+R.
-- **Where data lives.** NAVTRACE stores projects, incidents and settings in `$XDG_DATA_HOME/navtrace` when `XDG_DATA_HOME` is set to an absolute path, otherwise in `~/.local/share/navtrace`. The Settings page shows the folder in use.
+- **Where data lives.** NAVTRACE stores projects, incidents and settings in `$XDG_DATA_HOME/navtrace` when `XDG_DATA_HOME` is set to an absolute path, otherwise in `~/.local/share/navtrace`. The System Info page shows the folder in use.
 - **Reset.** Stop the service and delete that folder. **Warning: this deletes all saved projects and incidents and cannot be undone.** To try NAVTRACE without touching your normal data, start it with a separate folder: `XDG_DATA_HOME=/tmp/navtrace-try .venv/bin/python -m navtrace --port 8790`.
 
 ## Built with Kiro
@@ -243,7 +243,7 @@ NAVTRACE was built with Kiro. The Kiro files are committed in this repository:
 - A model without a floor, or one whose base falls more than 1 m, ends Failed with a readable message.
 - Detector_A thresholds are placeholders: command 0.05 m/s, movement 0.02 m/s, duration 2 s, smoothing 0.3 s. Measured speed is the mean over the last 0.3 s (`smoothing_s`), so contact jitter does not reset the stall timer.
 - If the worker dies, the incident is saved from the evidence already received, marked Partial, and it still replays up to the last step received.
-- The Settings page shows the data folder, port, MuJoCo version, operating system, CPU, replay tolerances, Detector_A thresholds, import limits and queue bounds.
+- The System Info page shows the data folder, port, MuJoCo version, operating system, CPU, replay tolerances, Detector_A thresholds, import limits and queue bounds.
 
 </details>
 

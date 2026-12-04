@@ -2,7 +2,7 @@
 
 ## Release scope
 
-**v0.1 implements a vertical slice of this document.** Built and tested: built-in and imported-model runs with the differential-drive profile, a worker process, a rolling buffer in the main process, Detector_A, incident capture to JSON and `.npz`, replay in a fresh process with the four comparison outcomes and the approved tolerances (tolerance-checked reproduction), import preflight with basic validation, browser upload, and the Projects, Simulation Lab, Live Monitor, Incidents and Settings pages.
+**v0.1 implements a vertical slice of this document.** Built and tested: built-in and imported-model runs with the differential-drive profile, a worker process, a rolling buffer in the main process, Detector_A, incident capture to JSON and `.npz`, replay in a fresh process with the four comparison outcomes and the approved tolerances (tolerance-checked reproduction), import preflight with basic validation, browser upload, and the Projects, Simulation Lab, Live Monitor, Incidents and System Info pages.
 
 Planned, not built in v0.1: Detectors B and C, incident grouping and recovery, portable export and package import, the full property-test suite (only Properties 3 and 4 have property tests), and a heartbeat for hung workers. Sections below marked "Status: planned, not built" or "Status: partly built" say which parts are unbuilt. Requirement numbers are unchanged. See `tasks.md` for the per-task state.
 
@@ -60,7 +60,7 @@ You never give NAVTRACE a program to run for your robot. It drives models only w
 ```mermaid
 graph TD
   subgraph Browser["Browser (127.0.0.1 only)"]
-    UI["HTML/CSS/JS UI<br/>Projects, Lab, Live Monitor, Incidents, Settings"]
+    UI["HTML/CSS/JS UI<br/>Projects, Lab, Live Monitor, Incidents, System Info"]
   end
 
   subgraph Main["Main_Process (FastAPI + uvicorn)"]

@@ -13,7 +13,7 @@ from navtrace.app import server
 from navtrace.app.server import DEFAULT_PORT, HOST, STATIC_DIR, create_app, run
 
 ROOT = Path(__file__).resolve().parents[2]
-AREAS = ["Projects", "Simulation Lab", "Live Monitor", "Incidents", "Settings"]
+AREAS = ["Projects", "Simulation Lab", "Live Monitor", "Incidents", "System Info"]
 APPROVED = {"mujoco", "numpy", "fastapi", "uvicorn", "defusedxml", "pytest", "httpx"}
 EXCLUDED_DIRS = {".venv", ".git", ".tmp", ".kiro", ".agents", "spikes", "tests", "__pycache__", ".pytest_cache"}
 

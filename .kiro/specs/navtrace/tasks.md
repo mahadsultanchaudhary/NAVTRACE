@@ -4,7 +4,7 @@
 
 **v0.1 implements a vertical slice, not the full plan below.**
 
-Built and tested in v0.1: built-in example runs and imported-model runs with the differential-drive profile; a simulation worker process; a rolling buffer in the main process; Detector_A ("Possible robot stall"); incident capture to JSON and `.npz`; replay in a fresh process with the four comparison outcomes and the approved tolerances (tolerance-checked reproduction); import preflight with basic validation; browser folder upload; the Projects, Simulation Lab, Live Monitor, Incidents and Settings pages.
+Built and tested in v0.1: built-in example runs and imported-model runs with the differential-drive profile; a simulation worker process; a rolling buffer in the main process; Detector_A ("Possible robot stall"); incident capture to JSON and `.npz`; replay in a fresh process with the four comparison outcomes and the approved tolerances (tolerance-checked reproduction); import preflight with basic validation; browser folder upload; the Projects, Simulation Lab, Live Monitor, Incidents and System Info pages.
 
 Planned and not built in v0.1: Detector_B and Detector_C; incident grouping and recovery; portable incident export and package import; the full property-test suite (only path confinement and forbidden content have property tests); a heartbeat for hung workers (no heartbeat code exists); Actuator_Test and Passive control profiles that run; and the modules `goal.py`, `telemetry.py`, `run_config.py`, `receiver.py`, `supervisor.py`, `status.py`, `detectors/events.py`, `detectors/grouping.py`, `incidents/model.py`, `incidents/library.py`, `export/exporter.py` and `export/package_importer.py`.
 
@@ -185,7 +185,7 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
 
   - [x] 5.3 Create the FastAPI app shell bound to 127.0.0.1
     - State why `fastapi`, `uvicorn` and `httpx` (tests only) are needed, install after approval
-    - `navtrace/app/server.py`, `navtrace/__main__.py`, static `index.html`, `app.css`, `app.js` with Projects, Simulation Lab, Live Monitor, Incidents and Settings areas
+    - `navtrace/app/server.py`, `navtrace/__main__.py`, static `index.html`, `app.css`, `app.js` with Projects, Simulation Lab, Live Monitor, Incidents and System Info areas
     - _Requirements: 1.5, 28.1, 28.2_
 
   - [x] 5.4 Write app shell tests in `tests/app/test_shell.py`
@@ -603,7 +603,7 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 27. Batch 13: UX polish and end-to-end acceptance (partly built in v0.1 as a vertical slice; sub-tasks marked individually)
-  - [ ] 27.1 Polish the Welcome screen, add Settings and wording checks (partly built in v0.1, left unticked: Settings page exists, tested in `tests/app/test_shell.py`; wording checks are partial)
+  - [ ] 27.1 Polish the Welcome screen, add Settings and wording checks (partly built in v0.1, left unticked: System Info page exists, tested in `tests/app/test_shell.py`; wording checks are partial)
     - Settings: data and export directories, windows, Recovery_Hold, Goal_Tolerance, Dwell_Period, thresholds; `tests/app/test_wording.py` scans user-facing text for "sandboxed", "isolated", "secure" (import context), root-cause claims and bit-identical claims
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 10.7, 16.9, 20.7, 22.8, 31.10, 34.2_
 

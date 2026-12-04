@@ -2,7 +2,7 @@
 
 ## Release scope
 
-**v0.1 implements a vertical slice of this document.** Built and tested: built-in and imported-model runs with the differential-drive profile, a worker process, a rolling buffer in the main process, Detector_A, incident capture to JSON and `.npz`, replay in a fresh process with the four comparison outcomes and the approved tolerances (tolerance-checked reproduction), import preflight with basic validation, browser upload, and the Projects, Simulation Lab, Live Monitor, Incidents and Settings pages.
+**v0.1 implements a vertical slice of this document.** Built and tested: built-in and imported-model runs with the differential-drive profile, a worker process, a rolling buffer in the main process, Detector_A, incident capture to JSON and `.npz`, replay in a fresh process with the four comparison outcomes and the approved tolerances (tolerance-checked reproduction), import preflight with basic validation, browser upload, and the Projects, Simulation Lab, Live Monitor, Incidents and System Info pages.
 
 Planned, not built in v0.1: Detectors B and C, incident grouping and recovery, portable export and package import, the full property-test suite (only Properties 3 and 4 have property tests), and a heartbeat for hung workers. Sections below marked "Status: planned, not built" or "Status: partly built" say which parts are unbuilt. Requirement numbers are unchanged. See `tasks.md` for the per-task state.
 
@@ -136,7 +136,7 @@ The following are excluded from this release and SHALL NOT be reintroduced witho
 2. WHEN NAVTRACE launches with no existing Projects, THE Welcome_Screen SHALL offer all three Built_In_Examples for selection.
 3. WHEN the developer selects a Built_In_Example on the Welcome_Screen, THE Project_Manager SHALL create a Project from that Built_In_Example without requiring any file import.
 4. THE Welcome_Screen SHALL show, in the incident library summary, the total number of saved Incidents and the number of Incidents per Severity.
-5. THE NAVTRACE SHALL provide the main areas Projects, Simulation Lab, Live Monitor, Incidents and Settings.
+5. THE NAVTRACE SHALL provide the main areas Projects, Simulation Lab, Live Monitor, Incidents and System Info.
 
 ### Requirement 2: Nominal Navigation Example
 
