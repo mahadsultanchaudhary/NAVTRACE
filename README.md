@@ -5,7 +5,7 @@
 **A dashcam for MuJoCo simulations: watch a run, save the evidence when something goes wrong, and replay it after the process has ended.**
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB)](https://www.python.org/)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB)](https://www.python.org/)
 [![MuJoCo](https://img.shields.io/badge/MuJoCo-physics-orange)](https://mujoco.org/)
 [![tests: 1198 passed](https://img.shields.io/badge/tests-1198%20passed-brightgreen)](#running-the-tests)
 
