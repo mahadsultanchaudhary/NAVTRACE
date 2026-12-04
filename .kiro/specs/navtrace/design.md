@@ -1,5 +1,11 @@
 # Design Document
 
+## Release scope
+
+**v0.1 implements a vertical slice of this document.** Built and tested: built-in and imported-model runs with the differential-drive profile, a worker process, a rolling buffer in the main process, Detector_A, incident capture to JSON and `.npz`, replay in a fresh process with the four comparison outcomes and the approved tolerances (tolerance-checked reproduction), import preflight with basic validation, browser upload, and the Projects, Simulation Lab, Live Monitor, Incidents and Settings pages.
+
+Planned, not built in v0.1: Detectors B and C, incident grouping and recovery, portable export and package import, the full property-test suite (only Properties 3 and 4 have property tests), and a heartbeat for hung workers. Sections below marked "Status: planned, not built" or "Status: partly built" say which parts are unbuilt. Requirement numbers are unchanged. See `tasks.md` for the per-task state.
+
 ## Overview
 
 NAVTRACE is a local-first MuJoCo monitoring, recording and replay tool. It runs a MuJoCo simulation in a separate worker process, keeps a bounded rolling history of telemetry, physics state and control inputs in the main process, preserves pre-event and post-event evidence when a configured detector triggers, and lets the developer reopen a saved incident after the original process has ended. Replay restores the saved physics state in a fresh process, applies the recorded controls in order, compares the result with the original record within documented tolerances, and can be exported as a portable incident package.
@@ -386,6 +392,8 @@ The Rolling_Buffer holds Telemetry, STATE_CHECKPOINT vectors and every CONTROL_I
 
 ### Detectors, severity policy and incident grouping (Requirements 16 and 31)
 
+**Status: partly built.** Detector_A only. Detectors B and C, severity policy for grouping and incident grouping and recovery are planned, not built in v0.1.
+
 ```python
 class Detector(Protocol):
     id: str; enabled: bool; threshold: float; duration: float
@@ -506,6 +514,8 @@ Comparator rules:
 The replay must also reproduce every input the original applied. The built-in profiles apply only `ctrl`. Control_History stores `ctrl` and "any other applied inputs" per the Requirements glossary. Whether any other input (for example `mocap` or `xfrc_applied`) is used by the built-in examples remains a check for the built-in example batch, since the Batch 1A model used only `ctrl`.
 
 ### Exporter and Package Importer (Requirements 24, 25)
+
+**Status: planned, not built in v0.1.**
 
 ```python
 class Exporter:
@@ -686,6 +696,8 @@ Variants to include in the same prototype: a checkpoint-restore with the warm-st
 Each investigation reports its result, measured values and unresolved limitations to the user (Requirement 36.7).
 
 ## Correctness Properties
+
+**Status: partly built.** Only Properties 3 and 4 have property tests in v0.1. The other properties are planned, not built.
 
 *A property is a characteristic or behavior that should hold true across all valid executions of a system—essentially, a formal statement about what the system should do. Properties serve as the bridge between human-readable specifications and machine-verifiable correctness guarantees.*
 

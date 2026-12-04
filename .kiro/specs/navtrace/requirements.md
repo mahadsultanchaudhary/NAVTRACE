@@ -1,5 +1,11 @@
 # Requirements Document
 
+## Release scope
+
+**v0.1 implements a vertical slice of this document.** Built and tested: built-in and imported-model runs with the differential-drive profile, a worker process, a rolling buffer in the main process, Detector_A, incident capture to JSON and `.npz`, replay in a fresh process with the four comparison outcomes and the approved tolerances (tolerance-checked reproduction), import preflight with basic validation, browser upload, and the Projects, Simulation Lab, Live Monitor, Incidents and Settings pages.
+
+Planned, not built in v0.1: Detectors B and C, incident grouping and recovery, portable export and package import, the full property-test suite (only Properties 3 and 4 have property tests), and a heartbeat for hung workers. Sections below marked "Status: planned, not built" or "Status: partly built" say which parts are unbuilt. Requirement numbers are unchanged. See `tasks.md` for the per-task state.
+
 ## Introduction
 
 NAVTRACE is a local-first companion tool for developers who use MuJoCo, mainly for mobile robot development. NAVTRACE runs a MuJoCo simulation, watches it with configurable detectors, keeps a bounded rolling history of telemetry, physics state and control inputs, and automatically preserves evidence from before and after a detected abnormal condition. The developer can reopen a saved incident after the original simulation process has ended, restore the saved MuJoCo physics state, replay the recorded controls, compare the replay with the original record, and export a portable incident package.
@@ -264,6 +270,8 @@ The following are excluded from this release and SHALL NOT be reintroduced witho
 
 ### Requirement 12: Control Profiles
 
+**Status: partly built.** Only the Differential_Drive profile runs. Actuator_Test and Passive profiles are planned, not built in v0.1.
+
 **User Story:** As a developer, I want trusted built-in control profiles, so that I can drive or observe my imported model without supplying my own controller code.
 
 #### Acceptance Criteria
@@ -329,6 +337,8 @@ The following are excluded from this release and SHALL NOT be reintroduced witho
 7. WHEN the developer selects a time on a telemetry chart, THE Live_Monitor SHALL display every recorded Telemetry_Signal value at the nearest recorded sample to that time.
 
 ### Requirement 16: Anomaly Detectors
+
+**Status: partly built.** Detector_A exists. Detectors B and C are planned, not built in v0.1.
 
 **User Story:** As a developer, I want understandable, configurable detectors, so that NAVTRACE flags the abnormal behaviour I care about without claiming to know its cause.
 
@@ -456,6 +466,8 @@ The following are excluded from this release and SHALL NOT be reintroduced witho
 
 ### Requirement 24: Portable Incident Export
 
+**Status: planned, not built in v0.1.**
+
 **User Story:** As a developer, I want to export an incident as a self-contained package, so that I or a colleague can attempt replay on another machine.
 
 #### Acceptance Criteria
@@ -468,6 +480,8 @@ The following are excluded from this release and SHALL NOT be reintroduced witho
 6. THE Exporter SHALL record in the Incident_Package the MuJoCo version, operating system and CPU architecture of the original record, so that a replay on another machine can determine whether it is a Same_Environment.
 
 ### Requirement 25: Incident Package Import
+
+**Status: planned, not built in v0.1.**
 
 **User Story:** As a developer on another machine, I want to open an exported incident package, so that I can inspect and replay the incident without the original live process.
 
@@ -528,6 +542,8 @@ The following are excluded from this release and SHALL NOT be reintroduced witho
 
 ### Requirement 29: Bounded Worker-to-Main Communication Protocol
 
+**Status: partly built.** Queues and envelopes exist; gap detection and the full per-message queue policy are not covered by tests.
+
 **User Story:** As a developer, I want a bounded and checkable message stream between the simulation process and the recorder, so that dropped data is detected and memory use stays bounded.
 
 #### Acceptance Criteria
@@ -548,6 +564,8 @@ The following are excluded from this release and SHALL NOT be reintroduced witho
 
 ### Requirement 30: Evidence Preservation on Worker Failure
 
+**Status: partly built.** A worker killed during capture saves a Partial incident that still replays (tested). The heartbeat for hung workers is planned, not built in v0.1.
+
 **User Story:** As a developer, I want the evidence already received to survive a crash of the simulation process, so that I can still investigate what happened before the crash.
 
 #### Acceptance Criteria
@@ -564,6 +582,8 @@ The following are excluded from this release and SHALL NOT be reintroduced witho
 10. WHEN the Incident for a Runtime_Error_Event is saved, THE Flight_Recorder SHALL record `last_step_received` as the boundary of the evidence, and THE NAVTRACE SHALL NOT report a tail Gap or any step after that boundary.
 
 ### Requirement 31: Event Severity Handling, Incident Grouping and Recovery
+
+**Status: planned, not built in v0.1.**
 
 **User Story:** As a developer, I want predictable rules for which events become incidents and how overlapping events are grouped, so that one problem produces one understandable incident.
 
@@ -624,6 +644,8 @@ The following are excluded from this release and SHALL NOT be reintroduced witho
 13. THE NAVTRACE SHALL store the mesh files that the derived model uses with the derived model, and SHALL record the URDF-specific fields (added actuators, confirmed joints, limits, derived MJCF) in the incident metadata.
 
 ### Requirement 34: Goal Completion by Control Profile
+
+**Status: partly built.** Differential-drive goal and Timed Out are implemented; the other profiles are planned, not built in v0.1.
 
 **User Story:** As a developer, I want each run to complete according to what the profile is meant to do, so that observation runs are never reported as navigation failures.
 

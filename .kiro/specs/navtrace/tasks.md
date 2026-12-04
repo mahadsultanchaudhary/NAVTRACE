@@ -1,5 +1,15 @@
 # Implementation Plan: NAVTRACE
 
+## Release scope
+
+**v0.1 implements a vertical slice, not the full plan below.**
+
+Built and tested in v0.1: built-in example runs and imported-model runs with the differential-drive profile; a simulation worker process; a rolling buffer in the main process; Detector_A ("Possible robot stall"); incident capture to JSON and `.npz`; replay in a fresh process with the four comparison outcomes and the approved tolerances (tolerance-checked reproduction); import preflight with basic validation; browser folder upload; the Projects, Simulation Lab, Live Monitor, Incidents and Settings pages.
+
+Planned and not built in v0.1: Detector_B and Detector_C; incident grouping and recovery; portable incident export and package import; the full property-test suite (only path confinement and forbidden content have property tests); a heartbeat for hung workers (no heartbeat code exists); Actuator_Test and Passive control profiles that run; and the modules `goal.py`, `telemetry.py`, `run_config.py`, `receiver.py`, `supervisor.py`, `status.py`, `detectors/events.py`, `detectors/grouping.py`, `incidents/model.py`, `incidents/library.py`, `export/exporter.py` and `export/package_importer.py`.
+
+Checkbox rule: a box is ticked only if the code is implemented and a test covers it. Items that exist in code but lack the tests or module layout the task names stay unticked and say so. Groups 11 to 27 are partly built, and each sub-task is marked "planned, not built in v0.1" or "partly built in v0.1". Checkpoints are review steps and keep their earlier state.
+
 ## Overview
 
 NAVTRACE is built in Python in small, tested batches that follow the brief's build order. The old Batch 0 is split into Batch 1A (the essential replay prototype) and Batch 1B (separate feasibility investigations). Batch 1A must pass, and the user must review it, before any recorder, incident capture or replay feature is implemented (Requirement 36.1). If Batch 1A fails to show matching replay within tolerance, work stops and the user decides (Requirement 36.8). Every batch ends with a checkpoint: run the batch's tests in single-run mode (`pytest -q`), report changed files, results and known limitations, and do not continue if core tests fail.
@@ -245,7 +255,7 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
     - **Property 4: Forbidden content is rejected**
     - **Validates: Requirements 7.6, 7.7, 7.8, 7.10, 8.5**
 
-  - [ ]* 9.8 Write property test for import limits in `tests/importer/test_prop_import_limits.py`
+  - [ ]* 9.8 Write property test for import limits in `tests/importer/test_prop_import_limits.py` (planned, not built in v0.1)
     - **Property 5: Import-limit enforcement**
     - **Validates: Requirements 8.6**
 
@@ -289,7 +299,7 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
       - Tests planned: path sanitising table (each rejection above), two uploads cannot write outside their folder, limit cut-off deletes the partial file, foreign Origin and Host rejected, typed-path import still works, originals unchanged, no file left after discard. Mutation checks: sanitiser removed, limit check removed, `O_NOFOLLOW` removed, Origin check removed.
       - Questions for you: (1) Option A, or do you prefer to approve `python-multipart` (option C)? (2) Is the one-hour expiry and the 200 MiB total acceptable? (3) Should the upload be a new task 9.17 inside Batch 4, or a later batch?
 
-  - [ ]* 9.15 Write property test for the compatibility gate in `tests/importer/test_prop_diffdrive_gate.py`
+  - [ ]* 9.15 Write property test for the compatibility gate in `tests/importer/test_prop_diffdrive_gate.py` (planned, not built in v0.1)
     - **Property 22: Differential-drive compatibility gate**
     - **Validates: Requirements 33.3, 33.4, 33.5, 33.6, 33.7, 33.9, 11.3**
 
@@ -297,7 +307,7 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
     - Valid MJCF and URDF fixtures import; compile errors are readable; preflight fields populated; imported files copied to managed storage and used for later steps; originals byte-identical with unchanged permissions and modification time; project removal and reopen behave as specified; API smoke tests
     - _Requirements: 6.3, 6.5, 9.3, 10.1, 10.2, 10.3, 10.4, 10.5, 28.9, 28.10, 28.11, 28.12_
 
-  - [ ] 9.17 Browser folder upload (addition to task 9, built on branch `batch4c`, awaiting approval; task 9 and checkpoint 10 stay ticked)
+  - [x] 9.17 Browser folder upload (addition to task 9; implemented, tested in `tests/importer/test_uploads.py` and `tests/app/test_upload_routes.py`)
     - `navtrace/importer/uploads.py`, upload routes in `routes_projects.py`, folder picker in `projects.js`; the typed-path import stays as a second option
     - One request per file with a raw body (no multipart, no new dependency). The browser sends file contents, not the original location. Relative paths are sanitised like path confinement; files are created as regular files only under `data_root/uploads/<id>/`; Import_Limits apply while streaming; the folder is removed after create, discard, a not-ready result, or expiry (one hour, configurable, pending); the existing preflight reads the uploaded folder; rejected files are listed with reasons
     - Tests: `tests/importer/test_uploads.py`, `tests/app/test_upload_routes.py` (Host/Origin guard on every new route)
@@ -307,36 +317,36 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
   - Run `pytest -q`; report changed files and limitations. Import safety tests (9.5, 9.6, 9.7) must pass before continuing.
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 11. Batch 5: control profiles and goal completion
-  - [ ] 11.1 Implement the profile protocol, Actuator_Test_Profile and Passive_Profile in `navtrace/control/`
+- [ ] 11. Batch 5: control profiles and goal completion (partly built in v0.1 as a vertical slice; sub-tasks marked individually)
+  - [ ] 11.1 Implement the profile protocol, Actuator_Test_Profile and Passive_Profile in `navtrace/control/` (planned, not built in v0.1)
     - `base.py` (`validate` returning invalid field names, `compute_ctrl`, `goal_state`), `actuator_test.py`, `passive.py`; no mechanism to load an external controller
     - _Requirements: 12.4, 12.5, 12.6, 12.7_
 
-  - [ ] 11.2 Implement the Differential_Drive_Profile and Waypoint_Follower in `navtrace/control/diff_drive.py`
+  - [ ] 11.2 Implement the Differential_Drive_Profile and Waypoint_Follower in `navtrace/control/diff_drive.py` (partly built in v0.1, left unticked: `navtrace/control/diff_drive.py` exists, no dedicated `tests/control/` tests)
     - Left and right wheel mapping; validate positive radius, separation, speeds and at least one waypoint; clamp linear and angular speed; no obstacle sensing, obstacle map or path planning (OQ-22 resolved)
     - _Requirements: 12.1, 12.2, 12.3, 12.6, 3.7_
 
-  - [ ]* 11.3 Write property test for command limits in `tests/control/test_prop_command_limits.py`
+  - [ ]* 11.3 Write property test for command limits in `tests/control/test_prop_command_limits.py` (planned, not built in v0.1)
     - **Property 6: Control commands stay within limits**
     - **Validates: Requirements 12.3, 12.4**
 
-  - [ ] 11.4 Implement goal completion in `navtrace/control/goal.py`
+  - [ ] 11.4 Implement goal completion in `navtrace/control/goal.py` (planned, not built in v0.1)
     - Differential drive completes when the base stays within Goal_Tolerance (default 0.15 m) of the final waypoint for the Dwell_Period (default 1.0 s), both configurable; otherwise a Timeout_Event (Warning) is flagged when the limit is reached first and the Run is reported as Timed Out (neither Completed nor Failed); actuator test and passive complete at the configured duration or step count, never raise a Timeout_Event and never end Timed Out; passive is never a navigation failure
     - _Requirements: 34.1, 34.2, 34.3, 34.4, 34.5, 34.6, 34.7, 16.6, 14.7, 14.9_
 
-  - [ ]* 11.5 Write property test for goal completion in `tests/control/test_prop_goal_completion.py`
+  - [ ]* 11.5 Write property test for goal completion in `tests/control/test_prop_goal_completion.py` (planned, not built in v0.1)
     - **Property 15: Goal completion by control profile**
     - **Validates: Requirements 34.1, 34.3, 34.4, 34.5, 34.6, 34.7, 34.8, 16.6, 14.5, 14.7, 14.8, 14.9, 14.11**
 
-  - [ ] 11.6 Write profile validation unit tests in `tests/control/test_validation.py`
+  - [ ] 11.6 Write profile validation unit tests in `tests/control/test_validation.py` (planned, not built in v0.1)
     - Each missing or out-of-range field is named; passive leaves ctrl at model values; a Differential_Drive Run past its limit before the goal reports Timed Out with the limit and distance to the final waypoint (14.10)
     - _Requirements: 12.1, 12.2, 12.5, 12.6_
 
-  - [ ] 11.7 Implement an in-process stepper in `navtrace/sim/stepper.py` and tune example waypoints
+  - [ ] 11.7 Implement an in-process stepper in `navtrace/sim/stepper.py` and tune example waypoints (partly built in v0.1, left unticked: examples are tuned and run headless, but `navtrace/sim/stepper.py` does not exist; `navtrace/sim/session.py` is used)
     - Reused later by the worker and replay; adjust `nominal.json` and `robust.json` hand-placed waypoints so the robot genuinely navigates around significant obstacles with collisions enabled and no obstacle sensing; `incident.json` drives into the blockage
     - _Requirements: 2.2, 3.3, 3.5, 3.6, 3.7, 3.8, 4.2_
 
-  - [ ] 11.8 Write example outcome tests in `tests/examples/test_example_outcomes.py`
+  - [ ] 11.8 Write example outcome tests in `tests/examples/test_example_outcomes.py` (partly built in v0.1, left unticked: outcome tests live in `tests/examples/test_example_models.py`, not the named file)
     - Nominal and robust reach the final waypoint within the maximum duration; robust peak contact force stays below its Detector_B threshold while minor contact is allowed, collision detection stays enabled and no significant obstacle is pushed or passed through; incident robot stays blocked while commanded forward; two runs agree within tolerances
     - _Requirements: 2.2, 3.2, 3.3, 3.5, 3.8, 4.2, 5.2_
 
@@ -344,49 +354,49 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
   - Run `pytest -q`; report changed files and limitations; do not proceed if core tests fail.
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 13. Batch 6: worker protocol, simulation lifecycle and live monitor
-  - [ ] 13.1 Implement telemetry extraction in `navtrace/sim/telemetry.py`
+- [ ] 13. Batch 6: worker protocol, simulation lifecycle and live monitor (partly built in v0.1 as a vertical slice; sub-tasks marked individually)
+  - [ ] 13.1 Implement telemetry extraction in `navtrace/sim/telemetry.py` (planned, not built in v0.1)
     - Bounded signal set at the documented sample rate (50 Hz proposal)
     - _Requirements: 15.1, 15.6_
 
-  - [ ] 13.2 Implement Run_Configuration defaults and validation in `navtrace/sim/run_config.py`
+  - [ ] 13.2 Implement Run_Configuration defaults and validation in `navtrace/sim/run_config.py` (planned, not built in v0.1)
     - Defaults from the example config; validation drives Start enablement; initial position only for free-joint base bodies (OQ-23)
     - _Requirements: 9.2, 12.6, 13.1, 13.2_
 
-  - [ ] 13.3 Implement the worker-to-main protocol in `navtrace/sim/protocol.py`
+  - [ ] 13.3 Implement the worker-to-main protocol in `navtrace/sim/protocol.py` (partly built in v0.1, left unticked: `navtrace/sim/protocol.py` has the envelope helper only, no protocol tests)
     - Message types TELEMETRY, STATE_CHECKPOINT, CONTROL_INPUT, RUN_STATUS, WORKER_EXIT; envelope with type, run id, Sequence_Number (starting at 0 per type per Run) and Step_Index; `multiprocessing.Queue` transport; bounded queues in messages (telemetry 500, checkpoint 64, control 4096, status 64, command 16, configurable, pending); telemetry queue drops the newest message and records a Gap; checkpoint and control queues never drop and stall the producer; one CONTROL_INPUT per step with K=1 in real-time mode and optional K=10 in as-fast mode; worker polls commands every 10 steps; `last_step_received` is the evidence boundary and no tail Gap is recorded; document layout, bounds and gap rules
     - _Requirements: 29.1, 29.2, 29.3, 29.4, 29.5, 29.6, 29.10, 29.12_
 
-  - [ ]* 13.4 Write property test for queue policy in `tests/sim/test_prop_queue_policy.py`
+  - [ ]* 13.4 Write property test for queue policy in `tests/sim/test_prop_queue_policy.py` (planned, not built in v0.1)
     - **Property 9: Queue policy per message type**
     - **Validates: Requirements 29.3, 29.4, 29.5**
 
-  - [ ]* 13.5 Write property test for the message envelope in `tests/sim/test_prop_envelope.py`
+  - [ ]* 13.5 Write property test for the message envelope in `tests/sim/test_prop_envelope.py` (planned, not built in v0.1)
     - **Property 11: Message envelope and per-step control**
     - **Validates: Requirements 29.1, 29.2, 29.6, 13.11**
 
-  - [ ] 13.6 Implement the main-process receiver in `navtrace/sim/receiver.py`
+  - [ ] 13.6 Implement the main-process receiver in `navtrace/sim/receiver.py` (planned, not built in v0.1)
     - Discard messages from other run ids; detect Sequence_Number Gaps per type and Step_Index Gaps in CONTROL_INPUT; record worker exit status (exit code or signal) and whether WORKER_EXIT arrived; drain queues after an unexpected exit
     - _Requirements: 29.7, 29.8, 29.11, 30.2_
 
-  - [ ]* 13.7 Write property test for gap detection in `tests/sim/test_prop_gap_detection.py`
+  - [ ]* 13.7 Write property test for gap detection in `tests/sim/test_prop_gap_detection.py` (planned, not built in v0.1)
     - **Property 10: Gap detection**
     - **Validates: Requirements 29.7, 29.8, 29.9**
 
-  - [ ] 13.8 Implement the Simulation_Worker in `navtrace/sim/worker.py`
+  - [ ] 13.8 Implement the Simulation_Worker in `navtrace/sim/worker.py` (partly built in v0.1, left unticked: `navtrace/sim/worker.py` exists, no heartbeat)
     - Separate `spawn` process using the stepper; pause, resume and stop commands; real-time pacing or as-fast-as-possible; sends the protocol messages (checkpoint at step 0 and each interval with `mjSTATE_INTEGRATION`, a control input every step); never writes to disk
     - _Requirements: 13.3, 13.4, 13.6, 13.7, 28.3, 32.1_
 
-  - [ ] 13.9 Implement the WorkerSupervisor and status machine in `navtrace/sim/supervisor.py` and `status.py`
+  - [ ] 13.9 Implement the WorkerSupervisor and status machine in `navtrace/sim/supervisor.py` and `status.py` (partly built in v0.1, left unticked: `navtrace/sim/run_manager.py` runs the worker; no supervisor, status module or heartbeat timeout)
     - Start, pause, resume, stop, restart; Restart resets to the original initial conditions and the controller state and begins a new Run with a new run id, and never restores an Incident checkpoint; one Run at a time; liveness and heartbeat monitoring (2 s timeout, configurable, verify with the real worker); exactly one displayed status from the ten values; a Differential_Drive Run reporting its limit before goal completion ends Timed Out (Warning Timeout_Event, not Failed or Completed), never for actuator-test or passive Runs; Restart from Paused, Running, Capturing incident, Completed or Timed Out saves any in-progress capture as Partial with reason "Restart" before reset, closes the old Run as Terminated and starts a new run id; Timed Out status never changes the status of already captured Incidents (OQ-24 confirmed at Checkpoint 4)
     - _Requirements: 13.5, 13.6, 13.7, 13.8, 13.9, 13.10, 13.11, 13.12, 14.1, 14.2, 14.3, 14.5, 14.6, 14.7, 14.8, 14.9, 14.10, 14.11, 27.5, 27.6_
 
-  - [ ] 13.10 Add Simulation Lab and Live Monitor API and UI
+  - [ ] 13.10 Add Simulation Lab and Live Monitor API and UI (partly built in v0.1, left unticked: Simulation Lab and Live Monitor pages and run routes exist, covered by `tests/app/test_runs_api.py`)
     - Optional: vendor Plotly.js locally (state why, add after approval); otherwise simple canvas charts
     - `navtrace/app/routes_run.py` (REST controls, WebSocket at 5 Hz or faster); `lab.js` (Run_Configuration form, Start disabled with invalid fields named); `monitor.js` (status, time, step, key values, top-down trajectory on canvas, selectable charts, value-at-time inspection, Pause, Resume, Stop, Restart)
     - _Requirements: 13.1, 13.2, 15.1, 15.2, 15.3, 15.4, 15.5, 15.7, 28.2, 35.3_
 
-  - [ ] 13.11 Write lifecycle tests in `tests/sim/test_lifecycle.py`
+  - [ ] 13.11 Write lifecycle tests in `tests/sim/test_lifecycle.py` (planned, not built in v0.1)
     - Real worker in as-fast mode: start, pause, resume, stop gives Terminated, restart gives a new run id and empty state, completion gives Completed, a Differential_Drive Run with too short a limit gives Timed Out (and an actuator-test or passive Run never does), worker kill gives Failed and the API still answers, a second concurrent Run is refused, invalid transitions are rejected; only the ten documented statuses ever appear
     - _Requirements: 13.5, 13.6, 13.7, 13.8, 13.9, 13.11, 14.1, 14.5, 14.6, 14.7, 14.8, 14.9, 27.5, 27.6_
 
@@ -394,20 +404,20 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
   - Run `pytest -q`; report changed files and limitations; do not proceed if core tests fail.
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 15. Batch 7: rolling recorder
-  - [ ] 15.1 Implement the Rolling_Buffer in `navtrace/recorder/rolling_buffer.py`
+- [ ] 15. Batch 7: rolling recorder (partly built in v0.1 as a vertical slice; sub-tasks marked individually)
+  - [ ] 15.1 Implement the Rolling_Buffer in `navtrace/recorder/rolling_buffer.py` (partly built in v0.1, left unticked: `navtrace/recorder/rolling_buffer.py` exists, no unit tests)
     - Main process only; holds telemetry, every control input and checkpoints; discards only entries with Step_Index earlier than the latest checkpoint at or before (now minus Pre_Event_Window); selects the Replay_Start_Checkpoint at or before (trigger minus window) or step 0; records nominal and actual pre-event duration; tracks memory against the documented bound (100 MB, configurable); at the bound, shortens the window to start at a later checkpoint, marks the incident Partial with the reason, and keeps replay Available from that checkpoint labelled "partial replay" (D4, Requirement 17.10)
     - _Requirements: 17.1, 17.2, 17.3, 17.9, 30.1, 32.2, 32.3, 32.4, 17.10, 32.5, 32.6, 32.7_
 
-  - [ ]* 15.2 Write property test for retention in `tests/recorder/test_prop_rolling_buffer.py`
+  - [ ]* 15.2 Write property test for retention in `tests/recorder/test_prop_rolling_buffer.py` (planned, not built in v0.1)
     - **Property 8: Rolling buffer retention and replay start selection**
     - **Validates: Requirements 17.1, 17.2, 17.9, 32.2, 32.3, 32.4, 32.5, 32.7**
 
-  - [ ] 15.3 Wire the Rolling_Buffer into the supervisor and receiver
+  - [ ] 15.3 Wire the Rolling_Buffer into the supervisor and receiver (partly built in v0.1, left unticked: buffer is wired into `run_manager.py`, covered only by the end-to-end test)
     - Every accepted message is appended in the main process; the buffer survives worker exit
     - _Requirements: 17.1, 30.1_
 
-  - [ ] 15.4 Write buffer wiring tests in `tests/recorder/test_buffer_wiring.py`
+  - [ ] 15.4 Write buffer wiring tests in `tests/recorder/test_buffer_wiring.py` (planned, not built in v0.1)
     - After a worker kill the buffer still holds received records; a Gap inside the retained window is recorded
     - _Requirements: 29.9, 30.1, 30.3_
 
@@ -415,45 +425,45 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
   - Run `pytest -q`; report changed files and limitations; do not proceed if core tests fail.
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 17. Batch 8: detectors, severity policy and incident grouping
-  - [ ] 17.1 Implement the detector base and engine in `navtrace/detectors/base.py` and `engine.py`
+- [ ] 17. Batch 8: detectors, severity policy and incident grouping (partly built in v0.1 as a vertical slice; sub-tasks marked individually)
+  - [ ] 17.1 Implement the detector base and engine in `navtrace/detectors/base.py` and `engine.py` (planned, not built in v0.1)
     - Settings: enabled, threshold, duration, severity, capture flag, explanation; Trigger_Record with identity, threshold, duration, severity, first-trigger time and step; severity policy (Info and Warning to the event log only unless capture enabled; Critical captures); report text as an observed condition with "cause not determined"
     - _Requirements: 16.1, 16.8, 16.9, 31.1, 31.2, 31.3, 31.4_
 
-  - [ ] 17.2 Implement Detector_A in `navtrace/detectors/stall.py`
+  - [x] 17.2 Implement Detector_A in `navtrace/detectors/stall.py` (done: `tests/detectors/test_stall.py`)
     - OQ-5 defaults, Critical in the incident example; "Possible robot stall" with example causes
     - _Requirements: 16.2, 16.9_
 
-  - [ ] 17.3 Implement Detector_B in `navtrace/detectors/contact.py`
+  - [ ] 17.3 Implement Detector_B in `navtrace/detectors/contact.py` (planned, not built in v0.1)
     - Selectable contact measurement and body or geom pair; "Excessive contact detected"
     - _Requirements: 16.3, 16.4_
 
-  - [ ] 17.4 Implement Detector_C in `navtrace/detectors/instability.py`
+  - [ ] 17.4 Implement Detector_C in `navtrace/detectors/instability.py` (planned, not built in v0.1)
     - OQ-4 sub-conditions and defaults; "Motion instability detected"
     - _Requirements: 16.5_
 
-  - [ ] 17.5 Implement Timeout_Event and Runtime_Error_Event in `navtrace/detectors/events.py`
+  - [ ] 17.5 Implement Timeout_Event and Runtime_Error_Event in `navtrace/detectors/events.py` (partly built in v0.1, left unticked: timeout ends the run as Timed Out and a runtime error ends it Failed, but `navtrace/detectors/events.py` does not exist)
     - Timeout only for Differential_Drive Runs that hit their limit before the goal, Severity Warning, Run ends Timed Out; never raised for actuator-test or passive Runs; Runtime_Error_Event Critical
     - _Requirements: 16.6, 16.7, 31.5, 31.6, 34.5, 34.7_
 
-  - [ ] 17.6 Implement incident grouping and recovery in `navtrace/detectors/grouping.py`
+  - [ ] 17.6 Implement incident grouping and recovery in `navtrace/detectors/grouping.py` (planned, not built in v0.1)
     - Per-detector Armed, Triggered, InWindow and Recovering states; any capture-enabled trigger during an active capture window (contributor or not) joins the active Incident as a Trigger_Record ordered by Step_Index, window end measured from the first record; after the window ends, a Genuinely_Different_Detector (identity differs from every Contributor_Detector of the previous Incident, compared by identity only) opens a new Incident even while a contributor is still Recovering, with its own Replay_Start_Checkpoint and Retained_Window; a Contributor_Detector opens a new Incident only after its own Recovery (cleared for Recovery_Hold, default 2.0 s, configurable, no window active); a contributor re-triggering before Recovery writes an event log entry only
     - _Requirements: 31.7, 31.8, 31.9, 31.10, 31.11, 31.12, 31.13, 31.14, 31.15, 31.16, 31.17_
 
-  - [ ]* 17.7 Write property test for detector triggers in `tests/detectors/test_prop_detector_triggers.py`
+  - [ ]* 17.7 Write property test for detector triggers in `tests/detectors/test_prop_detector_triggers.py` (planned, not built in v0.1)
     - **Property 7: Detector triggers exactly when its condition holds**
     - **Validates: Requirements 16.2, 16.3, 16.5**
 
-  - [ ]* 17.8 Write property test for severity, grouping and recovery in `tests/detectors/test_prop_grouping.py`
+  - [ ]* 17.8 Write property test for severity, grouping and recovery in `tests/detectors/test_prop_grouping.py` (planned, not built in v0.1)
     - **Property 14: Severity policy, incident grouping and recovery**
     - Include cases: different detector during window joins; different detector after window while a contributor Recovering opens a new Incident; contributor after Recovery opens a new Incident; contributor before Recovery logs only
     - **Validates: Requirements 31.1, 31.2, 31.3, 31.4, 31.5, 31.6, 31.7, 31.8, 31.9, 31.11, 31.12, 31.13, 31.14, 31.15, 31.16, 31.17**
 
-  - [ ] 17.9 Wire the detector engine into the supervisor and Live Monitor
+  - [ ] 17.9 Wire the detector engine into the supervisor and Live Monitor (partly built in v0.1, left unticked: Detector_A is wired into the run manager and Live Monitor only)
     - Evaluate each record in the main process; publish detector states; log Info and Warning triggers
     - _Requirements: 15.5, 16.1, 16.8, 31.1, 31.2_
 
-  - [ ] 17.10 Write detector scenario tests in `tests/detectors/test_example_detection.py`
+  - [ ] 17.10 Write detector scenario tests in `tests/detectors/test_example_detection.py` (partly built in v0.1, left unticked: only Detector_A on the incident example is tested)
     - Nominal and robust runs trigger no detector (minor robust contact below threshold allowed); the incident run triggers Detector_A while in contact; Timeout_Event (Warning) and Timed Out status when a Differential_Drive maximum duration is too short; passive and actuator-test runs raise no Timeout_Event; two different detectors triggering after a window produce two Incidents
     - _Requirements: 2.3, 3.4, 3.5, 4.2, 16.6, 16.10, 16.11, 31.14, 34.5, 34.7_
 
@@ -461,41 +471,41 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
   - Run `pytest -q`; report changed files and limitations; do not proceed if core tests fail.
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 19. Batch 9: incident capture and storage
-  - [ ] 19.1 Implement the Incident model and status evaluation in `navtrace/incidents/model.py`
+- [ ] 19. Batch 9: incident capture and storage (partly built in v0.1 as a vertical slice; sub-tasks marked individually)
+  - [ ] 19.1 Implement the Incident model and status evaluation in `navtrace/incidents/model.py` (planned, not built in v0.1)
     - Incident with ordered Trigger_Records, windows, Gaps, worker exit and checkpoints per the design schema; functions computing Capture_Status with missing items and Replay_Availability naming the missing or mismatched item
     - _Requirements: 18.1, 18.2, 18.3, 18.4, 18.5, 18.6, 18.7, 29.9, 32.6, 32.8_
 
-  - [ ]* 19.2 Write property test for status evaluation in `tests/incidents/test_prop_status.py`
+  - [ ]* 19.2 Write property test for status evaluation in `tests/incidents/test_prop_status.py` (planned, not built in v0.1)
     - **Property 13: Capture status and replay availability**
     - **Validates: Requirements 18.3, 18.4, 18.5, 18.6, 18.7, 17.8**
 
-  - [ ] 19.3 Implement the Incident_Store in `navtrace/incidents/store.py`
+  - [ ] 19.3 Implement the Incident_Store in `navtrace/incidents/store.py` (partly built in v0.1, left unticked: `navtrace/incidents/store.py` exists, tested through the end-to-end test only)
     - Write `incident.json`, `recording.npz` and the model and approved assets per incident; atomic write; load into Incident objects; malformed or truncated data reported as unreadable with file and reason while other incidents still list
     - _Requirements: 18.8, 26.1, 26.2, 26.3, 28.7_
 
-  - [ ]* 19.4 Write property test for serialise round-trip in `tests/incidents/test_prop_store_roundtrip.py`
+  - [ ]* 19.4 Write property test for serialise round-trip in `tests/incidents/test_prop_store_roundtrip.py` (planned, not built in v0.1)
     - **Property 1: Incident serialise round-trip**
     - **Validates: Requirements 26.4, 26.2, 18.8**
 
-  - [ ]* 19.5 Write property test for malformed data in `tests/incidents/test_prop_malformed.py`
+  - [ ]* 19.5 Write property test for malformed data in `tests/incidents/test_prop_malformed.py` (planned, not built in v0.1)
     - **Property 21: Malformed stored data is reported, not fatal**
     - **Validates: Requirements 26.3**
 
-  - [ ] 19.6 Implement the capture sequence in `navtrace/recorder/capture.py` and wire it into the supervisor
+  - [ ] 19.6 Implement the capture sequence in `navtrace/recorder/capture.py` and wire it into the supervisor (partly built in v0.1, left unticked: `navtrace/recorder/capture.py` exists, tested through the end-to-end test only)
     - On a capture trigger: freeze pre-event evidence from the Replay_Start_Checkpoint, show Capturing incident, record the Post_Event_Window, save; continue monitoring; join overlapping triggers per the grouping rules; early Run end (including a Timed Out limit while a window is open) saves Partial with the actual post-event duration; Restart during capture finalises the Incident as Partial with reason "Restart" and the actual post-event duration before reset; a Timed Out Run leaves already saved Incidents unchanged; Critical-stops-simulation after the post window; Runtime_Error_Event saves an Incident from the main-process buffer with Partial or Failed, last step, exit status and no post-event evidence
     - _Requirements: 13.10, 13.13, 14.4, 14.11, 17.4, 17.5, 17.6, 17.7, 17.8, 30.2, 30.3, 30.4, 30.5, 30.6, 30.7, 31.5, 31.14, 34.8_
 
-  - [ ]* 19.7 Write property test for evidence after worker failure in `tests/incidents/test_prop_worker_failure.py`
+  - [ ]* 19.7 Write property test for evidence after worker failure in `tests/incidents/test_prop_worker_failure.py` (planned, not built in v0.1)
     - **Property 12: Evidence survives worker failure**
     - **Validates: Requirements 30.2, 30.3, 30.4, 30.6, 30.7, 29.11**
 
-  - [ ]* 19.8 Write property test for lifecycle and Restart in `tests/sim/test_prop_lifecycle_restart.py`
+  - [ ]* 19.8 Write property test for lifecycle and Restart in `tests/sim/test_prop_lifecycle_restart.py` (planned, not built in v0.1)
     - **Property 16: Lifecycle transitions and Restart**
     - Cover all ten statuses, Restart during an active capture (Partial, reason "Restart", new run id, empty buffer, no checkpoint restored) and Timed Out transitions
     - **Validates: Requirements 13.6, 13.7, 13.8, 13.9, 13.10, 13.11, 13.12, 14.1, 14.7, 14.8**
 
-  - [ ] 19.9 Write capture integration tests in `tests/incidents/test_capture_integration.py`
+  - [ ] 19.9 Write capture integration tests in `tests/incidents/test_capture_integration.py` (partly built in v0.1, left unticked: covered by `tests/acceptance/test_slice_end_to_end.py`, not the named file)
     - Incident example yields a Complete, Available Incident on disk; stop during the post window gives Partial; killing the worker gives a Partial Incident with exit status; Restart during capture finalises Partial "Restart" and starts a new run id; a Timed Out Run keeps its Critical Incident Complete and Available; short run records actual pre-event duration; a Detector_A incident followed by a different detector after the window yields a second Incident; unwritable store gives Failed with a logged reason; the local service stays responsive without a worker
     - _Requirements: 4.3, 13.10, 13.11, 14.11, 17.8, 17.9, 18.3, 18.4, 18.5, 18.8, 30.8, 31.14, 34.8_
 
@@ -503,20 +513,20 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
   - Run `pytest -q`; report changed files and limitations; do not proceed if core tests fail.
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 21. Batch 10: incident library and detail UI
-  - [ ] 21.1 Implement library queries in `navtrace/incidents/library.py`
+- [ ] 21. Batch 10: incident library and detail UI (partly built in v0.1 as a vertical slice; sub-tasks marked individually)
+  - [ ] 21.1 Implement library queries in `navtrace/incidents/library.py` (planned, not built in v0.1)
     - Rows with date and time, project, detector, severity, description, Capture_Status, Replay_Availability; filters by project, date range, detector and severity; severity counts for the Welcome screen
     - _Requirements: 1.4, 19.1, 19.2, 19.3_
 
-  - [ ]* 21.2 Write property test for filtering in `tests/incidents/test_prop_library_filter.py`
+  - [ ]* 21.2 Write property test for filtering in `tests/incidents/test_prop_library_filter.py` (planned, not built in v0.1)
     - **Property 20: Incident-library filtering**
     - **Validates: Requirements 19.2, 19.3**
 
-  - [ ] 21.3 Add incident API routes and UI
+  - [ ] 21.3 Add incident API routes and UI (partly built in v0.1, left unticked: Incidents page and incident routes exist)
     - `navtrace/app/routes_incidents.py`; `incidents.js` and `incident_detail.js`: description, timeline (pre-event start, trigger, post-event end), charts, exact detector condition and threshold, trigger records, cursor value inspection, statuses, replay and export placeholders; observed-condition wording, no root-cause text
     - _Requirements: 4.4, 19.1, 20.1, 20.2, 20.3, 20.4, 20.5, 20.6, 20.7_
 
-  - [ ] 21.4 Write incident API tests in `tests/app/test_incidents_api.py`
+  - [ ] 21.4 Write incident API tests in `tests/app/test_incidents_api.py` (partly built in v0.1, left unticked: incident routes are tested in `tests/app/test_runs_api.py`, not the named file)
     - Required fields; nearest-sample lookup; "cause not determined" wording and no root-cause claims; Welcome counts match
     - _Requirements: 1.4, 16.9, 19.1, 20.4, 20.5, 20.7_
 
@@ -524,22 +534,22 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
   - Run `pytest -q`; report changed files and limitations; do not proceed if core tests fail.
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 23. Batch 11: state restoration and replay
-  - [ ] 23.1 Implement the Replay_Engine in `navtrace/replay/engine.py`
+- [ ] 23. Batch 11: state restoration and replay (partly built in v0.1 as a vertical slice; sub-tasks marked individually)
+  - [ ] 23.1 Implement the Replay_Engine in `navtrace/replay/engine.py` (partly built in v0.1, left unticked: `navtrace/replay/engine.py` exists, tested through the end-to-end test only)
     - Fresh `spawn` Replay_Process; decline Unavailable incidents listing missing items; compile the stored model copy; restore the Replay_Start_Checkpoint with `mj_setState`; apply recorded controls one per step in order; pause, resume, "Replay from start" to the same checkpoint, scrub; label later-checkpoint replays as partial; never start from trigger-time state only; compile failure gives Replay unavailable; output comes only from stepped physics; one replay at a time
     - Do NOT reject a MuJoCo version, OS or CPU architecture mismatch up front (unlike the Batch 1A spike): attempt the replay when the stored model compiles and the `mj_stateSize` for `mjSTATE_INTEGRATION` equals the stored Checkpoint length, and report the environment values for the comparator; otherwise return Replay unavailable with the reason (compile error or state-size mismatch)
     - Apply control row k at state k (Step_Index convention)
     - _Requirements: 21.1, 21.2, 21.3, 21.4, 21.5, 21.6, 21.7, 21.8, 21.10, 21.11, 21.12, 21.13, 21.14, 27.5_
 
-  - [ ]* 23.2 Write property test for fresh-process replay in `tests/replay/test_prop_replay.py`
+  - [ ]* 23.2 Write property test for fresh-process replay in `tests/replay/test_prop_replay.py` (planned, not built in v0.1)
     - **Property 18: Replay from a fresh process reproduces the record**
     - **Validates: Requirements 21.2, 21.3, 21.12, 21.13, 23.4**
 
-  - [ ] 23.3 Write replay unit tests in `tests/replay/test_engine.py`
+  - [ ] 23.3 Write replay unit tests in `tests/replay/test_engine.py` (planned, not built in v0.1)
     - Unavailable incident declined; corrupted model gives Replay unavailable; pause, resume, replay from start and scrub; positions come from `mjData`; replay is separate from Simulation_Lab Restart
     - _Requirements: 21.4, 21.5, 21.6, 21.7, 21.8, 21.10, 21.11, 13.12_
 
-  - [ ] 23.4 Add replay API routes and UI controls
+  - [ ] 23.4 Add replay API routes and UI controls (partly built in v0.1, left unticked: replay route and UI button exist)
     - `navtrace/app/routes_replay.py`; replay controls and replayed against original measurements in `incident_detail.js`
     - _Requirements: 21.5, 21.6, 21.7, 21.8, 21.9, 21.13_
 
@@ -547,44 +557,44 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
   - Run `pytest -q`; report changed files and limitations; do not proceed if core tests fail.
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 25. Batch 12: replay comparison and portable export and import
-  - [ ] 25.1 Implement the Replay_Comparator in `navtrace/replay/comparator.py`
+- [ ] 25. Batch 12: replay comparison and portable export and import (partly built in v0.1 as a vertical slice; sub-tasks marked individually)
+  - [ ] 25.1 Implement the Replay_Comparator in `navtrace/replay/comparator.py` (partly built in v0.1, left unticked: `navtrace/replay/comparator.py` exists with the four outcomes and approved tolerances, no comparator unit tests)
     - Per signal: maximum absolute difference, RMS difference, first step exceeding tolerance, computed whenever a replay ran
     - Four outcomes: Replay unavailable (missing or incompatible evidence), "Environment differs — comparison only" (MuJoCo version, OS or CPU architecture differs, whatever the differences), Matched, Different (naming signals); Matched and Different only in a Same_Environment; no tolerance larger than the approved ones
     - Tolerances: position 1e-6 m; joint angle 1e-6 rad; yaw 1e-6 rad using the wrapped difference into (-pi, pi]; linear and angular velocity 1e-5; simulation time 1e-9 s; displayed with every result
     - The 0.01 m / 0.01 rad idea is withdrawn; wording is tolerance-checked reproduction
     - _Requirements: 22.1, 22.2, 22.3, 22.4, 22.5, 22.6, 22.7, 22.8, 22.9, 22.10, 22.11, 22.12_
 
-  - [ ] 25.2 Implement the Exporter in `navtrace/export/exporter.py`
+  - [ ] 25.2 Implement the Exporter in `navtrace/export/exporter.py` (planned, not built in v0.1)
     - `incident-<id>.navtrace.zip` with `package.json` (Package_Format_Version 1), `incident.json`, `recording.npz`, `model/`; only Importer-accepted files; exclude and record scripts, binaries, libraries and plugins; record Partial status and missing items; report path and size
     - _Requirements: 24.1, 24.2, 24.3, 24.4, 24.5_
 
-  - [ ]* 25.3 Write property test for the comparator in `tests/replay/test_prop_comparator.py`
+  - [ ]* 25.3 Write property test for the comparator in `tests/replay/test_prop_comparator.py` (planned, not built in v0.1)
     - **Property 17: Comparison result reflects tolerances**
     - **Validates: Requirements 22.1, 22.2, 22.3, 22.4**
 
-  - [ ] 25.4 Implement the Package_Importer in `navtrace/export/package_importer.py`
+  - [ ] 25.4 Implement the Package_Importer in `navtrace/export/package_importer.py` (planned, not built in v0.1)
     - Safe zip extraction (reject absolute and traversal names); check format version stating found and supported; verify Model_Hash and each Asset_Hash naming mismatches; re-apply Batch 4 checks; add the incident to the store
     - _Requirements: 25.1, 25.2, 25.3, 25.4, 25.5_
 
-  - [ ]* 25.5 Write property test for package round-trip in `tests/export/test_prop_package_roundtrip.py`
+  - [ ]* 25.5 Write property test for package round-trip in `tests/export/test_prop_package_roundtrip.py` (planned, not built in v0.1)
     - **Property 2: Export and import package round-trip**
     - **Validates: Requirements 25.6, 24.1**
 
-  - [ ]* 25.6 Write property test for hash verification in `tests/export/test_prop_hash_verification.py`
+  - [ ]* 25.6 Write property test for hash verification in `tests/export/test_prop_hash_verification.py` (planned, not built in v0.1)
     - **Property 19: Hash verification detects tampering**
     - **Validates: Requirements 25.1, 25.2, 25.3**
 
-  - [ ] 25.7 Write package safety tests in `tests/export/test_package_safety.py` (required)
+  - [ ] 25.7 Write package safety tests in `tests/export/test_package_safety.py` (required) (planned, not built in v0.1)
     - Planted script or `.so` excluded and recorded; zip-slip member, DTD model, plugin declaration and unsupported version rejected with reasons; nothing executes
     - _Requirements: 24.2, 24.3, 25.2, 25.4, 7.10_
 
-  - [ ] 25.9 Write property test for environment difference in replay in `tests/replay/test_prop_environment_difference.py` (required)
+  - [ ] 25.9 Write property test for environment difference in replay in `tests/replay/test_prop_environment_difference.py` (required) (planned, not built in v0.1)
     - **Property 23: Environment difference never fails replay by itself**
     - Use a faked recorded environment value and a tampered Checkpoint length; one real MuJoCo case, the rest synthetic
     - **Validates: Requirements 21.11, 21.14, 22.7, 22.8, 22.10, 23.5**
 
-  - [ ] 25.8 Add comparison and export API routes and UI
+  - [ ] 25.8 Add comparison and export API routes and UI (partly built in v0.1, left unticked: comparison is shown after replay; export is not built)
     - `navtrace/app/routes_export.py`; metrics, tolerances and environment note in `incident_detail.js`; export action showing path and size; open-package action in `incidents.js`
     - _Requirements: 20.6, 22.2, 22.6, 22.7, 24.4, 25.5_
 
@@ -592,20 +602,20 @@ Excluded throughout: ROS 2, Nav2, Gazebo, Podman, container hardening, pip-audit
   - Run `pytest -q`; report changed files and limitations. Package safety tests must pass.
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 27. Batch 13: UX polish and end-to-end acceptance
-  - [ ] 27.1 Polish the Welcome screen, add Settings and wording checks
+- [ ] 27. Batch 13: UX polish and end-to-end acceptance (partly built in v0.1 as a vertical slice; sub-tasks marked individually)
+  - [ ] 27.1 Polish the Welcome screen, add Settings and wording checks (partly built in v0.1, left unticked: Settings page exists, tested in `tests/app/test_shell.py`; wording checks are partial)
     - Settings: data and export directories, windows, Recovery_Hold, Goal_Tolerance, Dwell_Period, thresholds; `tests/app/test_wording.py` scans user-facing text for "sandboxed", "isolated", "secure" (import context), root-cause claims and bit-identical claims
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 10.7, 16.9, 20.7, 22.8, 31.10, 34.2_
 
-  - [ ] 27.2 Write the critical acceptance test in `tests/acceptance/test_replay_after_process_exit.py` (required)
+  - [ ] 27.2 Write the critical acceptance test in `tests/acceptance/test_replay_after_process_exit.py` (required) (partly built in v0.1, left unticked: replay after the original process ended is tested in `tests/acceptance/test_slice_end_to_end.py`, not the named file)
     - Run the Incident_Example until the Detector_A incident is saved; terminate the worker; in a new process load the incident, restore the checkpoint at or before the window start, replay and assert Matched; repeat after relaunching the app on the same data directory; also replay with a changed recorded environment value and assert "Environment differs — comparison only", never Matched
     - _Requirements: 23.1, 23.2, 23.3, 23.4_
 
-  - [ ] 27.3 Write Phase 4 demonstration acceptance tests in `tests/acceptance/test_phase4_demo.py` (required)
+  - [ ] 27.3 Write Phase 4 demonstration acceptance tests in `tests/acceptance/test_phase4_demo.py` (required) (planned, not built in v0.1)
     - Nominal run without incident; robust run without false incident; failure run with automatic capture; open the incident after the original process ends; replay and compare; import one MJCF and one URDF model (per the URDF decision) and run them; export and open the package in a fresh data directory and replay
     - _Requirements: 1.2, 2.3, 3.4, 4.3, 4.4, 4.5, 6.2, 7.2, 7.3, 23.2, 24.1, 25.5_
 
-  - [ ]* 27.4 Write responsiveness smoke tests in `tests/perf/test_responsiveness.py` (marked `slow`)
+  - [ ]* 27.4 Write responsiveness smoke tests in `tests/perf/test_responsiveness.py` (marked `slow`) (planned, not built in v0.1)
     - Controls respond within 500 ms; refresh at least 5 Hz; real-time within 10 percent; combined memory below 1.5 GB; incident list with 100 incidents loads within 2 s (OQ-8)
     - _Requirements: 13.3, 15.2, 27.2, 27.3, 27.4_
 

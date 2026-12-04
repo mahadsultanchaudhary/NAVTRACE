@@ -2,8 +2,6 @@
 
 NAVTRACE is a local-first tool for watching a MuJoCo simulation, saving evidence when a detector triggers, and replaying that evidence later in a fresh process. It is a companion tool for robotics developers and is not a replacement for MuJoCo or a debugger.
 
-**Status: Kiroween 2026 submission build.** The central path works end to end. The full design in `.kiro/specs/navtrace/` is larger and is not finished (see "What is not built").
-
 ## What it does
 
 1. Runs a built-in MuJoCo example in a separate worker process, using a built-in differential-drive control profile.
