@@ -5,7 +5,7 @@
 **A dashcam for MuJoCo simulations: watch a run, save the evidence when something goes wrong, and replay it after the process has ended.**
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776AB)](https://www.python.org/)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB)](https://www.python.org/)
 [![MuJoCo](https://img.shields.io/badge/MuJoCo-physics-orange)](https://mujoco.org/)
 [![tests: 1198 passed](https://img.shields.io/badge/tests-1198%20passed-brightgreen)](#running-the-tests)
 
@@ -164,7 +164,7 @@ Waypoints and detector thresholds for the examples are placeholders. They have b
 > [!NOTE]
 > **Platform: developed and tested on Linux only.** No other operating system has been tried.
 
-Needs Python 3.12 or newer (the pinned numpy 2.5.5 does not support 3.11). It was tested on Python 3.12.3.
+Needs Python 3.11 or newer. The test suite passes on Python 3.11.15 and 3.12.15 with the pinned packages (the one skipped test needs a non-root user).
 
 ```bash
 git clone https://github.com/mahadsultanchaudhary/NAVTRACE.git && cd NAVTRACE
@@ -199,7 +199,7 @@ Detector_A reports an observed condition. The cause is not determined. These num
 ### Troubleshooting
 
 - **Port 8765 is in use.** Start on another port: `.venv/bin/python -m navtrace --port 8790`, then open that port in the browser.
-- **Python version.** Run `python3 --version`. Python 3.12 or newer is required. If it is older, `pip install -r requirements.txt` fails with "No matching distribution found for numpy==2.5.5". Install a newer Python and create the venv with it.
+- **Python version.** Run `python3 --version`. Python 3.11 or newer is required. If it is older, install a newer Python and create the venv with it.
 - **The page looks stale or broken.** Hard-reload the browser with Ctrl+Shift+R.
 - **Where data lives.** NAVTRACE stores projects, incidents and settings in `$XDG_DATA_HOME/navtrace` when `XDG_DATA_HOME` is set to an absolute path, otherwise in `~/.local/share/navtrace`. The System Info page shows the folder in use.
 - **Reset.** Stop the service and delete that folder. **Warning: this deletes all saved projects and incidents and cannot be undone.** To try NAVTRACE without touching your normal data, start it with a separate folder: `XDG_DATA_HOME=/tmp/navtrace-try .venv/bin/python -m navtrace --port 8790`.
