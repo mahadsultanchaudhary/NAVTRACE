@@ -6,7 +6,7 @@
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB)](https://www.python.org/)
-[![MuJoCo](https://img.shields.io/badge/MuJoCo-3.17.0-orange)](https://mujoco.org/)
+[![MuJoCo](https://img.shields.io/badge/MuJoCo-physics-orange)](https://mujoco.org/)
 [![tests: 1198 passed](https://img.shields.io/badge/tests-1198%20passed-brightgreen)](#running-the-tests)
 
 [The problem](#the-problem) ·
@@ -162,17 +162,47 @@ Waypoints and detector thresholds for the examples are placeholders. They have b
 ## Quick start for judges
 
 > [!NOTE]
-> This section is a placeholder and will be replaced with a tested walkthrough.
+> **Platform: developed and tested on Linux only.** No other operating system has been tried.
 
-Needs Python 3.12 and a Linux machine (developed on Linux Mint).
+Needs Python 3.11 or newer. It was tested on Python 3.12.3.
 
 ```bash
+git clone https://github.com/mahadsultanchaudhary/NAVTRACE.git && cd NAVTRACE
+python3 --version
 python3 -m venv .venv
-.venv/bin/python -m pip install --no-cache-dir -r requirements-batch4.lock.txt
+.venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m navtrace
 ```
 
-Open <http://127.0.0.1:8765> in a browser. The service listens on 127.0.0.1 only and has no login.
+Then open <http://127.0.0.1:8765> in a browser. The service listens on 127.0.0.1 only and has no login.
+
+`requirements.txt` is a copy of `requirements-batch4.lock.txt`, the newest lock file. The repository had no `requirements.txt` before. The lock files pin exact versions.
+
+### 2-minute walkthrough
+
+1. Open **Simulation Lab**. Choose the example **Blocked corridor incident** and the speed **5x**. Click **Start**.
+2. Open **Live Monitor**. The robot drives along the corridor and stops at the barrier. The event log shows the Detector_A event.
+3. Open **Incidents**. A saved incident appears. Open it to see the description, the charts and the stored model hashes.
+4. Click **Replay from saved checkpoint**. A fresh process replays the recorded controls and compares the result.
+
+Measured on the development machine (Linux, x86_64, packages from the lock file), through the HTTP API in one process, not by clicking in a browser:
+
+| Item | Result |
+|:--|:--|
+| Detector_A "Possible robot stall" | triggered at about 9.3 s of simulation time (9.28 s) |
+| Capture status | Complete |
+| Replay outcome | Matched, with a difference of 0.0 on every compared signal |
+| Run end | Timed Out at 30 s of simulation time (the goal is behind the barrier) |
+
+Detector_A reports an observed condition. The cause is not determined. These numbers come from one machine and can differ on another. Replay is a tolerance-checked reproduction.
+
+### Troubleshooting
+
+- **Port 8765 is in use.** Start on another port: `.venv/bin/python -m navtrace --port 8790`, then open that port in the browser.
+- **Python version.** Run `python3 --version`. Python 3.11 or newer is required. If it is older, install a newer Python and create the venv with it.
+- **The page looks stale or broken.** Hard-reload the browser with Ctrl+Shift+R.
+- **Where data lives.** NAVTRACE stores projects, incidents and settings in `$XDG_DATA_HOME/navtrace` when `XDG_DATA_HOME` is set to an absolute path, otherwise in `~/.local/share/navtrace`. The Settings page shows the folder in use.
+- **Reset.** Stop the service and delete that folder. **Warning: this deletes all saved projects and incidents and cannot be undone.** To try NAVTRACE without touching your normal data, start it with a separate folder: `XDG_DATA_HOME=/tmp/navtrace-try .venv/bin/python -m navtrace --port 8790`.
 
 ## Built with Kiro
 
