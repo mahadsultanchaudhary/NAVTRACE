@@ -2,7 +2,7 @@
 name = "navtrace"
 version = "0.0.0"
 description = "Local-first MuJoCo monitoring, recording and replay tool"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 # Pinned versions approved by the user for Batch 1A.
 dependencies = [
     "mujoco==3.17.0",
